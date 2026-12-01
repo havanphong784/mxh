@@ -1,10 +1,10 @@
 import { Temporal } from "@js-temporal/polyfill";
-import { Injectable } from "@nestjs/common";
+import { Inject, Injectable } from "@nestjs/common";
 import { PrismaService } from "../prisma/prisma.service.js";
 
 @Injectable()
 export class NotificationsRepository {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(@Inject(PrismaService) private readonly prisma: PrismaService) {}
 
   get notification() {
     return this.prisma.client.orm.public.Notification;
@@ -16,8 +16,8 @@ export class NotificationsRepository {
     cursor?: { createdAt: Temporal.Instant; id: string },
   ) {
     let q = this.notification
-      .where((n: any) => n.recipientId.eq(userId))
-      .orderBy([(n: any) => n.createdAt.desc(), (n: any) => n.id.desc()]);
+      .where((n) => n.recipientId.eq(userId))
+      .orderBy([(n) => n.createdAt.desc(), (n) => n.id.desc()]);
 
     if (cursor) {
       q = q.cursor({
@@ -35,9 +35,9 @@ export class NotificationsRepository {
 
   async countUnread(userId: string): Promise<number> {
     const agg = await this.notification
-      .where((n: any) => n.recipientId.eq(userId))
-      .where((n: any) => n.isRead.eq(false))
-      .aggregate((a: any) => ({ count: a.count() }));
+      .where((n) => n.recipientId.eq(userId))
+      .where((n) => n.isRead.eq(false))
+      .aggregate((a) => ({ count: a.count() }));
 
     return Number(agg.count) || 0;
   }
@@ -67,21 +67,26 @@ export class NotificationsRepository {
       .affectedCount()
       .build();
 
-    const { affectedRows } = await this.prisma.client.transaction(async (tx: any) => {
+    const { affectedRows } = await this.prisma.client.transaction(async (tx) => {
       return await tx.execute(rawPlan);
     });
 
     return affectedRows;
   }
 
-  async findExisting(recipientId: string, actorId: string, type: string, postId?: string) {
+  async findExisting(
+    recipientId: string,
+    actorId: string,
+    type: "LIKE" | "REPLY" | "REPOST" | "QUOTE" | "FOLLOW",
+    postId?: string,
+  ) {
     let q = this.notification
-      .where((n: any) => n.recipientId.eq(recipientId))
-      .where((n: any) => n.actorId.eq(actorId))
-      .where((n: any) => n.type.eq(type));
+      .where((n) => n.recipientId.eq(recipientId))
+      .where((n) => n.actorId.eq(actorId))
+      .where((n) => n.type.eq(type));
 
     if (postId) {
-      q = q.where((n: any) => n.postId.eq(postId));
+      q = q.where((n) => n.postId.eq(postId));
     }
 
     return q.first();

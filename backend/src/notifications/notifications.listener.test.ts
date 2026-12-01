@@ -1,3 +1,4 @@
+import { legacyPrisma, stub } from "../testing/stub.js";
 import "reflect-metadata";
 import assert from "node:assert/strict";
 import { test } from "node:test";
@@ -8,7 +9,7 @@ import { NotificationsRepository } from "./notifications.repository.js";
 test("reactivating an existing notification writes a Temporal.Instant", async () => {
   const updates: Record<string, unknown>[] = [];
   const existing = { id: "notification-1", isRead: true };
-  const query: any = {
+  const query = {
     where() {
       return query;
     },
@@ -23,12 +24,13 @@ test("reactivating an existing notification writes a Temporal.Instant", async ()
     client: { orm: { public: { Notification: { where: () => query } } } },
   };
   const listener = new NotificationsListener(
-    new NotificationsRepository(prisma as any),
-    {} as any,
-    {} as any,
-    {} as any,
+    new NotificationsRepository(legacyPrisma(prisma)),
+    stub<NonNullable<ConstructorParameters<typeof NotificationsListener>[1]>>({}),
+    stub<NonNullable<ConstructorParameters<typeof NotificationsListener>[2]>>({}),
+    stub<NonNullable<ConstructorParameters<typeof NotificationsListener>[3]>>({}),
   );
-  (listener as any).sendRealtimeNotification = async () => {};
+  // biome-ignore lint/complexity/useLiteralKeys: Isolate persistence from private realtime delivery in this repository regression.
+  listener["sendRealtimeNotification"] = async () => {};
 
   await listener.handlePostLiked({
     actorId: "actor",

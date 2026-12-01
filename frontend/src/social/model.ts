@@ -130,7 +130,7 @@ export function resolveSocial(path: string, signedIn: boolean): SocialRoute {
     case "/explore":
       return {
         view: "explore",
-        endpoint: "/posts/explore" + mediaQuery,
+        endpoint: `/posts/explore${mediaQuery}`,
         mediaOnly,
       };
     case "/search":

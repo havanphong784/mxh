@@ -1,7 +1,8 @@
-import { Controller, Get, Query, UseGuards } from "@nestjs/common";
+import { Controller, Get, Inject, Query, UseGuards } from "@nestjs/common";
 import { Throttle } from "@nestjs/throttler";
 import { CurrentUser } from "../auth/decorators/current-user.decorator.js";
 import { JwtAuthGuard } from "../auth/guards/jwt-auth.guard.js";
+// biome-ignore lint/style/useImportType: Nest ValidationPipe needs this class in emitted decorator metadata.
 import { UploadSignatureQueryDto } from "./dto/upload-signature-query.dto.js";
 import { MediaService } from "./media.service.js";
 
@@ -16,7 +17,7 @@ export interface UploadSignatureResponseDto {
 
 @Controller("media")
 export class MediaController {
-  constructor(private readonly mediaService: MediaService) {}
+  constructor(@Inject(MediaService) private readonly mediaService: MediaService) {}
 
   @Get("upload-signature")
   @UseGuards(JwtAuthGuard)

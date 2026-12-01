@@ -1,23 +1,24 @@
 import { Temporal } from "@js-temporal/polyfill";
-import { Injectable, NotFoundException } from "@nestjs/common";
+import { Inject, Injectable, NotFoundException } from "@nestjs/common";
 import { EventsGateway } from "../gateway/events.gateway.js";
 import { PostsService } from "../posts/posts.service.js";
-import { NotificationPaginationDto } from "./dto/notification-pagination.dto.js";
+import type { NotificationPaginationDto } from "./dto/notification-pagination.dto.js";
 import {
-  MarkAllReadResultDto,
-  MarkReadResultDto,
-  NotificationPaginatedResponseDto,
+  type MarkAllReadResultDto,
+  type MarkReadResultDto,
+  type NotificationPaginatedResponseDto,
   NotificationResponseMapper,
-  UnreadCountResponseDto,
+  type UnreadCountResponseDto,
 } from "./dto/notification-response.dto.js";
 import { NotificationsRepository } from "./notifications.repository.js";
 
 @Injectable()
 export class NotificationsService {
   constructor(
+    @Inject(NotificationsRepository)
     private readonly notificationsRepository: NotificationsRepository,
-    private readonly eventsGateway: EventsGateway,
-    private readonly postsService: PostsService,
+    @Inject(EventsGateway) private readonly eventsGateway: EventsGateway,
+    @Inject(PostsService) private readonly postsService: PostsService,
   ) {}
 
   async getNotifications(

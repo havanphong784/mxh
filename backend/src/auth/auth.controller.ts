@@ -4,6 +4,7 @@ import {
   Get,
   HttpCode,
   HttpStatus,
+  Inject,
   Post,
   Req,
   Res,
@@ -23,18 +24,25 @@ import type {
   RefreshResponseDto,
   RegisterResponseDto,
 } from "./dto/auth-response.dto.js";
+// biome-ignore lint/style/useImportType: Nest ValidationPipe needs this class in emitted decorator metadata.
 import { ForgotPasswordDto } from "./dto/forgot-password.dto.js";
+// biome-ignore lint/style/useImportType: Nest ValidationPipe needs this class in emitted decorator metadata.
 import { LoginDto } from "./dto/login.dto.js";
+// biome-ignore lint/style/useImportType: Nest ValidationPipe needs this class in emitted decorator metadata.
 import { RegisterDto } from "./dto/register.dto.js";
+// biome-ignore lint/style/useImportType: Nest ValidationPipe needs this class in emitted decorator metadata.
 import { ResendOtpDto } from "./dto/resend-otp.dto.js";
+// biome-ignore lint/style/useImportType: Nest ValidationPipe needs this class in emitted decorator metadata.
 import { ResetPasswordDto } from "./dto/reset-password.dto.js";
+// biome-ignore lint/style/useImportType: Nest ValidationPipe needs this class in emitted decorator metadata.
 import { VerifyOtpDto } from "./dto/verify-otp.dto.js";
 import { JwtAuthGuard } from "./guards/jwt-auth.guard.js";
 
 @Controller("auth")
 export class AuthController {
   constructor(
-    private readonly authService: AuthService,
+    @Inject(AuthService) private readonly authService: AuthService,
+    @Inject(ConfigService)
     private readonly configService?: ConfigService<EnvironmentVariables, true>,
   ) {}
 

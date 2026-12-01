@@ -208,7 +208,8 @@ function PagedPeople({
         Đang tải danh sách…
       </p>
     );
-  if (page.items.length === 0 && !page.nextCursor) return <p className="people-state">{empty}</p>;
+  const nextCursor = page.nextCursor;
+  if (page.items.length === 0 && !nextCursor) return <p className="people-state">{empty}</p>;
   return (
     <>
       <PersonRows people={page.items} />
@@ -217,17 +218,14 @@ function PagedPeople({
           {moreError}
         </p>
       )}
-      {page.nextCursor ? (
+      {nextCursor ? (
         <div className="people-list-footer">
-          <InfiniteScrollSentinel
-            enabled={!loadingMore}
-            onVisible={() => void more(page.nextCursor!)}
-          />
+          <InfiniteScrollSentinel enabled={!loadingMore} onVisible={() => void more(nextCursor)} />
           <button
             className="button"
             type="button"
             aria-disabled={loadingMore}
-            onClick={() => void more(page.nextCursor!)}
+            onClick={() => void more(nextCursor)}
           >
             {loadingMore ? "Đang tải…" : moreError ? "Thử tải lại" : "Xem thêm"}
           </button>

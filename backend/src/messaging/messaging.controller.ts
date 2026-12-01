@@ -1,9 +1,11 @@
-import { Body, Controller, Get, Param, Post, Query, UseGuards } from "@nestjs/common";
+import { Body, Controller, Get, Inject, Param, Post, Query, UseGuards } from "@nestjs/common";
 import { Throttle } from "@nestjs/throttler";
 import { CurrentUser } from "../auth/decorators/current-user.decorator.js";
 import { JwtAuthGuard } from "../auth/guards/jwt-auth.guard.js";
 import { MediaService } from "../media/media.service.js";
+// biome-ignore lint/style/useImportType: Nest ValidationPipe needs this class in emitted decorator metadata.
 import { ConversationPaginationDto } from "./dto/conversation-pagination.dto.js";
+// biome-ignore lint/style/useImportType: Nest ValidationPipe needs this class in emitted decorator metadata.
 import { CreateDirectConversationDto } from "./dto/create-direct-conversation.dto.js";
 import type {
   ConversationPageDto,
@@ -13,6 +15,7 @@ import type {
   MessageResponseDto,
   UnreadMessagesCountDto,
 } from "./dto/messaging-response.dto.js";
+// biome-ignore lint/style/useImportType: Nest ValidationPipe needs this class in emitted decorator metadata.
 import { SendMessageDto } from "./dto/send-message.dto.js";
 import { MessagingService } from "./messaging.service.js";
 
@@ -20,8 +23,8 @@ import { MessagingService } from "./messaging.service.js";
 @UseGuards(JwtAuthGuard)
 export class MessagingController {
   constructor(
-    private readonly messagingService: MessagingService,
-    private readonly mediaService: MediaService,
+    @Inject(MessagingService) private readonly messagingService: MessagingService,
+    @Inject(MediaService) private readonly mediaService: MediaService,
   ) {}
 
   @Post(":id/media/upload-signature")

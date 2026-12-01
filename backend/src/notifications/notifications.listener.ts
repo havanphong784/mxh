@@ -1,4 +1,4 @@
-import { Injectable, Logger } from "@nestjs/common";
+import { Inject, Injectable, Logger } from "@nestjs/common";
 import { OnEvent } from "@nestjs/event-emitter";
 import type {
   PostCreatedEvent,
@@ -20,10 +20,11 @@ export class NotificationsListener {
   private readonly logger = new Logger(NotificationsListener.name);
 
   constructor(
+    @Inject(NotificationsRepository)
     private readonly notificationsRepository: NotificationsRepository,
-    private readonly eventsGateway: EventsGateway,
-    private readonly usersService: UsersService,
-    private readonly postsService: PostsService,
+    @Inject(EventsGateway) private readonly eventsGateway: EventsGateway,
+    @Inject(UsersService) private readonly usersService: UsersService,
+    @Inject(PostsService) private readonly postsService: PostsService,
   ) {}
 
   @OnEvent(POST_EVENTS.CREATED)

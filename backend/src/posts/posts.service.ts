@@ -9,7 +9,6 @@ import {
   NotFoundException,
 } from "@nestjs/common";
 import { EventEmitter2 } from "@nestjs/event-emitter";
-import type { CursorPage, OffsetPage } from "../common/dto/cursor-page.dto.js";
 import type {
   PostCreatedEvent,
   PostLikedEvent,
@@ -20,16 +19,25 @@ import type {
 import { POST_EVENTS } from "../events/event-types.js";
 import { MediaService } from "../media/media.service.js";
 import { UsersService } from "../users/users.service.js";
-import { CreatePostDto } from "./dto/create-post.dto.js";
-import { CursorPaginationDto } from "./dto/cursor-pagination.dto.js";
-import { ExploreQueryDto } from "./dto/explore-query.dto.js";
-import { OffsetPaginationDto } from "./dto/offset-pagination.dto.js";
+import type { CreatePostDto } from "./dto/create-post.dto.js";
+import type { CursorPaginationDto } from "./dto/cursor-pagination.dto.js";
+import type { ExploreQueryDto } from "./dto/explore-query.dto.js";
+import type { OffsetPaginationDto } from "./dto/offset-pagination.dto.js";
 import {
-  PostLikesResponseDto,
-  PostResponseDto,
+  type PostLikesResponseDto,
+  type PostResponseDto,
   PostResponseMapper,
+  type ResponsePost,
 } from "./dto/post-response.dto.js";
-import { UpdatePostDto } from "./dto/update-post.dto.js";
+import type { UpdatePostDto } from "./dto/update-post.dto.js";
+import type {
+  MarkReference,
+  PostAccessSource,
+  PostCounters,
+  PostForResponse,
+  PostUpdate,
+  PostWithAuthor,
+} from "./post.types.js";
 import { PostsRepository } from "./posts.repository.js";
 
 @Injectable()
@@ -37,9 +45,9 @@ export class PostsService {
   private readonly logger = new Logger(PostsService.name);
 
   constructor(
-    private readonly postRepository: PostsRepository,
-    private readonly mediaService: MediaService,
-    private readonly eventEmitter: EventEmitter2,
+    @Inject(PostsRepository) private readonly postRepository: PostsRepository,
+    @Inject(MediaService) private readonly mediaService: MediaService,
+    @Inject(EventEmitter2) private readonly eventEmitter: EventEmitter2,
     @Inject(forwardRef(() => UsersService))
     private readonly usersService: UsersService,
   ) {}
@@ -53,10 +61,10 @@ export class PostsService {
       throw new BadRequestException("Bài viết phải có nội dung hoặc ít nhất một media item");
     }
 
-    let parentPost: any = null;
-    let rootPost: any = null;
+    let parentPost: PostWithAuthor | null = null;
+    let rootPost: PostWithAuthor | null = null;
     let rootId: string | null = null;
-    let quotedPost: any = null;
+    let quotedPost: PostWithAuthor | null = null;
     let visibility = dto.visibility ?? "PUBLIC";
 
     if (dto.parentId) {
@@ -73,7 +81,7 @@ export class PostsService {
       rootId = parentPost.rootId ? parentPost.rootId : parentPost.id;
 
       rootPost = parentPost.rootId
-        ? await this.postRepository.findByIdWithAuthor(rootId!)
+        ? await this.postRepository.findByIdWithAuthor(rootId)
         : parentPost;
 
       if (!rootPost) {
@@ -100,9 +108,11 @@ export class PostsService {
       }
     }
 
-    const verifiedMedia = hasMedia ? this.mediaService.verifyMediaItems(userId, dto.media!) : [];
+    const verifiedMedia = hasMedia
+      ? this.mediaService.verifyMediaItems(userId, dto.media ?? [])
+      : [];
 
-    let result: any;
+    let result: PostResponseDto;
     try {
       const post = await this.postRepository.createPostWithMedia({
         authorId: userId,
@@ -113,6 +123,7 @@ export class PostsService {
         quotedPostId: dto.quotedPostId || null,
         media: verifiedMedia,
       });
+      if (!post) throw new NotFoundException("Không tìm thấy bài viết vừa tạo");
       result = this.toPostResponse(post);
     } catch (error) {
       if (verifiedMedia.length > 0 && this.isUniqueConstraintError(error)) {
@@ -163,7 +174,7 @@ export class PostsService {
       throw new ForbiddenException("Bạn không có quyền chỉnh sửa bài viết này");
     }
 
-    const updatePayload: Record<string, any> = {
+    const updatePayload: PostUpdate = {
       editedAt: Temporal.Now.instant(),
     };
 
@@ -205,7 +216,7 @@ export class PostsService {
     const mediaToDelete: Array<{
       publicId: string;
       type: "IMAGE" | "VIDEO" | "AUDIO";
-    }> = (post.media || []).map((media: any) => ({
+    }> = (post.media || []).map((media) => ({
       publicId: media.publicId,
       type: media.type,
     }));
@@ -225,7 +236,7 @@ export class PostsService {
   }
 
   toPostResponse(
-    post: any,
+    post: ResponsePost,
     options?: {
       likedSet?: Set<string>;
       repostedSet?: Set<string>;
@@ -235,8 +246,8 @@ export class PostsService {
     return PostResponseMapper.fromEntity(post, options);
   }
 
-  async canView(post: any, viewerId?: string): Promise<boolean> {
-    let visibilitySource = post;
+  async canView(post: PostAccessSource, viewerId?: string): Promise<boolean> {
+    let visibilitySource: PostAccessSource | null = post;
     if (post.rootId) {
       visibilitySource = await this.postRepository.findByIdWithAuthor(post.rootId);
 
@@ -250,7 +261,7 @@ export class PostsService {
       author = await this.getUsersService().findActiveUserById(visibilitySource.authorId);
     }
 
-    if (!author || !author.isActive || !author.isEmailVerified) {
+    if (!author?.isActive || !author.isEmailVerified) {
       return false;
     }
 
@@ -274,16 +285,14 @@ export class PostsService {
     return false;
   }
 
-  async canViewMany(posts: any[], viewerId?: string): Promise<boolean[]> {
-    const rootIds = [...new Set(posts.map((post) => post.rootId).filter(Boolean))];
+  async canViewMany(posts: PostAccessSource[], viewerId?: string): Promise<boolean[]> {
+    const rootIds = [...new Set(posts.flatMap((post) => (post.rootId ? [post.rootId] : [])))];
     const roots = await this.postRepository.findManyWithAuthors(rootIds);
-    const rootsById = new Map(roots.map((root: any) => [root.id, root]));
+    const rootsById = new Map(roots.map((root) => [root.id, root]));
     const sources = posts.map((post) => (post.rootId ? rootsById.get(post.rootId) : post));
     const followAuthorIds = [
       ...new Set(
-        sources
-          .filter((source: any) => source?.visibility === "FOLLOWERS")
-          .map((source: any) => source.authorId),
+        sources.flatMap((source) => (source?.visibility === "FOLLOWERS" ? [source.authorId] : [])),
       ),
     ];
     const followedIds = new Set(
@@ -292,7 +301,7 @@ export class PostsService {
         : [],
     );
 
-    return sources.map((source: any) => {
+    return sources.map((source) => {
       const author = source?.author;
       if (!source || !author?.isActive || !author?.isEmailVerified) return false;
       if (viewerId && viewerId === source.authorId) return true;
@@ -374,22 +383,24 @@ export class PostsService {
     const bookmarkedSet = new Set<string>();
 
     if (viewerId && items.length > 0) {
-      const postIds = items.map((p: any) => p.id);
+      const postIds = items.map((p) => p.id);
       const { likes, reposts, bookmarks } = await this.postRepository.findViewerMarks(
         viewerId,
         postIds,
       );
 
-      likes.forEach((l: any) => void likedSet.add(l.postId));
-      reposts.forEach((r: any) => void repostedSet.add(r.repostOfId));
-      bookmarks.forEach((b: any) => void bookmarkedSet.add(b.postId));
+      likes.forEach((l) => void likedSet.add(l.postId));
+      reposts.forEach((r) => {
+        if (r.repostOfId) repostedSet.add(r.repostOfId);
+      });
+      bookmarks.forEach((b) => void bookmarkedSet.add(b.postId));
     }
 
     const lastItem = items[items.length - 1];
     const nextCursor = hasNextPage && lastItem ? this.encodeCursor(lastItem) : null;
 
     return {
-      items: items.map((item: any) =>
+      items: items.map((item) =>
         this.toPostResponse(item, { likedSet, repostedSet, bookmarkedSet }),
       ),
       nextCursor,
@@ -422,19 +433,21 @@ export class PostsService {
     const bookmarkedSet = new Set<string>();
 
     if (viewerId && ancestorsList.length > 0) {
-      const postIds = ancestorsList.map((p: any) => p.id);
+      const postIds = ancestorsList.map((p) => p.id);
       const { likes, reposts, bookmarks } = await this.postRepository.findViewerMarks(
         viewerId,
         postIds,
       );
 
-      likes.forEach((l: any) => void likedSet.add(l.postId));
-      reposts.forEach((r: any) => void repostedSet.add(r.repostOfId));
-      bookmarks.forEach((b: any) => void bookmarkedSet.add(b.postId));
+      likes.forEach((l) => void likedSet.add(l.postId));
+      reposts.forEach((r) => {
+        if (r.repostOfId) repostedSet.add(r.repostOfId);
+      });
+      bookmarks.forEach((b) => void bookmarkedSet.add(b.postId));
     }
 
     return {
-      ancestors: ancestorsList.map((item: any) =>
+      ancestors: ancestorsList.map((item) =>
         this.toPostResponse(item, { likedSet, repostedSet, bookmarkedSet }),
       ),
     };
@@ -626,7 +639,7 @@ export class PostsService {
         hasNextPage && items.length > 0 ? this.encodeLikeCursor(items[items.length - 1]) : null;
 
       return {
-        items: items.map((item: any) => ({
+        items: items.map((item) => ({
           id: item.user.id,
           username: item.user.username,
           displayName: item.user.displayName,
@@ -651,7 +664,7 @@ export class PostsService {
         : null;
 
     return {
-      items: likes.map((item: any) => ({
+      items: likes.map((item) => ({
         id: item.user.id,
         username: item.user.username,
         displayName: item.user.displayName,
@@ -735,8 +748,8 @@ export class PostsService {
     const limit = Math.min(50, Math.max(1, Number(query.limit) || 20));
     const batchSize = Math.min(100, Math.max(20, limit * 2));
     let scanCursor = this.decodeMarkedCursor(query.cursor);
-    const accessible: Array<{ marker: any; post: any }> = [];
-    let lastScanned: any = null;
+    const accessible: Array<{ marker: MarkReference; post: PostForResponse }> = [];
+    let lastScanned: MarkReference | null = null;
     let hasMore = false;
 
     for (let batchIndex = 0; batchIndex < 3 && accessible.length <= limit; batchIndex++) {
@@ -753,20 +766,21 @@ export class PostsService {
       lastScanned = batch[batch.length - 1];
       hasMore = batch.length === batchSize;
 
-      const batchIds = batch.map((marker: any) => marker.postId);
+      const batchIds = batch.map((marker) => marker.postId);
       const posts = await this.postRepository.findPostsByIdsForResponse(batchIds);
-      const postMap = new Map<string, any>(posts.map((post: any) => [post.id, post]));
-      const candidatePosts = batch.map((marker: any) => postMap.get(marker.postId));
-      const existingPosts = candidatePosts.filter(Boolean);
+      const postMap = new Map(posts.map((post) => [post.id, post]));
+      const candidatePosts = batch.map((marker) => postMap.get(marker.postId));
+      const existingPosts = candidatePosts.filter((post) => post !== undefined);
       const visible = await this.canViewMany(existingPosts, userId);
       const visibleByPostId = new Map(
-        existingPosts.map((post: any, index: number) => [post.id, visible[index]]),
+        existingPosts.map((post, index: number) => [post.id, visible[index]]),
       );
       for (let index = 0; index < batch.length; index++) {
-        if (visibleByPostId.get(batch[index].postId)) {
+        const candidate = postMap.get(batch[index].postId);
+        if (candidate && visibleByPostId.get(candidate.id)) {
           accessible.push({
             marker: batch[index],
-            post: postMap.get(batch[index].postId),
+            post: candidate,
           });
         }
         if (accessible.length > limit) break;
@@ -780,7 +794,7 @@ export class PostsService {
 
     const page = accessible.slice(0, limit);
     const orderedPosts = page.map((entry) => entry.post);
-    const postIds = orderedPosts.map((post: any) => post.id);
+    const postIds = orderedPosts.map((post) => post.id);
     if (postIds.length === 0)
       return {
         items: [],
@@ -797,12 +811,14 @@ export class PostsService {
       postIds,
     );
 
-    likes.forEach((l: any) => void likedSet.add(l.postId));
-    bookmarks.forEach((b: any) => void bookmarkedSet.add(b.postId));
-    reposts.forEach((r: any) => void repostedSet.add(r.repostOfId));
+    likes.forEach((l) => void likedSet.add(l.postId));
+    bookmarks.forEach((b) => void bookmarkedSet.add(b.postId));
+    reposts.forEach((r) => {
+      if (r.repostOfId) repostedSet.add(r.repostOfId);
+    });
 
     return {
-      items: orderedPosts.map((post: any) =>
+      items: orderedPosts.map((post) =>
         this.toPostResponse(post, { likedSet, repostedSet, bookmarkedSet }),
       ),
       nextCursor:
@@ -828,29 +844,31 @@ export class PostsService {
     const hasNextPage = posts.length > limit;
     const pageCandidates = hasNextPage ? posts.slice(0, limit) : posts;
     const accessChecks = await this.canViewMany(pageCandidates, userId);
-    const items = pageCandidates.filter((_: any, index: number) => accessChecks[index]);
+    const items = pageCandidates.filter((_, index: number) => accessChecks[index]);
 
     const likedSet = new Set<string>();
     const repostedSet = new Set<string>();
     const bookmarkedSet = new Set<string>();
 
     if (items.length > 0) {
-      const postIds = items.map((p: any) => p.id);
+      const postIds = items.map((p) => p.id);
       const { likes, reposts, bookmarks } = await this.postRepository.findViewerMarks(
         userId,
         postIds,
       );
 
-      likes.forEach((l: any) => void likedSet.add(l.postId));
-      reposts.forEach((r: any) => void repostedSet.add(r.repostOfId));
-      bookmarks.forEach((b: any) => void bookmarkedSet.add(b.postId));
+      likes.forEach((l) => void likedSet.add(l.postId));
+      reposts.forEach((r) => {
+        if (r.repostOfId) repostedSet.add(r.repostOfId);
+      });
+      bookmarks.forEach((b) => void bookmarkedSet.add(b.postId));
     }
 
     const lastScannedPost = pageCandidates[pageCandidates.length - 1];
     const nextCursor = hasNextPage && lastScannedPost ? this.encodeCursor(lastScannedPost) : null;
 
     return {
-      items: items.map((post: any) =>
+      items: items.map((post) =>
         this.toPostResponse(post, { likedSet, repostedSet, bookmarkedSet }),
       ),
       nextCursor,
@@ -876,22 +894,24 @@ export class PostsService {
     const bookmarkedSet = new Set<string>();
 
     if (viewerId && items.length > 0) {
-      const postIds = items.map((p: any) => p.id);
+      const postIds = items.map((p) => p.id);
       const { likes, reposts, bookmarks } = await this.postRepository.findViewerMarks(
         viewerId,
         postIds,
       );
 
-      likes.forEach((l: any) => void likedSet.add(l.postId));
-      reposts.forEach((r: any) => void repostedSet.add(r.repostOfId));
-      bookmarks.forEach((b: any) => void bookmarkedSet.add(b.postId));
+      likes.forEach((l) => void likedSet.add(l.postId));
+      reposts.forEach((r) => {
+        if (r.repostOfId) repostedSet.add(r.repostOfId);
+      });
+      bookmarks.forEach((b) => void bookmarkedSet.add(b.postId));
     }
 
     const lastItem = items[items.length - 1];
     const nextCursor = hasNextPage && lastItem ? this.encodeCursor(lastItem) : null;
 
     return {
-      items: items.map((post: any) =>
+      items: items.map((post) =>
         this.toPostResponse(post, { likedSet, repostedSet, bookmarkedSet }),
       ),
       nextCursor,
@@ -931,22 +951,24 @@ export class PostsService {
     const bookmarkedSet = new Set<string>();
 
     if (viewerId && items.length > 0) {
-      const postIds = items.map((p: any) => p.id);
+      const postIds = items.map((p) => p.id);
       const { likes, reposts, bookmarks } = await this.postRepository.findViewerMarks(
         viewerId,
         postIds,
       );
 
-      likes.forEach((l: any) => void likedSet.add(l.postId));
-      reposts.forEach((r: any) => void repostedSet.add(r.repostOfId));
-      bookmarks.forEach((b: any) => void bookmarkedSet.add(b.postId));
+      likes.forEach((l) => void likedSet.add(l.postId));
+      reposts.forEach((r) => {
+        if (r.repostOfId) repostedSet.add(r.repostOfId);
+      });
+      bookmarks.forEach((b) => void bookmarkedSet.add(b.postId));
     }
 
     const lastItem = items[items.length - 1];
     const nextCursor = hasNextPage && lastItem ? this.encodeCursor(lastItem) : null;
 
     return {
-      items: items.map((post: any) =>
+      items: items.map((post) =>
         this.toPostResponse(post, { likedSet, repostedSet, bookmarkedSet }),
       ),
       nextCursor,
@@ -964,35 +986,37 @@ export class PostsService {
     const hasNextPage = posts.length > limit;
     const pageCandidates = hasNextPage ? posts.slice(0, limit) : posts;
     const accessChecks = await this.canViewMany(pageCandidates, viewerId);
-    const items = pageCandidates.filter((_: any, index: number) => accessChecks[index]);
+    const items = pageCandidates.filter((_, index: number) => accessChecks[index]);
 
     const likedSet = new Set<string>();
     const repostedSet = new Set<string>();
     const bookmarkedSet = new Set<string>();
 
     if (viewerId && items.length > 0) {
-      const postIds = items.map((p: any) => p.id);
+      const postIds = items.map((p) => p.id);
       const { likes, reposts, bookmarks } = await this.postRepository.findViewerMarks(
         viewerId,
         postIds,
       );
 
-      likes.forEach((l: any) => void likedSet.add(l.postId));
-      reposts.forEach((r: any) => void repostedSet.add(r.repostOfId));
-      bookmarks.forEach((b: any) => void bookmarkedSet.add(b.postId));
+      likes.forEach((l) => void likedSet.add(l.postId));
+      reposts.forEach((r) => {
+        if (r.repostOfId) repostedSet.add(r.repostOfId);
+      });
+      bookmarks.forEach((b) => void bookmarkedSet.add(b.postId));
     }
 
     const lastScannedPost = pageCandidates[pageCandidates.length - 1];
     const nextCursor = hasNextPage && lastScannedPost ? this.encodeCursor(lastScannedPost) : null;
 
     return {
-      items: items.map((post: any) => {
-        const response: any = this.toPostResponse(post, {
+      items: items.map((post) => {
+        const response = this.toPostResponse(post, {
           likedSet,
           repostedSet,
           bookmarkedSet,
         });
-        if (post.parent) {
+        if (post.parent && !response.isDeleted && !response.isUnavailable) {
           response.parent = {
             id: post.parent.id,
             content: post.parent.isDeleted ? null : post.parent.content,
@@ -1010,24 +1034,26 @@ export class PostsService {
   async reconcileCounters(targetPostId?: string) {
     const posts = await this.postRepository.listPostsForCounterReconciliation(targetPostId);
     let correctedCount = 0;
-    const discrepancies: any[] = [];
-    const countsByPostId = new Map<string, any>();
+    const discrepancies: Array<{ postId: string; before: PostCounters; after: PostCounters }> = [];
+    const countsByPostId = new Map<string, PostCounters>();
     for (let offset = 0; offset < posts.length; offset += 500) {
       const batch = posts.slice(offset, offset + 500);
       const batchCounts = await this.postRepository.countPostRelationsForPosts(
-        batch.map((post: any) => post.id),
+        batch.map((post) => post.id),
       );
       for (const [postId, counts] of batchCounts) countsByPostId.set(postId, counts);
     }
 
     for (const post of posts) {
+      const counts = countsByPostId.get(post.id);
+      if (!counts) throw new Error(`Missing relation counts for post ${post.id}`);
       const {
         likeCount: actualLikes,
         bookmarkCount: actualBookmarks,
         repostCount: actualReposts,
         quoteCount: actualQuotes,
         replyCount: actualReplies,
-      } = countsByPostId.get(post.id)!;
+      } = counts;
 
       const hasDiscrepancy =
         post.likeCount !== actualLikes ||
@@ -1095,7 +1121,7 @@ export class PostsService {
     );
   }
 
-  private encodeCursor(item: { createdAt: any; id: string }): string {
+  private encodeCursor(item: { createdAt: Temporal.Instant | Date | string; id: string }): string {
     const payload = JSON.stringify({
       createdAt: item.createdAt.toString(),
       id: item.id,
@@ -1103,7 +1129,10 @@ export class PostsService {
     return Buffer.from(payload).toString("base64url");
   }
 
-  private encodeMarkedCursor(item: { createdAt: any; postId: string }): string {
+  private encodeMarkedCursor(item: {
+    createdAt: Temporal.Instant | Date | string;
+    postId: string;
+  }): string {
     return Buffer.from(
       JSON.stringify({
         createdAt: item.createdAt.toString(),
@@ -1133,7 +1162,10 @@ export class PostsService {
     }
   }
 
-  private encodeLikeCursor(item: { createdAt: any; userId: string }): string {
+  private encodeLikeCursor(item: {
+    createdAt: Temporal.Instant | Date | string;
+    userId: string;
+  }): string {
     return Buffer.from(
       JSON.stringify({
         createdAt: item.createdAt.toString(),

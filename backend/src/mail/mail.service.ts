@@ -1,4 +1,4 @@
-import { Injectable, Logger } from "@nestjs/common";
+import { Inject, Injectable, Logger } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import * as nodemailer from "nodemailer";
 import type { EnvironmentVariables } from "../config/env.validation.js";
@@ -8,7 +8,10 @@ export class MailService {
   private readonly logger = new Logger(MailService.name);
   private transporter: nodemailer.Transporter;
 
-  constructor(private readonly configService: ConfigService<EnvironmentVariables, true>) {
+  constructor(
+    @Inject(ConfigService)
+    private readonly configService: ConfigService<EnvironmentVariables, true>,
+  ) {
     const nodeEnv = this.configService.get("NODE_ENV", { infer: true });
     const smtpUser = this.configService.get("SMTP_USER", { infer: true });
     const smtpPass = this.configService.get("SMTP_PASS", { infer: true });

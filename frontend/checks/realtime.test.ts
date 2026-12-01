@@ -1,3 +1,8 @@
+function required<T>(value: T | undefined | null): T {
+  assert.ok(value != null);
+  return value;
+}
+
 import assert from "node:assert/strict";
 import test from "node:test";
 
@@ -71,7 +76,7 @@ test("an offline refresh retries and reconnects after connectivity returns", asy
   assert.equal(connections, 0);
   assert.equal(callbacks.length, 1);
   assert.equal(delays[0], 1000);
-  callbacks.shift()!();
+  required(callbacks.shift())();
   await Promise.resolve();
   await Promise.resolve();
   assert.equal(attempts, 2);

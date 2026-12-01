@@ -1,22 +1,22 @@
 # 05. Vận Hành, Triển Khai & Xử Lý Sự Cố (Deployment & Incident Runbook)
 
-Tài liệu này là **Cẩm Nang Vận Hành & Ứng Cứu Sự Cố (Production Runbook)** của dự án Mạng Xã Hội (MXH). Tài liệu quy định chi tiết ma trận môi trường, quy trình CI/CD đóng gói ứng dụng, chiến lược sao lưu phục hồi cơ sở dữ liệu, hệ thống giám sát và các kịch bản hành động chuẩn (Standard Operating Procedures - SOP) khi xảy ra sự cố khẩn cấp trên môi trường Production.
+Tài liệu này gồm cấu hình cần thiết khi tự triển khai và các SOP tham khảo. Repository hiện có CI kiểm tra chất lượng nhưng không có CD, Docker/Kubernetes manifests, reverse-proxy config, backup scheduler hay monitoring provisioning. Các domain, ngưỡng cảnh báo, RPO/RTO và dịch vụ cloud bên dưới là ví dụ/đề xuất; chúng không chứng minh production đang hoạt động.
+
+Backend đang dùng in-process event bus, online socket map và idempotency Map. Chưa có adapter chia sẻ giữa các process; chỉ triển khai một backend instance nếu chưa bổ sung hạ tầng phân tán và kiểm thử tương ứng.
 
 ---
 
 ## 1. Môi Trường & Cấu Hình Triển Khai (Environments & Infrastructure Matrix)
 
-### 1.1. Ma Trận Môi Trường Hệ Thống
+### 1.1. Môi trường (URL/domain bên dưới là placeholder, chưa được cấu hình trong repository)
 
-| Tiêu chí         | Local Development                                        | Staging / Pre-Production                                                   | Production                                                            |
-| :--------------- | :------------------------------------------------------- | :------------------------------------------------------------------------- | :-------------------------------------------------------------------- |
-| **Mục đích**     | Phát triển tính năng, debug, chạy unit/integration test. | Kiểm thử tích hợp E2E, diễn tập tải (Load test), nghiệm thu trước release. | Phục vụ người dùng thực tế với lưu lượng truy cập cao.                |
-| **Frontend URL** | `http://localhost:3000`                                  | `https://staging.mxh.domain`                                               | `https://mxh.domain`                                                  |
-| **Backend API**  | `http://localhost:5000/api/v1`                           | `https://api-staging.mxh.domain/api/v1`                                    | `https://api.mxh.domain/api/v1`                                       |
-| **Database**     | PostgreSQL 16 (Local / Docker)                           | PostgreSQL 16 Managed (Dedicated Staging DB)                               | PostgreSQL 16 High-Availability (Primary + Read Replica)              |
-| **Cơ Chế Seed**  | Hỗ trợ `npm run seed` (19 accounts, >100 posts)          | Hỗ trợ Seed dữ liệu mẫu có kiểm soát                                       | **NGHIÊM CẤM** chạy seed script (`NODE_ENV === 'production'` tự chặn) |
-| **Cloudinary**   | Account Test / Shared Dev Cloud                          | Separate Staging Folder / Bucket                                           | Production Dedicated Cloudinary Account                               |
-| **Email SMTP**   | Ethereal Mail / Mailhog / Gmail Dev                      | SMTP Test Gateway                                                          | Production Amazon SES / SendGrid Transactional Mail                   |
+| Tiêu chí              | Local Development                                         | CI (`quality.yml`)                                           | Staging / Production                                         |
+| :-------------------- | :-------------------------------------------------------- | :----------------------------------------------------------- | :----------------------------------------------------------- |
+| **Mục đích**          | Phát triển và test trên môi trường do developer cấu hình. | Lint, unit/transport tests và builds; không deploy.          | Chưa có domain/hạ tầng được cấu hình trong repository.       |
+| **Frontend**          | Vite dev server; port theo cấu hình local.                | TypeScript + Vite production build.                          | Static hosting là lựa chọn triển khai, chưa provision.       |
+| **Backend**           | NestJS/Fastify; `PORT` từ env.                            | Contract generation + TypeScript check, không start server.  | Source hiện giả định một process; chưa có deployment config. |
+| **Database**          | Chỉ dùng database local riêng cho integration/acceptance. | Fixture `DATABASE_URL`; không mở kết nối DB.                 | Chưa provision trong repository.                             |
+| **External services** | Tài khoản test/dev nếu cần acceptance.                    | Placeholder Cloudinary/SMTP values; không gọi service ngoài. | Chưa cấu hình trong repository.                              |
 
 ---
 
@@ -55,140 +55,55 @@ Build bằng `npm run build -w frontend` và phục vụ `frontend/dist/` bằng
 
 ---
 
-## 2. Quy Trình Build & Triển Khai (CI/CD & Deployment Playbook)
+## 2. Quality CI, Build & Deployment Guidance
 
-### 2.1. Kiến Trúc Hạ Tầng Triển Khai Thực Tế
+### 2.1. Topology tham khảo cho một backend instance (không phải deployment đã provision)
 
 ```mermaid
 graph TB
-    subgraph PublicInternet ["Người Dùng & Mạng Công Cộng"]
-        UserBrowser["Trình Duyệt & Mobile Web"]
-    end
-
-    subgraph CDNAndEdge ["Edge & CDN Layer (Cloudflare / Vercel Edge)"]
-        WAF["WAF & DDoS Mitigation<br/>(Cloudflare Pro)"]
-        FrontendVercel["Frontend — React + Vite<br/>• Static dist assets<br/>• SPA route fallback"]
-    end
-
-    subgraph CoreBackendCluster ["Backend Infrastructure (Docker Cluster / VPS)"]
-        NginxProxy["Reverse Proxy / Nginx / Caddy<br/>• SSL/TLS Termination (Let's Encrypt)<br/>• WebSocket Upgrade ('Upgrade: websocket')<br/>• Request Timeout: 60s"]
-
-        subgraph ComputeInstances ["Fastify NestJS Nodes (PM2 / Docker)"]
-            Node1["Backend Instance 1 (Fastify :5000)<br/>Healthcheck: /api/v1/health"]
-            Node2["Backend Instance 2 (Fastify :5001)<br/>Healthcheck: /api/v1/health"]
-        end
-    end
-
-    subgraph ManagedPersistence ["Managed Cloud Services"]
-        PostgresCluster[("Managed PostgreSQL 16 Cluster<br/>• Primary (Read/Write)<br/>• Read Replica (Queries)<br/>• Automated WAL Archiving")]
-        CloudinaryCDN["Cloudinary Media CDN<br/>(Global Image/Video Delivery)"]
-        SMTPGateway["Transactional Mail Gateway<br/>(AWS SES / SendGrid)"]
-    end
-
-    UserBrowser -->|"HTTPS (Static Assets & Pages)"| FrontendVercel
-    UserBrowser -->|"HTTPS API (/api/v1/*)"| WAF
-    UserBrowser <-->|"WSS (WebSocket Handshake)"| WAF
-    UserBrowser -->|"Direct Upload File Binary"| CloudinaryCDN
-
-    WAF --> NginxProxy
-    NginxProxy --> Node1
-    NginxProxy --> Node2
-
-    Node1 --> PostgresCluster
-    Node2 --> PostgresCluster
-    Node1 -.->|"HMAC Signatures"| CloudinaryCDN
-    Node1 -.->|"Send OTP Mail"| SMTPGateway
+    Browser["Browser"] --> Static["Static host for frontend/dist (deployment choice)"]
+    Browser --> Proxy["Reverse proxy (deployment choice, WebSocket upgrade)"]
+    Static --> Browser
+    Proxy --> Backend["One NestJS/Fastify process"]
+    Backend --> DB[("PostgreSQL")]
+    Backend -.-> Cloudinary["Cloudinary"]
+    Backend -.-> SMTP["SMTP provider"]
+    Browser -->|"Signed direct media upload"| Cloudinary
 ```
+
+Backend process count is intentionally one in this reference: Socket.IO online state, domain events and idempotency storage are process-local. This diagram is deployment guidance, not an installed/provisioned topology.
 
 ---
 
-### 2.2. Pipeline Đóng Gói Ứng Dụng (Docker & Monorepo Build)
+### 2.2. CI và lệnh build đang được triển khai
 
-Dự án sử dụng **Turborepo** để tối ưu hóa quá trình build đồng thời cả Frontend và Backend:
+CI quality workflow hiện có tại `.github/workflows/quality.yml`; trên push và pull request, workflow chạy trên Node 22.18.0 với fixture-only environment:
 
-```bash
-# Lệnh build toàn bộ các package trong monorepo
-npm run build # tương đương turbo run build
+```sh
+npm ci
+npm run format:check
+npm run lint
+npm test
+npm run build
 ```
 
-#### Dockerfile Cho Backend (NestJS 12 Fastify Multi-stage Build)
+`npm run lint` fail khi Biome/ESLint có warning. `npm test` chạy default unit/transport tests, không chạy DB integration hoặc browser/live suites. `npm run build` chạy contract generation + backend TypeScript check và frontend TypeScript/Vite build. CI không deploy, không chạy migration/seed, không kết nối database hay SMTP/Cloudinary; `DATABASE_URL` chỉ là giá trị fixture để Prisma config có thể sinh contract.
 
-Đặt tại `backend/Dockerfile`:
-
-```dockerfile
-# ----------------------------------------------------
-# Stage 1: Dependency & Build
-# ----------------------------------------------------
-FROM node:22-alpine AS builder
-WORKDIR /app
-
-# Cài đặt pnpm / npm và các build dependencies
-RUN apk add --no-cache libc6-compat
-
-# Copy cấu hình package
-COPY package.json package-lock.json ./
-COPY backend/package.json ./backend/
-
-# Cài đặt toàn bộ dependencies
-RUN npm ci
-
-# Copy source code backend
-COPY backend/ ./backend/
-
-# Sinh Prisma Contract
-WORKDIR /app/backend
-RUN npm run contract:emit
-
-# ----------------------------------------------------
-# Stage 2: Production Runner
-# ----------------------------------------------------
-FROM node:22-alpine AS runner
-WORKDIR /app
-
-ENV NODE_ENV=production
-ENV PORT=5000
-
-# Tạo non-root user đảm bảo an ninh
-RUN addgroup --system --gid 1001 nodejs && \
-    adduser --system --uid 1001 nestjs
-
-COPY --from=builder --chown=nestjs:nodejs /app/node_modules ./node_modules
-COPY --from=builder --chown=nestjs:nodejs /app/backend ./backend
-
-USER nestjs
-WORKDIR /app/backend
-
-EXPOSE 5000
-
-# Khởi chạy Fastify NestJS Engine
-CMD ["node", "--import", "@swc-node/register/esm-register", "src/index.ts"]
-```
+Repository không có `backend/Dockerfile` hoặc deployment manifest được kiểm chứng. Container/static-host recipe cần được viết và xác minh riêng trước khi coi là quy trình có thể triển khai.
 
 ---
 
-### 2.3. Chiến Lược Triển Khai Không Gián Đoạn (Zero-Downtime Deployment)
+### 2.3. Runtime hiện có và giới hạn triển khai
 
-Để cập nhật phiên bản mới mà người dùng không bị ngắt quãng hoặc gặp lỗi 502 Bad Gateway:
+Source gọi `app.enableShutdownHooks()`; việc này bật lifecycle shutdown hooks nhưng không tự bảo đảm thời gian drain cụ thể, zero-downtime rollout hay orchestration.
 
-1. **Graceful Shutdown**:
-   - Backend NestJS đã kích hoạt `app.enableShutdownHooks()` tại `src/index.ts`.
-   - Khi nhận tín hiệu `SIGTERM` từ Docker/Kubernetes, Fastify sẽ ngừng nhận request mới, chờ hoàn thành toàn bộ các HTTP request đang xử lý (tối đa 15 giây), ngắt kết nối an toàn với Prisma Pool và đóng toàn bộ Socket clients trước khi tiến trình tắt hoàn toàn.
-2. **Healthcheck Probe (Kiểm Tra Sức Khỏe Máy Chủ)**:
-   - Endpoint: `GET /api/v1/health`
-   - Trả về HTTP `200 OK`:
+`GET /api/v1/health` trả status, message và timestamp. Endpoint hiện là liveness-only: không probe PostgreSQL, SMTP, Cloudinary hoặc readiness của traffic.
 
-     ```json
-     {
-       "status": "ok",
-       "message": "Backend with NestJS & Fastify is running!",
-       "timestamp": "2026-10-28T02:00:00.000Z"
-     }
-     ```
-   - Load Balancer / Nginx chỉ định tuyến traffic vào container mới khi endpoint healthcheck trả về HTTP 200 liên tiếp 3 lần.
+`EventsGateway.onlineUsers`, `EventEmitter2` và `IdempotencyService` dùng trạng thái trong process. Nhiều backend instance có thể bỏ lỡ event, trạng thái online hoặc idempotency records giữa các process; không scale ngang nếu chưa bổ sung shared adapters và kiểm thử. Không có cấu hình load balancer/rolling restart trong repository.
 
 ---
 
-## 3. Quản Trị Cơ Sở Dữ Liệu & Sao Lưu (Database Migration & Backup Playbook)
+## 3. Database migration, backup và restore (hướng dẫn vận hành; chưa provision)
 
 ### 3.1. Quy Trình Chạy Migration Trên Production (Migration Execution)
 
@@ -205,19 +120,18 @@ flowchart TD
     Step6 --> Step7["6. Kiểm tra lại tính toàn vẹn bộ đếm<br/>npm run reconcile:counters"]
 ```
 
-**Quy tắc an toàn**:
-
-- Không bao giờ chạy migration trực tiếp từ máy cá nhân lập trình viên lên Production DB.
-- Migration phải được thực thi qua **CI/CD Pipeline Runner** có phân quyền giới hạn mạng (IP Allowlist).
+Trước khi migration ngoài môi trường local, xác minh backup, URL đích, quyền và kế hoạch rollback. Quality workflow trong repository chỉ kiểm tra source/build; nó không chạy migration hoặc triển khai migration lên một môi trường.
 
 ---
 
 ### 3.2. Chiến Lược Sao Lưu Tự Động (Automated Backup & Retention)
 
-Hệ thống đặt ra 2 chỉ số phục hồi cốt lõi:
+Các con số RPO/RTO và chu kỳ bên dưới là mục tiêu ví dụ, chưa đo lường hoặc provision:
 
-- **RPO (Recovery Point Objective)**: $\le 15$ phút (mức dữ liệu tối đa chấp nhận mất khi thảm họa xảy ra).
-- **RTO (Recovery Time Objective)**: $\le 60$ phút (thời gian tối đa để khôi phục toàn bộ hệ thống hoạt động bình thường).
+- **RPO (Recovery Point Objective)**: mục tiêu đề xuất ≤ 15 phút.
+- **RTO (Recovery Time Objective)**: mục tiêu đề xuất ≤ 60 phút.
+
+Lịch WAL, snapshot và `pg_dump` phải được cấu hình riêng bởi operator; repository không tự chạy backup.
 
 #### Lịch Trình Sao Lưu:
 
@@ -258,7 +172,7 @@ npm run reconcile:counters
 
 ---
 
-## 4. Giám Sát, Nhật Ký & Cảnh Báo (Observability, Logging & Alerting)
+## 4. Logging và monitoring (gợi ý, chưa provision)
 
 ### 4.1. Nhật Ký Có Cấu Trúc (Structured JSON Logging với Pino)
 
@@ -289,6 +203,8 @@ _Lợi ích_: Dễ dàng đẩy trực tiếp vào các hệ thống tập trung
 ---
 
 ### 4.2. Ma Trận Cảnh Báo & Ngưỡng Khẩn Cấp (Alerting Rules)
+
+Các alert thresholds bên dưới chỉ là ví dụ. Repository không provision Slack/PagerDuty, metrics scraper hoặc alerting integration.
 
 | Chỉ số giám sát (Metric) | Ngưỡng cảnh báo (Threshold)    | Kênh thông báo                       | Hành động ngay lập tức                                                                 |
 | :----------------------- | :----------------------------- | :----------------------------------- | :------------------------------------------------------------------------------------- |
@@ -433,7 +349,7 @@ Dưới đây là **5 kịch bản sự cố thực chiến** điển hình nh�
      pingInterval: 10000, // 10 giây ping một lần
      pingTimeout: 5000,   // 5 giây không pong -> ngắt kết nối lập tức
      ```
-  3. Nếu RAM chạm ngưỡng 90%: Tiến hành khởi động lại một instance backend trong cụm (Rolling restart), instance còn lại sẽ gánh tải trong thời gian restart mà không làm rớt dịch vụ.
+  3. Backend hiện không có instance dự phòng được cấu hình. Restart làm disconnect socket; client sẽ cần reconnect. Deployment do operator quản lý phải dự trù downtime nếu chưa triển khai failover riêng.
 
 ---
 

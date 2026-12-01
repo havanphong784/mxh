@@ -329,41 +329,25 @@ export function buildSeedData(now: Date) {
       });
   };
   const postById = new Map(posts.map((post) => [post.id, post]));
+  const authorFor = (postId: string | null) => {
+    const post = postId ? postById.get(postId) : undefined;
+    if (!post) throw new Error(`Missing post in seed data: ${postId}`);
+    return post.authorId;
+  };
   likes
     .slice(0, 45)
-    .forEach(
-      (x) => void notify(postById.get(x.postId)!.authorId, x.userId, "LIKE", x.postId, x.createdAt),
-    );
+    .forEach((x) => void notify(authorFor(x.postId), x.userId, "LIKE", x.postId, x.createdAt));
   posts
     .filter((x) => x.parentId)
     .slice(0, 15)
-    .forEach(
-      (x) =>
-        void notify(postById.get(x.parentId!)!.authorId, x.authorId, "REPLY", x.id, x.createdAt),
-    );
+    .forEach((x) => void notify(authorFor(x.parentId), x.authorId, "REPLY", x.id, x.createdAt));
   posts
     .filter((x) => x.quotedPostId)
-    .forEach(
-      (x) =>
-        void notify(
-          postById.get(x.quotedPostId!)!.authorId,
-          x.authorId,
-          "QUOTE",
-          x.id,
-          x.createdAt,
-        ),
-    );
+    .forEach((x) => void notify(authorFor(x.quotedPostId), x.authorId, "QUOTE", x.id, x.createdAt));
   posts
     .filter((x) => x.repostOfId)
     .forEach(
-      (x) =>
-        void notify(
-          postById.get(x.repostOfId!)!.authorId,
-          x.authorId,
-          "REPOST",
-          x.repostOfId,
-          x.createdAt,
-        ),
+      (x) => void notify(authorFor(x.repostOfId), x.authorId, "REPOST", x.repostOfId, x.createdAt),
     );
   follows
     .slice(0, 25)

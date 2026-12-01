@@ -1,3 +1,4 @@
+import { legacyPrisma, required, stub } from "../testing/stub.js";
 import "reflect-metadata";
 import assert from "node:assert/strict";
 import * as crypto from "node:crypto";
@@ -6,13 +7,18 @@ import { Temporal } from "@js-temporal/polyfill";
 import { BadRequestException, ForbiddenException } from "@nestjs/common";
 import type { EventEmitter2 } from "@nestjs/event-emitter";
 import { MediaService } from "../media/media.service.js";
+import type { PrismaService } from "../prisma/prisma.service.js";
 import { UsersRepository } from "../users/users.repository.js";
 import { UsersService } from "../users/users.service.js";
-import type { ActivePostResponseDto } from "./dto/post-response.dto.js";
+import type { ActivePostResponseDto, ResponsePost } from "./dto/post-response.dto.js";
 import { PostsRepository } from "./posts.repository.js";
 import { PostsService } from "./posts.service.js";
 
-function createPostsService(prisma: any, media: any, events: any): PostsService {
+function createPostsService(
+  prisma: PrismaService,
+  media: MediaService,
+  events: EventEmitter2,
+): PostsService {
   const users = new UsersService(new UsersRepository(prisma), media, events);
   return new PostsService(new PostsRepository(prisma), media, events, users);
 }
@@ -27,7 +33,7 @@ const activeAuthor = (id: string) => ({
   isEmailVerified: true,
 });
 
-const postFixture = (overrides: Record<string, unknown>) => ({
+const postFixture = (overrides: Partial<ResponsePost>): ResponsePost => ({
   id: "reply-id",
   authorId: "reply-author",
   author: activeAuthor("reply-author"),
@@ -72,9 +78,9 @@ test("post creation persists through PostsRepository before emitting its event",
   };
   const service = new PostsService(
     repository as unknown as PostsRepository,
-    {} as any,
-    events as any,
-    users as any,
+    stub<NonNullable<ConstructorParameters<typeof PostsService>[1]>>({}),
+    stub<NonNullable<ConstructorParameters<typeof PostsService>[2]>>(events),
+    stub<NonNullable<ConstructorParameters<typeof PostsService>[3]>>(users),
   );
 
   const result = await service.createPost("reply-author", { content: "reply" });
@@ -175,9 +181,9 @@ test("post editing reads and writes through PostsRepository", async () => {
   const users = { async ensureActiveUser() {} };
   const service = new PostsService(
     repository as unknown as PostsRepository,
-    {} as any,
-    {} as any,
-    users as any,
+    stub<NonNullable<ConstructorParameters<typeof PostsService>[1]>>({}),
+    stub<NonNullable<ConstructorParameters<typeof PostsService>[2]>>({}),
+    stub<NonNullable<ConstructorParameters<typeof PostsService>[3]>>(users),
   );
 
   const result = await service.updatePost("post-id", "author-id", { content: "new" });
@@ -203,9 +209,9 @@ test("post detail reads viewer marks through PostsRepository", async () => {
   };
   const service = new PostsService(
     repository as unknown as PostsRepository,
-    {} as any,
-    {} as any,
-    {} as any,
+    stub<NonNullable<ConstructorParameters<typeof PostsService>[1]>>({}),
+    stub<NonNullable<ConstructorParameters<typeof PostsService>[2]>>({}),
+    stub<NonNullable<ConstructorParameters<typeof PostsService>[3]>>({}),
   );
 
   const result = await service.getPostById("post-id", "viewer-id");
@@ -233,9 +239,9 @@ test("post deletion commits through PostsRepository", async () => {
   const users = { async ensureActiveUser() {} };
   const service = new PostsService(
     repository as unknown as PostsRepository,
-    {} as any,
-    {} as any,
-    users as any,
+    stub<NonNullable<ConstructorParameters<typeof PostsService>[1]>>({}),
+    stub<NonNullable<ConstructorParameters<typeof PostsService>[2]>>({}),
+    stub<NonNullable<ConstructorParameters<typeof PostsService>[3]>>(users),
   );
 
   assert.deepEqual(await service.deletePost("post-id", "author-id"), {
@@ -263,9 +269,9 @@ test("reply pagination reads through PostsRepository", async () => {
   };
   const service = new PostsService(
     repository as unknown as PostsRepository,
-    {} as any,
-    {} as any,
-    {} as any,
+    stub<NonNullable<ConstructorParameters<typeof PostsService>[1]>>({}),
+    stub<NonNullable<ConstructorParameters<typeof PostsService>[2]>>({}),
+    stub<NonNullable<ConstructorParameters<typeof PostsService>[3]>>({}),
   );
 
   const page = await service.getReplies("root-id", { limit: 20 });
@@ -289,9 +295,9 @@ test("ancestor traversal loads the full chain in one repository batch", async ()
   };
   const service = new PostsService(
     repository as unknown as PostsRepository,
-    {} as any,
-    {} as any,
-    {} as any,
+    stub<NonNullable<ConstructorParameters<typeof PostsService>[1]>>({}),
+    stub<NonNullable<ConstructorParameters<typeof PostsService>[2]>>({}),
+    stub<NonNullable<ConstructorParameters<typeof PostsService>[3]>>({}),
   );
 
   const result = await service.getAncestors("child-id");
@@ -328,9 +334,9 @@ test("liking a post mutates through PostsRepository before notifying the author"
   };
   const service = new PostsService(
     repository as unknown as PostsRepository,
-    {} as any,
-    events as any,
-    users as any,
+    stub<NonNullable<ConstructorParameters<typeof PostsService>[1]>>({}),
+    stub<NonNullable<ConstructorParameters<typeof PostsService>[2]>>(events),
+    stub<NonNullable<ConstructorParameters<typeof PostsService>[3]>>(users),
   );
 
   assert.deepEqual(await service.likePost("post-id", "viewer-id"), { liked: true, likeCount: 1 });
@@ -362,9 +368,9 @@ test("post likes pagination reads through PostsRepository", async () => {
   };
   const service = new PostsService(
     repository as unknown as PostsRepository,
-    {} as any,
-    {} as any,
-    {} as any,
+    stub<NonNullable<ConstructorParameters<typeof PostsService>[1]>>({}),
+    stub<NonNullable<ConstructorParameters<typeof PostsService>[2]>>({}),
+    stub<NonNullable<ConstructorParameters<typeof PostsService>[3]>>({}),
   );
 
   const result = await service.getPostLikes("post-id", { page: 1, limit: 20 });
@@ -395,9 +401,9 @@ test("bookmark pagination reads references and posts through PostsRepository", a
   };
   const service = new PostsService(
     repository as unknown as PostsRepository,
-    {} as any,
-    {} as any,
-    users as any,
+    stub<NonNullable<ConstructorParameters<typeof PostsService>[1]>>({}),
+    stub<NonNullable<ConstructorParameters<typeof PostsService>[2]>>({}),
+    stub<NonNullable<ConstructorParameters<typeof PostsService>[3]>>(users),
   );
 
   const result = await service.getBookmarks("viewer-id", { limit: 20 });
@@ -435,9 +441,9 @@ test("feed pagination reads through PostsRepository", async () => {
   };
   const service = new PostsService(
     repository as unknown as PostsRepository,
-    {} as any,
-    {} as any,
-    users as any,
+    stub<NonNullable<ConstructorParameters<typeof PostsService>[1]>>({}),
+    stub<NonNullable<ConstructorParameters<typeof PostsService>[2]>>({}),
+    stub<NonNullable<ConstructorParameters<typeof PostsService>[3]>>(users),
   );
 
   const page = await service.getFeed("viewer-id", { limit: 20 });
@@ -462,9 +468,9 @@ test("counter reconciliation reads and writes through PostsRepository", async ()
   };
   const service = new PostsService(
     repository as unknown as PostsRepository,
-    {} as any,
-    {} as any,
-    {} as any,
+    stub<NonNullable<ConstructorParameters<typeof PostsService>[1]>>({}),
+    stub<NonNullable<ConstructorParameters<typeof PostsService>[2]>>({}),
+    stub<NonNullable<ConstructorParameters<typeof PostsService>[3]>>({}),
   );
 
   const result = await service.reconcileCounters("post-id");
@@ -491,7 +497,12 @@ test("counter reconciliation batches changed posts and skips unchanged posts", a
       writes.push(updates);
     },
   };
-  const service = new PostsService(repository as any, {} as any, {} as any, {} as any);
+  const service = new PostsService(
+    stub<NonNullable<ConstructorParameters<typeof PostsService>[0]>>(repository),
+    stub<NonNullable<ConstructorParameters<typeof PostsService>[1]>>({}),
+    stub<NonNullable<ConstructorParameters<typeof PostsService>[2]>>({}),
+    stub<NonNullable<ConstructorParameters<typeof PostsService>[3]>>({}),
+  );
   const result = await service.reconcileCounters();
   assert.equal(result.totalScanned, 1002);
   assert.equal(result.correctedCount, 1001);
@@ -531,28 +542,31 @@ test("post media are inserted together and an empty list does not insert", async
       },
       first: async () => ({ id: "post-id" }),
     };
-    const repository = new PostsRepository({
-      client: {
-        transaction: async (callback: (tx: any) => Promise<unknown>) =>
-          callback({
-            orm: {
-              public: {
-                Post: { create: async () => ({ id: "post-id" }), where: () => query },
-                PostMedia: {
-                  createAndCount: async (rows: unknown[]) => {
-                    writes++;
-                    assert.deepEqual(
-                      rows,
-                      media.map((item) => ({ postId: "post-id", ...item })),
-                    );
-                    return rows.length;
-                  },
-                },
-              },
+    const transactionFixture2 = {
+      orm: {
+        public: {
+          Post: { create: async () => ({ id: "post-id" }), where: () => query },
+          PostMedia: {
+            createAndCount: async (rows: unknown[]) => {
+              writes++;
+              assert.deepEqual(
+                rows,
+                media.map((item) => ({ postId: "post-id", ...item })),
+              );
+              return rows.length;
             },
-          }),
+          },
+        },
       },
-    } as any);
+    };
+    const repository = new PostsRepository(
+      legacyPrisma({
+        client: {
+          transaction: async (callback: (tx: typeof transactionFixture2) => Promise<unknown>) =>
+            callback(transactionFixture2),
+        },
+      }),
+    );
     await repository.createPostWithMedia({
       authorId: "author-id",
       content: "post",
@@ -578,8 +592,13 @@ test("a follower of the reply author cannot read a reply in another author's fol
   const followedAuthorIds = new Set(["reply-author"]);
   const followFilters: Record<string, string> = {};
 
-  const followQuery: any = {
-    where(callback: (fields: any) => unknown) {
+  const followQuery = {
+    where(
+      callback: (fields: {
+        followerId: { eq(value: string): string };
+        followingId: { eq(value: string): string };
+      }) => unknown,
+    ) {
       callback({
         followerId: { eq: (value: string) => (followFilters.followerId = value) },
         followingId: { eq: (value: string) => (followFilters.followingId = value) },
@@ -593,7 +612,7 @@ test("a follower of the reply author cannot read a reply in another author's fol
         : null;
     },
   };
-  const postQuery: any = {
+  const postQuery = {
     include() {
       return this;
     },
@@ -611,14 +630,18 @@ test("a follower of the reply author cannot read a reply in another author's fol
       },
     },
   };
-  const service = createPostsService(prisma as any, {} as any, {} as any);
+  const service = createPostsService(
+    legacyPrisma(prisma),
+    stub<NonNullable<Parameters<typeof createPostsService>[1]>>({}),
+    stub<NonNullable<Parameters<typeof createPostsService>[2]>>({}),
+  );
 
   assert.equal(await service.canView(reply, "viewer-id"), false);
 });
 
 test("a reply author cannot override the root thread visibility", async () => {
   const reply = postFixture({});
-  const postQuery: any = {
+  const postQuery = {
     include() {
       return this;
     },
@@ -629,7 +652,7 @@ test("a reply author cannot override the root thread visibility", async () => {
       return reply;
     },
   };
-  const userQuery: any = {
+  const userQuery = {
     where() {
       return this;
     },
@@ -647,7 +670,11 @@ test("a reply author cannot override the root thread visibility", async () => {
       },
     },
   };
-  const service = createPostsService(prisma as any, {} as any, {} as any);
+  const service = createPostsService(
+    legacyPrisma(prisma),
+    stub<NonNullable<Parameters<typeof createPostsService>[1]>>({}),
+    stub<NonNullable<Parameters<typeof createPostsService>[2]>>({}),
+  );
 
   await assert.rejects(
     service.updatePost("reply-id", "reply-author", { visibility: "PUBLIC" }),
@@ -680,8 +707,10 @@ test("changing root visibility propagates to every reply in the thread", async (
   ];
 
   const postTable = {
-    where(condition: { id: string } | ((fields: any) => unknown)) {
-      let matches: (row: any) => boolean;
+    where(
+      condition: { id: string } | ((fields: { rootId: { eq(value: string): unknown } }) => unknown),
+    ) {
+      let matches: (row: ResponsePost) => boolean;
       if (typeof condition === "function") {
         let rootId: string | undefined;
         condition({ rootId: { eq: (value: string) => (rootId = value) } });
@@ -690,7 +719,7 @@ test("changing root visibility propagates to every reply in the thread", async (
         matches = (row) => row.id === condition.id;
       }
 
-      const query: any = {
+      const query = {
         include() {
           return query;
         },
@@ -710,7 +739,7 @@ test("changing root visibility propagates to every reply in the thread", async (
       return query;
     },
   };
-  const userQuery: any = {
+  const userQuery = {
     where() {
       return this;
     },
@@ -718,13 +747,15 @@ test("changing root visibility propagates to every reply in the thread", async (
       return activeAuthor("root-author");
     },
   };
-  const client: any = {
-    orm: { public: { User: userQuery, Post: postTable } },
-    async transaction(callback: (tx: any) => Promise<unknown>) {
-      return callback({ orm: client.orm });
+  const transactionOrm3 = { public: { User: userQuery, Post: postTable } };
+  const transactionFixture3 = { orm: transactionOrm3 };
+  const client = {
+    orm: transactionOrm3,
+    async transaction(callback: (tx: typeof transactionFixture3) => Promise<unknown>) {
+      return callback(transactionFixture3);
     },
   };
-  const prisma = { client } as ConstructorParameters<typeof PostsRepository>[0];
+  const prisma = legacyPrisma({ client });
   const repository = new PostsRepository(prisma);
   repository.findViewerMarks = async () => ({ likes: [], reposts: [], bookmarks: [] });
   const service = new PostsService(
@@ -758,8 +789,8 @@ test("a deleted followers-only root still protects its replies", async () => {
   });
   const reply = postFixture({ id: "reply-id", parentId: "root-id", rootId: "root-id" });
   const postTable = {
-    where(condition: { id: string } | ((fields: any) => unknown)) {
-      const query: any = {
+    where(condition: { id: string } | ((fields: unknown) => unknown)) {
+      const query = {
         include() {
           return query;
         },
@@ -780,7 +811,11 @@ test("a deleted followers-only root still protects its replies", async () => {
     },
   };
   const prisma = { client: { orm: { public: { Post: postTable } } } };
-  const service = createPostsService(prisma as any, {} as any, {} as any);
+  const service = createPostsService(
+    legacyPrisma(prisma),
+    stub<NonNullable<Parameters<typeof createPostsService>[1]>>({}),
+    stub<NonNullable<Parameters<typeof createPostsService>[2]>>({}),
+  );
 
   await assert.rejects(service.getReplies("root-id", { limit: 20 }, undefined), ForbiddenException);
 });
@@ -806,9 +841,9 @@ test("a deleted followers-only root still protects the ancestor chain", async ()
   };
   const service = new PostsService(
     repository as unknown as PostsRepository,
-    {} as any,
-    {} as any,
-    {} as any,
+    stub<NonNullable<ConstructorParameters<typeof PostsService>[1]>>({}),
+    stub<NonNullable<ConstructorParameters<typeof PostsService>[2]>>({}),
+    stub<NonNullable<ConstructorParameters<typeof PostsService>[3]>>({}),
   );
 
   await assert.rejects(service.getAncestors("reply-id", undefined), ForbiddenException);
@@ -832,7 +867,11 @@ test("a quote stops exposing the original post after it becomes private", () => 
     parentId: null,
     rootId: null,
   });
-  const service = createPostsService({} as any, {} as any, {} as any);
+  const service = createPostsService(
+    stub<PrismaService>({}),
+    stub<NonNullable<Parameters<typeof createPostsService>[1]>>({}),
+    stub<NonNullable<Parameters<typeof createPostsService>[2]>>({}),
+  );
 
   const response = service.toPostResponse(quote) as ActivePostResponseDto;
 
@@ -842,7 +881,11 @@ test("a quote stops exposing the original post after it becomes private", () => 
 
 test("a deleted reply keeps its reply count so descendants can be opened", () => {
   const deletedReply = postFixture({ id: "deleted-reply", isDeleted: true, replyCount: 2 });
-  const service = createPostsService({} as any, {} as any, {} as any);
+  const service = createPostsService(
+    stub<PrismaService>({}),
+    stub<NonNullable<Parameters<typeof createPostsService>[1]>>({}),
+    stub<NonNullable<Parameters<typeof createPostsService>[2]>>({}),
+  );
 
   assert.deepEqual(service.toPostResponse(deletedReply), {
     id: "deleted-reply",
@@ -885,7 +928,11 @@ test("a pure repost response embeds the original public post", () => {
     repostOfId: original.id,
     repostOf: original,
   });
-  const service = createPostsService({} as any, {} as any, {} as any);
+  const service = createPostsService(
+    stub<PrismaService>({}),
+    stub<NonNullable<Parameters<typeof createPostsService>[1]>>({}),
+    stub<NonNullable<Parameters<typeof createPostsService>[2]>>({}),
+  );
 
   const response = service.toPostResponse(repost) as ActivePostResponseDto;
   const embedded = response.repostOf as ActivePostResponseDto;
@@ -932,13 +979,13 @@ test("updating a pure repost reloads the embedded original post", async () => {
   const postTable = {
     where() {
       let includeRepost = false;
-      const relationQuery: any = {
+      const relationQuery = {
         include() {
           return relationQuery;
         },
       };
-      const query: any = {
-        include(name: string, refine?: (relation: any) => unknown) {
+      const query = {
+        include(name: string, refine?: (relation: typeof relationQuery) => unknown) {
           if (name === "repostOf") {
             includeRepost = true;
             refine?.(relationQuery);
@@ -967,13 +1014,15 @@ test("updating a pure repost reloads the embedded original post", async () => {
       return activeAuthor("reposter-id");
     },
   };
-  const client: any = {
-    orm: { public: { User: userTable, Post: postTable } },
-    async transaction(callback: (tx: any) => Promise<unknown>) {
-      return callback({ orm: client.orm });
+  const transactionOrm4 = { public: { User: userTable, Post: postTable } };
+  const transactionFixture4 = { orm: transactionOrm4 };
+  const client = {
+    orm: transactionOrm4,
+    async transaction(callback: (tx: typeof transactionFixture4) => Promise<unknown>) {
+      return callback(transactionFixture4);
     },
   };
-  const prisma = { client } as ConstructorParameters<typeof PostsRepository>[0];
+  const prisma = legacyPrisma({ client });
   const repository = new PostsRepository(prisma);
   repository.findViewerMarks = async () => ({ likes: [], reposts: [], bookmarks: [] });
   const service = new PostsService(
@@ -1018,7 +1067,7 @@ test("bookmarks no longer return a followers-only post after the user unfollows 
           },
           PostBookmark: {
             where() {
-              const query: any = {
+              const query = {
                 orderBy() {
                   return query;
                 },
@@ -1042,7 +1091,7 @@ test("bookmarks no longer return a followers-only post after the user unfollows 
           Post: {
             where() {
               postQueryCount += 1;
-              const query: any = {
+              const query = {
                 where() {
                   return query;
                 },
@@ -1058,7 +1107,7 @@ test("bookmarks no longer return a followers-only post after the user unfollows 
           },
           PostLike: {
             where() {
-              const query: any = {
+              const query = {
                 where() {
                   return query;
                 },
@@ -1071,7 +1120,7 @@ test("bookmarks no longer return a followers-only post after the user unfollows 
           },
           Follow: {
             where() {
-              const query: any = {
+              const query = {
                 where() {
                   return query;
                 },
@@ -1089,7 +1138,11 @@ test("bookmarks no longer return a followers-only post after the user unfollows 
       },
     },
   };
-  const service = createPostsService(prisma as any, {} as any, {} as any);
+  const service = createPostsService(
+    legacyPrisma(prisma),
+    stub<NonNullable<Parameters<typeof createPostsService>[1]>>({}),
+    stub<NonNullable<Parameters<typeof createPostsService>[2]>>({}),
+  );
 
   const response = await service.getBookmarks("viewer-id", { limit: 20 });
 
@@ -1118,7 +1171,7 @@ test("bookmark pages skip inaccessible posts without losing later accessible pos
     where() {
       let cursor: { createdAt: Temporal.Instant; postId: string } | null = null;
       let limit = Infinity;
-      const query: any = {
+      const query = {
         where() {
           return query;
         },
@@ -1137,7 +1190,8 @@ test("bookmark pages skip inaccessible posts without losing later accessible pos
         async all() {
           const available = cursor
             ? bookmarks.filter(
-                (item) => item.createdAt.epochMilliseconds < cursor!.createdAt.epochMilliseconds,
+                (item) =>
+                  item.createdAt.epochMilliseconds < required(cursor).createdAt.epochMilliseconds,
               )
             : bookmarks;
           return available.slice(0, limit);
@@ -1148,7 +1202,7 @@ test("bookmark pages skip inaccessible posts without losing later accessible pos
   };
   const postTable = {
     where() {
-      const query: any = {
+      const query = {
         where() {
           return query;
         },
@@ -1193,21 +1247,25 @@ test("bookmark pages skip inaccessible posts without losing later accessible pos
       },
     },
   };
-  const service = createPostsService(prisma as any, {} as any, {} as any);
+  const service = createPostsService(
+    legacyPrisma(prisma),
+    stub<NonNullable<Parameters<typeof createPostsService>[1]>>({}),
+    stub<NonNullable<Parameters<typeof createPostsService>[2]>>({}),
+  );
 
   const firstPage = await service.getBookmarks("viewer", { limit: 1 });
   const secondPage = await service.getBookmarks("viewer", {
     limit: 1,
-    cursor: firstPage.nextCursor!,
+    cursor: required(firstPage.nextCursor),
   });
 
   assert.deepEqual(
-    firstPage.items.map((item: any) => item.id),
+    firstPage.items.map((item) => item.id),
     ["first"],
   );
   assert.ok(firstPage.nextCursor);
   assert.deepEqual(
-    secondPage.items.map((item: any) => item.id),
+    secondPage.items.map((item) => item.id),
     ["last"],
   );
   assert.equal(secondPage.nextCursor, null);
@@ -1228,7 +1286,7 @@ test("liked posts return viewable posts with active like state", async () => {
   };
   const likeTable = {
     where() {
-      const query: any = {
+      const query = {
         where() {
           return query;
         },
@@ -1247,7 +1305,7 @@ test("liked posts return viewable posts with active like state", async () => {
   };
   const postTable = {
     where() {
-      const query: any = {
+      const query = {
         where() {
           return query;
         },
@@ -1292,11 +1350,15 @@ test("liked posts return viewable posts with active like state", async () => {
       },
     },
   };
-  const service = createPostsService(prisma as any, {} as any, {} as any);
+  const service = createPostsService(
+    legacyPrisma(prisma),
+    stub<NonNullable<Parameters<typeof createPostsService>[1]>>({}),
+    stub<NonNullable<Parameters<typeof createPostsService>[2]>>({}),
+  );
 
   const response = await service.getLikedPosts("viewer", { limit: 20 });
   assert.deepEqual(
-    response.items.map((item: any) => item.id),
+    response.items.map((item) => item.id),
     ["liked-post"],
   );
   assert.equal((response.items[0] as ActivePostResponseDto).interactions.isLiked, true);
@@ -1325,7 +1387,7 @@ test("bookmarks bound scanning when many saved posts are inaccessible", async ()
     where() {
       let cursor: { createdAt: Temporal.Instant } | null = null;
       let limit = 0;
-      const query: any = {
+      const query = {
         orderBy() {
           return query;
         },
@@ -1342,7 +1404,8 @@ test("bookmarks bound scanning when many saved posts are inaccessible", async ()
           const remaining = cursor
             ? bookmarks.filter(
                 (bookmark) =>
-                  bookmark.createdAt.epochMilliseconds < cursor!.createdAt.epochMilliseconds,
+                  bookmark.createdAt.epochMilliseconds <
+                  required(cursor).createdAt.epochMilliseconds,
               )
             : bookmarks;
           return remaining.slice(0, limit);
@@ -1353,7 +1416,7 @@ test("bookmarks bound scanning when many saved posts are inaccessible", async ()
   };
   const postTable = {
     where() {
-      const query: any = {
+      const query = {
         where() {
           return query;
         },
@@ -1398,7 +1461,11 @@ test("bookmarks bound scanning when many saved posts are inaccessible", async ()
       },
     },
   };
-  const service = createPostsService(prisma as any, {} as any, {} as any);
+  const service = createPostsService(
+    legacyPrisma(prisma),
+    stub<NonNullable<Parameters<typeof createPostsService>[1]>>({}),
+    stub<NonNullable<Parameters<typeof createPostsService>[2]>>({}),
+  );
 
   const firstPage = await service.getBookmarks("viewer", { limit: 1 });
   assert.equal(reads, 3);
@@ -1407,10 +1474,10 @@ test("bookmarks bound scanning when many saved posts are inaccessible", async ()
 
   const secondPage = await service.getBookmarks("viewer", {
     limit: 1,
-    cursor: firstPage.nextCursor!,
+    cursor: required(firstPage.nextCursor),
   });
   assert.deepEqual(
-    secondPage.items.map((item: any) => item.id),
+    secondPage.items.map((item) => item.id),
     ["post-60"],
   );
   assert.equal(secondPage.nextCursor, null);
@@ -1418,7 +1485,7 @@ test("bookmarks bound scanning when many saved posts are inaccessible", async ()
 
 test("searching media posts keeps public root filtering and escapes the search term", async () => {
   const filters: string[] = [];
-  const fields: any = {
+  const fields = {
     visibility: {
       eq(value: string) {
         filters.push(`visibility:${value}`);
@@ -1438,7 +1505,12 @@ test("searching media posts keeps public root filtering and escapes the search t
       },
     },
     author: {
-      some(callback: (value: any) => unknown) {
+      some(
+        callback: (value: {
+          isActive: { eq(): boolean };
+          isEmailVerified: { eq(): boolean };
+        }) => unknown,
+      ) {
         callback({ isActive: { eq: () => true }, isEmailVerified: { eq: () => true } });
         return true;
       },
@@ -1450,7 +1522,7 @@ test("searching media posts keeps public root filtering and escapes the search t
       },
     },
     media: {
-      some(callback: (value: any) => unknown) {
+      some(callback: (value: { type: { in(values: string[]): boolean } }) => unknown) {
         callback({
           type: {
             in(values: string[]) {
@@ -1465,8 +1537,8 @@ test("searching media posts keeps public root filtering and escapes the search t
     createdAt: { desc: () => true },
     id: { desc: () => true },
   };
-  const postQuery: any = {
-    where(callback: (value: any) => unknown) {
+  const postQuery = {
+    where(callback: (value: typeof fields) => unknown) {
       callback(fields);
       return postQuery;
     },
@@ -1484,9 +1556,9 @@ test("searching media posts keeps public root filtering and escapes the search t
     },
   };
   const service = createPostsService(
-    { client: { orm: { public: { Post: postQuery } } } } as any,
-    {} as any,
-    {} as any,
+    legacyPrisma({ client: { orm: { public: { Post: postQuery } } } }),
+    stub<NonNullable<Parameters<typeof createPostsService>[1]>>({}),
+    stub<NonNullable<Parameters<typeof createPostsService>[2]>>({}),
   );
 
   await service.getExplore({ limit: 20, mediaOnly: "true" }, undefined, "100%");
@@ -1500,7 +1572,10 @@ test("searching media posts keeps public root filtering and escapes the search t
 
 test("a text-only post cannot be edited into an empty post", async () => {
   const post = postFixture({ content: "existing text", media: [] });
-  const postQuery: any = {
+  const postQuery = {
+    async update() {
+      return post;
+    },
     include() {
       return this;
     },
@@ -1508,7 +1583,7 @@ test("a text-only post cannot be edited into an empty post", async () => {
       return post;
     },
   };
-  const userQuery: any = {
+  const userQuery = {
     where() {
       return this;
     },
@@ -1516,15 +1591,20 @@ test("a text-only post cannot be edited into an empty post", async () => {
       return activeAuthor("reply-author");
     },
   };
-  const client: any = {
-    orm: { public: { User: userQuery, Post: { where: () => postQuery } } },
-    async transaction(callback: (tx: any) => Promise<unknown>) {
-      return callback({ orm: client.orm });
+  const transactionOrm5 = { public: { User: userQuery, Post: { where: () => postQuery } } };
+  const transactionFixture5 = { orm: transactionOrm5 };
+  const client = {
+    orm: transactionOrm5,
+    async transaction(callback: (tx: typeof transactionFixture5) => Promise<unknown>) {
+      return callback(transactionFixture5);
     },
   };
-  postQuery.update = async () => post;
   const prisma = { client };
-  const service = createPostsService(prisma as any, {} as any, {} as any);
+  const service = createPostsService(
+    legacyPrisma(prisma),
+    stub<NonNullable<Parameters<typeof createPostsService>[1]>>({}),
+    stub<NonNullable<Parameters<typeof createPostsService>[2]>>({}),
+  );
 
   await assert.rejects(
     service.updatePost("reply-id", "reply-author", { content: "   " }),
@@ -1534,7 +1614,7 @@ test("a text-only post cannot be edited into an empty post", async () => {
 
 test("an invalid post cursor is ignored instead of being sent to the database", async () => {
   let cursorWasApplied = false;
-  const query: any = {
+  const query = {
     where() {
       return query;
     },
@@ -1556,7 +1636,11 @@ test("an invalid post cursor is ignored instead of being sent to the database", 
     },
   };
   const prisma = { client: { orm: { public: { Post: query } } } };
-  const service = createPostsService(prisma as any, {} as any, {} as any);
+  const service = createPostsService(
+    legacyPrisma(prisma),
+    stub<NonNullable<Parameters<typeof createPostsService>[1]>>({}),
+    stub<NonNullable<Parameters<typeof createPostsService>[2]>>({}),
+  );
   const invalidCursor = Buffer.from(JSON.stringify({ createdAt: "not-a-date", id: null })).toString(
     "base64url",
   );
@@ -1568,15 +1652,15 @@ test("an invalid post cursor is ignored instead of being sent to the database", 
 });
 
 test("a valid post cursor uses a Temporal.Instant for Prisma pagination", async () => {
-  let appliedCursor: any;
-  const query: any = {
+  let appliedCursor: { createdAt: Temporal.Instant; id: string } | undefined;
+  const query = {
     where() {
       return query;
     },
     orderBy() {
       return query;
     },
-    cursor(value: any) {
+    cursor(value: { createdAt: Temporal.Instant; id: string }) {
       appliedCursor = value;
       return query;
     },
@@ -1591,12 +1675,17 @@ test("a valid post cursor uses a Temporal.Instant for Prisma pagination", async 
     },
   };
   const prisma = { client: { orm: { public: { Post: query } } } };
-  const service = createPostsService(prisma as any, {} as any, {} as any);
+  const service = createPostsService(
+    legacyPrisma(prisma),
+    stub<NonNullable<Parameters<typeof createPostsService>[1]>>({}),
+    stub<NonNullable<Parameters<typeof createPostsService>[2]>>({}),
+  );
   const createdAt = "2026-10-26T12:34:56.123456Z";
   const cursor = Buffer.from(JSON.stringify({ createdAt, id: "post-1" })).toString("base64url");
 
   await service.getExplore({ cursor, limit: 20 });
 
+  assert.ok(appliedCursor);
   assert.ok(appliedCursor.createdAt instanceof Temporal.Instant);
   assert.equal(appliedCursor.createdAt.toString(), createdAt);
   assert.equal(appliedCursor.id, "post-1");
@@ -1612,7 +1701,7 @@ test("concurrent likes are idempotent instead of returning a unique-constraint e
   const post = postFixture({ id: "post-id", visibility: "PUBLIC", parentId: null, rootId: null });
   const postTable = {
     where() {
-      const query: any = {
+      const query = {
         async first() {
           return { ...post, likeCount: state.likeCount };
         },
@@ -1622,7 +1711,7 @@ test("concurrent likes are idempotent instead of returning a unique-constraint e
   };
   const postLikeTable = {
     where() {
-      const query: any = {
+      const query = {
         where() {
           return query;
         },
@@ -1645,26 +1734,32 @@ test("concurrent likes are idempotent instead of returning a unique-constraint e
       return { affectedCount: () => ({ build: () => ({ text: strings.join("?") }) }) };
     },
   };
-  const client: any = {
-    raw,
-    orm: {
-      public: {
-        User: { where: () => ({ first: async () => activeAuthor("viewer-id") }) },
-        Post: postTable,
-        PostLike: postLikeTable,
-      },
-    },
-    async transaction(callback: (tx: any) => Promise<unknown>) {
-      return callback({
-        orm: client.orm,
-        async execute() {
-          state.likeCount += 1;
-          return 1;
-        },
-      });
+  const transactionOrm6 = {
+    public: {
+      User: { where: () => ({ first: async () => activeAuthor("viewer-id") }) },
+      Post: postTable,
+      PostLike: postLikeTable,
     },
   };
-  const service = createPostsService({ client } as any, {} as any, { emit() {} } as any);
+  const transactionFixture6 = {
+    orm: transactionOrm6,
+    async execute() {
+      state.likeCount += 1;
+      return 1;
+    },
+  };
+  const client = {
+    raw,
+    orm: transactionOrm6,
+    async transaction(callback: (tx: typeof transactionFixture6) => Promise<unknown>) {
+      return callback(transactionFixture6);
+    },
+  };
+  const service = createPostsService(
+    legacyPrisma({ client }),
+    stub<NonNullable<Parameters<typeof createPostsService>[1]>>({}),
+    stub<NonNullable<Parameters<typeof createPostsService>[2]>>({ emit() {} }),
+  );
 
   const results = await Promise.allSettled([
     service.likePost("post-id", "viewer-id"),
@@ -1694,7 +1789,7 @@ test("concurrent unlikes decrement the counter only when a like row is deleted",
   };
   const postLikeTable = {
     where() {
-      const query: any = {
+      const query = {
         where() {
           return query;
         },
@@ -1716,31 +1811,37 @@ test("concurrent unlikes decrement the counter only when a like row is deleted",
       return { affectedCount: () => ({ build: () => ({ text: strings.join("?") }) }) };
     },
   };
-  const client: any = {
-    raw,
-    orm: {
-      public: {
-        User: { where: () => ({ first: async () => activeAuthor("viewer-id") }) },
-        Post: postTable,
-        PostLike: postLikeTable,
-      },
-    },
-    async transaction(callback: (tx: any) => Promise<unknown>) {
-      return callback({
-        orm: client.orm,
-        async execute(plan: { text: string }) {
-          if (plan.text.includes("DELETE")) {
-            if (!state.liked) return { affectedRows: 0 };
-            state.liked = false;
-            return { affectedRows: 1 };
-          }
-          state.likeCount = Math.max(0, state.likeCount - 1);
-          return { affectedRows: 1 };
-        },
-      });
+  const transactionOrm7 = {
+    public: {
+      User: { where: () => ({ first: async () => activeAuthor("viewer-id") }) },
+      Post: postTable,
+      PostLike: postLikeTable,
     },
   };
-  const service = createPostsService({ client } as any, {} as any, {} as any);
+  const transactionFixture7 = {
+    orm: transactionOrm7,
+    async execute(plan: { text: string }) {
+      if (plan.text.includes("DELETE")) {
+        if (!state.liked) return { affectedRows: 0 };
+        state.liked = false;
+        return { affectedRows: 1 };
+      }
+      state.likeCount = Math.max(0, state.likeCount - 1);
+      return { affectedRows: 1 };
+    },
+  };
+  const client = {
+    raw,
+    orm: transactionOrm7,
+    async transaction(callback: (tx: typeof transactionFixture7) => Promise<unknown>) {
+      return callback(transactionFixture7);
+    },
+  };
+  const service = createPostsService(
+    legacyPrisma({ client }),
+    stub<NonNullable<Parameters<typeof createPostsService>[1]>>({}),
+    stub<NonNullable<Parameters<typeof createPostsService>[2]>>({}),
+  );
 
   await Promise.all([
     service.unlikePost("post-id", "viewer-id"),
@@ -1771,9 +1872,11 @@ for (const visibility of ["PRIVATE", "FOLLOWERS"] as const) {
       };
       const service = new PostsService(
         repository as unknown as PostsRepository,
-        {} as any,
-        {} as any,
-        { ensureActiveUser: async () => {} } as any,
+        stub<NonNullable<ConstructorParameters<typeof PostsService>[1]>>({}),
+        stub<NonNullable<ConstructorParameters<typeof PostsService>[2]>>({}),
+        stub<NonNullable<ConstructorParameters<typeof PostsService>[3]>>({
+          ensureActiveUser: async () => {},
+        }),
       );
       await assert.rejects(
         action === "quote"
@@ -1801,7 +1904,12 @@ for (const visibility of ["PRIVATE", "FOLLOWERS"] as const) {
       quotedPostId: original.id,
       quotedPost: original,
     });
-    const service = new PostsService({} as any, {} as any, {} as any, {} as any);
+    const service = new PostsService(
+      stub<NonNullable<ConstructorParameters<typeof PostsService>[0]>>({}),
+      stub<NonNullable<ConstructorParameters<typeof PostsService>[1]>>({}),
+      stub<NonNullable<ConstructorParameters<typeof PostsService>[2]>>({}),
+      stub<NonNullable<ConstructorParameters<typeof PostsService>[3]>>({}),
+    );
     const quoted = service.toPostResponse(quote) as ActivePostResponseDto;
     assert.equal(quoted.quotedPost, null);
     const reposted = service.toPostResponse({
@@ -1842,7 +1950,7 @@ test("the same Cloudinary asset cannot be attached more than once", async () => 
     parentId: null,
     rootId: null,
   });
-  const postQuery: any = {
+  const postQuery = {
     include() {
       return this;
     },
@@ -1850,22 +1958,24 @@ test("the same Cloudinary asset cannot be attached more than once", async () => 
       return createdPost;
     },
   };
-  const client: any = {
-    orm: {
-      public: {
-        User: { where: () => ({ first: async () => activeAuthor("user-id") }) },
-        Post: { create: async () => createdPost, where: () => postQuery },
-        PostMedia: { create: async () => ({}) },
-      },
+  const transactionOrm8 = {
+    public: {
+      User: { where: () => ({ first: async () => activeAuthor("user-id") }) },
+      Post: { create: async () => createdPost, where: () => postQuery },
+      PostMedia: { create: async () => ({}) },
     },
-    async transaction(callback: (tx: any) => Promise<unknown>) {
-      return callback({ orm: client.orm, execute: async () => 1 });
+  };
+  const transactionFixture8 = { orm: transactionOrm8, execute: async () => 1 };
+  const client = {
+    orm: transactionOrm8,
+    async transaction(callback: (tx: typeof transactionFixture8) => Promise<unknown>) {
+      return callback(transactionFixture8);
     },
   };
   const service = createPostsService(
-    { client } as any,
-    new MediaService() as any,
-    { emit() {} } as any,
+    legacyPrisma({ client }),
+    stub<NonNullable<Parameters<typeof createPostsService>[1]>>(new MediaService()),
+    stub<NonNullable<Parameters<typeof createPostsService>[2]>>({ emit() {} }),
   );
 
   try {

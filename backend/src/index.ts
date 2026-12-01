@@ -2,7 +2,7 @@ import "reflect-metadata";
 import * as crypto from "node:crypto";
 import { Temporal as TemporalPolyfill } from "@js-temporal/polyfill";
 import { NestFactory } from "@nestjs/core";
-import { FastifyAdapter, NestFastifyApplication } from "@nestjs/platform-fastify";
+import { FastifyAdapter, type NestFastifyApplication } from "@nestjs/platform-fastify";
 import { AppModule } from "./app.module.js";
 import "dotenv/config";
 import fastifyCookie from "@fastify/cookie";
@@ -50,7 +50,7 @@ async function bootstrap() {
     exposedHeaders: ["x-request-id"],
   });
 
-  await app.register(fastifyCookie as any, {
+  adapter.getInstance().register(fastifyCookie, {
     secret: configService.get("COOKIE_SECRET", { infer: true }),
   });
   app.useGlobalPipes(

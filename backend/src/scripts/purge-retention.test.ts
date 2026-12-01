@@ -1,3 +1,4 @@
+import { legacyPrisma } from "../testing/stub.js";
 import "reflect-metadata";
 import assert from "node:assert/strict";
 import { test } from "node:test";
@@ -13,7 +14,7 @@ test("executePurgeRetention deletes expired OTPs, revoked sessions, old read not
       assert.ok(batch, "purge must stop after the empty batch");
       return batch;
     },
-    execute: async (_plan: any) => {
+    execute: async (_plan: unknown) => {
       executedQueries++;
       return { affectedRows: 2 };
     },
@@ -31,13 +32,13 @@ test("executePurgeRetention deletes expired OTPs, revoked sessions, old read not
           }),
         }),
       },
-      transaction: async (callback: (tx: any) => Promise<unknown>) => {
+      transaction: async (callback: (tx: typeof mockTx) => Promise<unknown>) => {
         return callback(mockTx);
       },
     },
   };
 
-  const result = await executePurgeRetention(mockPrisma as any);
+  const result = await executePurgeRetention(legacyPrisma(mockPrisma));
 
   assert.equal(candidateQueries, 3);
   assert.equal(executedQueries, 5);

@@ -12,7 +12,7 @@ import {
 } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import { EventEmitter2 } from "@nestjs/event-emitter";
-import { JwtService } from "@nestjs/jwt";
+import { JwtService, type JwtSignOptions } from "@nestjs/jwt";
 import argon2 from "argon2";
 import { DomainException, ERROR_CODES } from "../common/exceptions/domain.exception.js";
 import type { EnvironmentVariables } from "../config/env.validation.js";
@@ -28,12 +28,12 @@ import type {
   RefreshResultDto,
   RegisterResponseDto,
 } from "./dto/auth-response.dto.js";
-import { ForgotPasswordDto } from "./dto/forgot-password.dto.js";
-import { LoginDto } from "./dto/login.dto.js";
-import { RegisterDto } from "./dto/register.dto.js";
-import { ResendOtpDto } from "./dto/resend-otp.dto.js";
-import { ResetPasswordDto } from "./dto/reset-password.dto.js";
-import { VerifyOtpDto } from "./dto/verify-otp.dto.js";
+import type { ForgotPasswordDto } from "./dto/forgot-password.dto.js";
+import type { LoginDto } from "./dto/login.dto.js";
+import type { RegisterDto } from "./dto/register.dto.js";
+import type { ResendOtpDto } from "./dto/resend-otp.dto.js";
+import type { ResetPasswordDto } from "./dto/reset-password.dto.js";
+import type { VerifyOtpDto } from "./dto/verify-otp.dto.js";
 
 export interface RequestMeta {
   userAgent?: string;
@@ -43,12 +43,13 @@ export interface RequestMeta {
 @Injectable()
 export class AuthService {
   constructor(
-    private readonly mailService: MailService,
-    private readonly jwtService: JwtService,
-    private readonly eventEmitter: EventEmitter2,
+    @Inject(MailService) private readonly mailService: MailService,
+    @Inject(JwtService) private readonly jwtService: JwtService,
+    @Inject(EventEmitter2) private readonly eventEmitter: EventEmitter2,
     @Inject(forwardRef(() => UsersService))
     private readonly usersService: UsersService,
-    private readonly usersAuthService: UsersAuthService,
+    @Inject(UsersAuthService) private readonly usersAuthService: UsersAuthService,
+    @Inject(ConfigService)
     private readonly configService?: ConfigService<EnvironmentVariables, true>,
   ) {}
 
@@ -297,9 +298,8 @@ export class AuthService {
   }
 
   async refreshTokens(refreshToken: string, meta: RequestMeta): Promise<RefreshResultDto> {
-    let payload: any;
     try {
-      payload = await this.jwtService.verifyAsync(refreshToken, {
+      await this.jwtService.verifyAsync(refreshToken, {
         secret:
           this.configService?.get("JWT_REFRESH_SECRET", { infer: true }) ??
           process.env.JWT_REFRESH_SECRET,
@@ -347,7 +347,7 @@ export class AuthService {
 
     const user = await this.usersAuthService.findUserById(session.userId);
 
-    if (!user || !user.isActive) {
+    if (!user?.isActive) {
       throw new UnauthorizedException("Tài khoản không tồn tại hoặc đã bị khóa.");
     }
 
@@ -396,7 +396,7 @@ export class AuthService {
     const email = dto.email;
     const user = await this.usersAuthService.findUserByEmail(email);
 
-    if (!user || !user.isActive) {
+    if (!user?.isActive) {
       return {
         message: "Nếu email tồn tại trong hệ thống, bạn sẽ nhận được mã OTP đặt lại mật khẩu.",
       };
@@ -490,9 +490,9 @@ export class AuthService {
     };
   }
 
-  private getTimestampMs(dateTime: any): number {
+  private getTimestampMs(dateTime: Temporal.Instant | Date | string | null | undefined): number {
     if (!dateTime) return 0;
-    if (typeof dateTime.epochMilliseconds === "number") {
+    if (typeof dateTime === "object" && "epochMilliseconds" in dateTime) {
       return dateTime.epochMilliseconds;
     }
     if (dateTime instanceof Date) {
@@ -523,7 +523,7 @@ export class AuthService {
           infer: true,
         }) ??
           process.env.JWT_REFRESH_EXPIRES_IN ??
-          "7d") as any,
+          "7d") as JwtSignOptions["expiresIn"],
       },
     );
   }
@@ -547,7 +547,7 @@ export class AuthService {
         infer: true,
       }) ??
         process.env.JWT_ACCESS_EXPIRES_IN ??
-        "15m") as any,
+        "15m") as JwtSignOptions["expiresIn"],
     });
   }
 

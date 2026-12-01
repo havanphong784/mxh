@@ -6,8 +6,9 @@ import {
   getOptionsToken,
   getStorageToken,
   ThrottlerGuard,
-  ThrottlerStorage,
+  type ThrottlerStorage,
 } from "@nestjs/throttler";
+import type { AuthenticatedRequest } from "../../auth/authenticated-request.js";
 
 /**
  * TieredThrottlerGuard
@@ -20,13 +21,13 @@ export class TieredThrottlerGuard extends ThrottlerGuard {
   constructor(
     @Inject(getOptionsToken()) options: ThrottlerModuleOptions,
     @Inject(getStorageToken()) storage: ThrottlerStorage,
-    reflector: Reflector,
-    private readonly jwtService: JwtService,
+    @Inject(Reflector) reflector: Reflector,
+    @Inject(JwtService) private readonly jwtService: JwtService,
   ) {
     super(options, storage, reflector);
   }
 
-  protected async getTracker(req: Record<string, any>): Promise<string> {
+  protected async getTracker(req: AuthenticatedRequest): Promise<string> {
     if (req.user?.sub) {
       return `user:${req.user.sub}`;
     }

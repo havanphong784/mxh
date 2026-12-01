@@ -1,5 +1,5 @@
 import crypto from "node:crypto";
-import { BadRequestException, HttpStatus, Injectable, Logger } from "@nestjs/common";
+import { BadRequestException, HttpStatus, Inject, Injectable, Logger } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import { v2 as cloudinary } from "cloudinary";
 import { DomainException, ERROR_CODES } from "../common/exceptions/domain.exception.js";
@@ -30,7 +30,10 @@ export interface VerifyMediaItemInput {
 export class MediaService {
   private readonly logger = new Logger(MediaService.name);
 
-  constructor(private readonly configService?: ConfigService<EnvironmentVariables, true>) {
+  constructor(
+    @Inject(ConfigService)
+    private readonly configService?: ConfigService<EnvironmentVariables, true>,
+  ) {
     cloudinary.config({
       cloud_name:
         this.configService?.get("CLOUDINARY_CLOUD_NAME", { infer: true }) ??
@@ -116,9 +119,10 @@ export class MediaService {
       ? parsedUrl.pathname.slice(uploadPrefix.length)
       : "";
     const versionedPath = /^v\d+\/(.+)$/.exec(uploadPath)?.[1];
-    const extension = versionedPath?.startsWith(`${publicId}.`)
-      ? versionedPath.slice(publicId!.length + 1)
-      : "";
+    const extension =
+      publicId && versionedPath?.startsWith(`${publicId}.`)
+        ? versionedPath.slice(publicId.length + 1)
+        : "";
     const matchesAsset = versionedPath === publicId || /^[a-z0-9]+$/i.test(extension);
 
     if (

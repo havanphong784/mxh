@@ -208,11 +208,17 @@ Kiểm tra kết nối và tính toán bản ghi mà không thực thi INSERT.
 
 Quét lại toàn bộ DB, tính toán lại chính xác `likeCount`, `replyCount`, `repostCount`, `bookmarkCount` theo quan hệ thực tế.
 
-**Chạy Toàn Bộ Test Suite**
+**Default test gate (Root)**
 
 `npm test`
 
-Chạy song song unit test & integration test của posts, auth, notifications, media, users, search, gateway.
+Chạy backend unit/transport tests và frontend unit checks qua Turbo. Không tự chạy database integration, browser hoặc live acceptance; xem `docs/04-conventions.md` để biết các gate riêng.
+
+**PostgreSQL messaging integration (isolated DB only)**
+
+`npm run test:messaging:integration -w backend`
+
+Chỉ chạy khi đã chuẩn bị database PostgreSQL local dành riêng cho test, migration cần thiết và env theo `backend/README.md`.
 
 ### 2.2. Quy Tắc "Bất Khả Xâm Phạm" Khi Sửa Cấu Trúc Bảng
 
@@ -525,6 +531,8 @@ graph TD
      - `UsersModule` sở hữu: `User`, `Follow`, `OtpVerification`, `Session`.
      - `PostsModule` sở hữu: `Post`, `PostMedia`, `PostLike`, `PostBookmark`.
      - `NotificationsModule` sở hữu: `Notification`.
+     - `MessagingModule` sở hữu: `Conversation`, `ConversationParticipant`, `Message`, `MessageMedia`, `MessageMediaDeletion`.
+   - Đây là bản đồ ownership theo schema/module hiện tại; event bus và idempotency hiện là in-process, không phải hạ tầng chia sẻ giữa nhiều instance.
 2. **Luật Private Repository (Nghiêm Cấm Truy Cập Chéo Bảng)**:
    - Repository là tài sản nội bộ (**Private**) của module.
    - Module A **TUYỆT ĐỐI CẤM** inject Repository hoặc viết lệnh `prisma.<bảng_khác>` chọc trực tiếp vào bảng do Module B sở hữu.

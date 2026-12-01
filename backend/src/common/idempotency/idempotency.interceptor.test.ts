@@ -1,7 +1,8 @@
+import { stub } from "../../testing/stub.js";
 import "reflect-metadata";
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { ExecutionContext, HttpStatus } from "@nestjs/common";
+import { type ExecutionContext, HttpStatus } from "@nestjs/common";
 import { firstValueFrom, NEVER, of, throwError } from "rxjs";
 import { DomainException, ERROR_CODES } from "../exceptions/domain.exception.js";
 import { IdempotencyInterceptor } from "./idempotency.interceptor.js";
@@ -38,17 +39,16 @@ function createMockContext(options: {
     },
   };
 
-  const context: Partial<ExecutionContext> = {
-    getType: () => "http" as never,
-    switchToHttp: () =>
-      ({
-        getRequest: () => request,
-        getResponse: () => reply,
-      }) as any,
-  };
+  const context = stub<ExecutionContext>({
+    getType: () => "http",
+    switchToHttp: () => ({
+      getRequest: () => request,
+      getResponse: () => reply,
+    }),
+  });
 
   return {
-    context: context as ExecutionContext,
+    context,
     request,
     reply,
     getSetHeader: () => setHeaderCalledWith,
@@ -69,7 +69,7 @@ test("IdempotencyInterceptor passes through when no Idempotency-Key header is pr
     },
   };
 
-  const result = await firstValueFrom(interceptor.intercept(context, next as any));
+  const result = await firstValueFrom(interceptor.intercept(context, next));
   assert.equal(handlerCalled, true);
   assert.deepEqual(result, { success: true });
 });
@@ -90,7 +90,7 @@ test("IdempotencyInterceptor passes through on GET requests even if header is pr
     },
   };
 
-  const result = await firstValueFrom(interceptor.intercept(context, next as any));
+  const result = await firstValueFrom(interceptor.intercept(context, next));
   assert.equal(handlerCalled, true);
   assert.deepEqual(result, { data: "feed" });
   assert.equal(service.get("anonymous:get-key-1"), undefined);
@@ -116,7 +116,7 @@ test("IdempotencyInterceptor caches response and replays on duplicate request", 
     },
   };
 
-  const result1 = await firstValueFrom(interceptor.intercept(req1.context, next1 as any));
+  const result1 = await firstValueFrom(interceptor.intercept(req1.context, next1));
   assert.equal(executions, 1);
   assert.deepEqual(result1, { id: "post-1", content: "Hello world" });
 
@@ -134,7 +134,7 @@ test("IdempotencyInterceptor caches response and replays on duplicate request", 
     },
   };
 
-  const result2 = await firstValueFrom(interceptor.intercept(req2.context, next2 as any));
+  const result2 = await firstValueFrom(interceptor.intercept(req2.context, next2));
   assert.equal(executions, 1, "Handler should NOT have executed a second time");
   assert.deepEqual(result2, { id: "post-1", content: "Hello world" });
   assert.deepEqual(req2.getSetHeader(), ["x-idempotent-replay", "true"]);
@@ -159,9 +159,9 @@ test("IdempotencyInterceptor rejects concurrent in-flight request with 409 Confl
 
   assert.throws(
     () => {
-      interceptor.intercept(context, next as any);
+      interceptor.intercept(context, next);
     },
-    (err: any) => {
+    (err: unknown) => {
       assert(err instanceof DomainException);
       assert.equal(err.code, ERROR_CODES.IDEMPOTENT_OPERATION_IN_PROGRESS);
       assert.equal(err.getStatus(), HttpStatus.CONFLICT);
@@ -186,9 +186,10 @@ test("IdempotencyInterceptor cleans up key when handler throws error, allowing r
   };
 
   try {
-    await firstValueFrom(interceptor.intercept(req1.context, nextFail as any));
+    await firstValueFrom(interceptor.intercept(req1.context, nextFail));
     assert.fail("Should have thrown error");
-  } catch (err: any) {
+  } catch (err: unknown) {
+    assert.ok(err instanceof Error);
     assert.equal(err.message, "Database timeout");
   }
 
@@ -214,7 +215,7 @@ test("IdempotencyInterceptor scopes keys by user ID", async () => {
         countAlpha++;
         return of({ user: "alpha" });
       },
-    } as any),
+    }),
   );
 
   // User 2 with same idempotency key
@@ -230,7 +231,7 @@ test("IdempotencyInterceptor scopes keys by user ID", async () => {
         countBeta++;
         return of({ user: "beta" });
       },
-    } as any),
+    }),
   );
 
   assert.equal(countAlpha, 1);
@@ -352,9 +353,9 @@ test("IdempotencyInterceptor rejects keys exceeding 128 characters", async () =>
 
   assert.throws(
     () => {
-      interceptor.intercept(context, { handle: () => of(true) } as any);
+      interceptor.intercept(context, { handle: () => of(true) });
     },
-    (err: any) => {
+    (err: unknown) => {
       assert(err instanceof DomainException);
       assert.equal(err.code, ERROR_CODES.VALIDATION_FAILED);
       assert.equal(err.getStatus(), HttpStatus.BAD_REQUEST);

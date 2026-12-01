@@ -9,7 +9,7 @@ import { PostsService } from "../posts/posts.service.js";
 import type { UsersService } from "../users/users.service.js";
 import { NotificationResponseMapper } from "./dto/notification-response.dto.js";
 import { NotificationsListener } from "./notifications.listener.js";
-import { NotificationsRepository } from "./notifications.repository.js";
+import type { NotificationsRepository } from "./notifications.repository.js";
 import { NotificationsService } from "./notifications.service.js";
 
 const author = {
@@ -154,5 +154,15 @@ for (const transport of ["REST", "realtime"] as const) {
 }
 
 test("notification mapping hides post previews unless access is explicitly granted", () => {
-  assert.equal(NotificationResponseMapper.toItemDto({ post }).post, null);
+  assert.equal(
+    NotificationResponseMapper.toItemDto({
+      id: "notification",
+      type: "LIKE",
+      isRead: false,
+      createdAt: "2026-12-01T00:00:00Z",
+      actor: null,
+      post,
+    }).post,
+    null,
+  );
 });

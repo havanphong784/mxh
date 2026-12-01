@@ -1,3 +1,4 @@
+import { Inject } from "@nestjs/common";
 import type { OnGatewayDisconnect } from "@nestjs/websockets";
 import { SubscribeMessage, WebSocketGateway } from "@nestjs/websockets";
 import { plainToInstance } from "class-transformer";
@@ -16,9 +17,9 @@ export class MessagingTypingGateway implements OnGatewayDisconnect {
   private readonly limits = new WeakMap<Socket, SocketLimit>();
 
   constructor(
-    private readonly messaging: MessagingService,
-    private readonly events: EventsGateway,
-    private readonly sessions: AccessSessionService,
+    @Inject(MessagingService) private readonly messaging: MessagingService,
+    @Inject(EventsGateway) private readonly events: EventsGateway,
+    @Inject(AccessSessionService) private readonly sessions: AccessSessionService,
   ) {}
 
   @SubscribeMessage(MESSAGE_EVENTS.TYPING)

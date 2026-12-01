@@ -33,8 +33,7 @@ export function resolveRoute(input: string): Route {
 
 export function safeReturn(value: string | null) {
   // biome-ignore lint/suspicious/noControlCharactersInRegex: Reject control characters in return paths to prevent unsafe navigation.
-  if (!value || !value.startsWith("/") || value.startsWith("//") || /[\\\u0000- ]/.test(value))
-    return "/";
+  if (!value?.startsWith("/") || value.startsWith("//") || /[\\\u0000- ]/.test(value)) return "/";
   const route = resolveRoute(value);
   return route.area === "auth" || route.area === "missing" ? "/" : route.path;
 }

@@ -464,7 +464,7 @@ export function PostCard({ post, user, change, featured, threaded, priority }: C
             <a
               className="social-post-action"
               href={
-                featured && !wrapper ? "#social-replies" : postPath(target.id) + "#social-replies"
+                featured && !wrapper ? "#social-replies" : `${postPath(target.id)}#social-replies`
               }
               aria-label={`Xem ${target.counters.replyCount} trả lời`}
               title="Trả lời"

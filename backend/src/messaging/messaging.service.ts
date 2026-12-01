@@ -3,14 +3,15 @@ import {
   BadRequestException,
   ConflictException,
   ForbiddenException,
+  Inject,
   Injectable,
   NotFoundException,
 } from "@nestjs/common";
 import { MESSAGE_EVENTS } from "../events/event-types.js";
 import { EventsGateway } from "../gateway/events.gateway.js";
-import { MediaService } from "../media/media.service.js";
-import { ConversationPaginationDto } from "./dto/conversation-pagination.dto.js";
-import { CreateDirectConversationDto } from "./dto/create-direct-conversation.dto.js";
+import type { MediaService } from "../media/media.service.js";
+import type { ConversationPaginationDto } from "./dto/conversation-pagination.dto.js";
+import type { CreateDirectConversationDto } from "./dto/create-direct-conversation.dto.js";
 import type {
   ConversationPageDto,
   ConversationResponseDto,
@@ -20,23 +21,23 @@ import type {
   MessagingUserDto,
   UnreadMessagesCountDto,
 } from "./dto/messaging-response.dto.js";
-import { SendMessageDto } from "./dto/send-message.dto.js";
+import type { SendMessageDto } from "./dto/send-message.dto.js";
 import { MessageMediaService } from "./message-media.service.js";
 import { purgeMessageMedia } from "./message-media-cleanup.js";
-import type {
-  ConversationParticipantRecord,
-  ConversationWithParticipants,
-  MessageMediaRecord,
-  MessageRecord,
+import {
+  type ConversationParticipantRecord,
+  type ConversationWithParticipants,
+  type MessageMediaRecord,
+  type MessageRecord,
+  MessagingRepository,
 } from "./messaging.repository.js";
-import { MessagingRepository } from "./messaging.repository.js";
 
 @Injectable()
 export class MessagingService {
   constructor(
-    private readonly messagingRepository: MessagingRepository,
-    private readonly eventsGateway: EventsGateway,
-    private readonly messageMedia: MessageMediaService,
+    @Inject(MessagingRepository) private readonly messagingRepository: MessagingRepository,
+    @Inject(EventsGateway) private readonly eventsGateway: EventsGateway,
+    @Inject(MessageMediaService) private readonly messageMedia: MessageMediaService,
   ) {}
 
   async purgeUnusedMedia(media: MediaService, dryRun = true) {

@@ -118,6 +118,6 @@ async function run() {
   }
 }
 
-if (process.argv[1] && process.argv[1].endsWith("purge-retention.ts")) {
+if (process.argv[1]?.endsWith("purge-retention.ts")) {
   run();
 }

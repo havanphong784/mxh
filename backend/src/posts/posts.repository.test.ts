@@ -187,6 +187,7 @@ for (const method of [
 test("a repost of a quote also loads the quoted author and media", async () => {
   const { prisma } = createOrmTestClient({ query: (plan) => [includedRow(plan, true)] });
   const post = await new PostsRepository(prisma).findByIdForResponse("repost");
+  assert.ok(post);
   const response = PostResponseMapper.fromEntity(post);
   assert.ok(!response.isDeleted && !response.isUnavailable);
   const reposted = response.repostOf;

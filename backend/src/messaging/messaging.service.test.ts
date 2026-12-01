@@ -1,10 +1,11 @@
+import { stub } from "../testing/stub.js";
 import "reflect-metadata";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { Temporal } from "@js-temporal/polyfill";
 import { BadRequestException, ForbiddenException, NotFoundException } from "@nestjs/common";
 import type { EventsGateway } from "../gateway/events.gateway.js";
-import type { MessageMediaService } from "./message-media.service.js";
+import { MessageMediaService } from "./message-media.service.js";
 import type {
   ConversationWithParticipants,
   MessageRecord,
@@ -25,7 +26,10 @@ function createService(
   return new MessagingService(
     { findMediaForMessages: async () => new Map(), ...repository } as MessagingRepository,
     gateway as EventsGateway,
-    media!,
+    media ??
+      new MessageMediaService(
+        stub<NonNullable<ConstructorParameters<typeof MessageMediaService>[0]>>({}),
+      ),
   );
 }
 

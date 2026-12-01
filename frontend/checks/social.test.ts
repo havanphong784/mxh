@@ -55,7 +55,7 @@ test("search trims Vietnamese terms, preserves the media filter and rejects shor
     "/posts/search?q=c%C3%A0+ph%C3%AA&mediaOnly=true",
   );
   assert.equal(resolveSocial("/search?q=a&mediaOnly=1", true).endpoint, undefined);
-  assert.equal(resolveSocial("/search?q=" + "a".repeat(101), true).endpoint, undefined);
+  assert.equal(resolveSocial(`/search?q=${"a".repeat(101)}`, true).endpoint, undefined);
 });
 
 test("encoded post links and opaque cursors round-trip without losing filters", () => {

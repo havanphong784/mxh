@@ -118,7 +118,7 @@ export function Composer({
   useEffect(() => () => request.current?.abort(), []);
 
   function pick(files: FileList | null) {
-    if (!files || !files.length) return;
+    if (!files?.length) return;
     const selected: Attachment[] = [];
     const errors: string[] = [];
     for (const file of Array.from(files)) {

@@ -1,12 +1,12 @@
 import type { Temporal } from "@js-temporal/polyfill";
-import { Injectable } from "@nestjs/common";
+import { Inject, Injectable } from "@nestjs/common";
 import argon2 from "argon2";
 import { UsersRepository } from "./users.repository.js";
 
 /** Public UsersModule facade for authentication flows. */
 @Injectable()
 export class UsersAuthService {
-  constructor(private readonly repo: UsersRepository) {}
+  constructor(@Inject(UsersRepository) private readonly repo: UsersRepository) {}
 
   async findUserByEmail(email: string) {
     const user = await this.repo.findByEmail(email);
@@ -158,7 +158,7 @@ export class UsersAuthService {
     bio: string | null;
     isActive: boolean;
     isEmailVerified: boolean;
-    createdAt: unknown;
+    createdAt: Temporal.Instant | Date | string;
   }) {
     return {
       id: user.id,

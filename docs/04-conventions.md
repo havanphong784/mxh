@@ -151,7 +151,7 @@ Một Pull Request (PR) chỉ được phép hòa mạng vào nhánh `main` khi 
 
 - [ ] **Tiêu đề PR**: Tuân thủ đúng định dạng Conventional Commits.
 - [ ] **Build & Linting**: Lệnh `npm run lint` chạy không có bất kỳ Warning hay Error nào.
-- [ ] **Kiểm thử tự động**: Toàn bộ unit/integration test trong `npm test` đều Passed 100%.
+- [ ] **Kiểm thử tự động**: Các quality gates được khai báo trong CI đều Passed; DB/browser/live suites được chạy riêng khi có fixture và hạ tầng phù hợp.
 - [ ] **Không sót mã debug**: Tuyệt đối không còn `console.log`, `debugger`, `TODO: temp` hoặc file nháp.
 - [ ] **Bảo vệ ranh giới (Boundaries)**: Frontend không import code backend; Controller giữ siêu mỏng; Service không truy cập chéo private repository của module khác.
 - [ ] **Attribution**: Tuân thủ chữ ký Co-Authored-By khi sử dụng công cụ AI hỗ trợ.
@@ -248,31 +248,27 @@ Khi có bất kỳ lỗi nào phát sinh (từ validation, logic nghiệp vụ, 
 
 ### 4.1. Phân Tầng Kiểm Thử & Quy Ước Đặt Tên File Test
 
-Dự án áp dụng mô hình **Colocation Testing** (Đặt tệp kiểm thử nằm ngay cạnh tệp mã nguồn tương ứng) để dễ quản lý và bảo trì:
+Các test backend được nhóm cạnh domain (`backend/src/<module>/*.test.ts`); frontend unit tests nằm trong `frontend/checks/`. `backend/src/app.module.test.ts` kiểm tra module graph bằng provider fixtures, còn `backend/src/testing/` kiểm tra helper cho test doubles.
 
-```text
-backend/src/posts/
-├── posts.controller.ts
-├── posts.service.ts
-└── posts.service.test.ts        # Unit & Integration test cho PostsService
-frontend/lib/
-├── single-flight.ts
-└── single-flight.test.ts        # Test cho thuật toán gộp request Single-Flight
-```
+`npm test` là default unit/transport gate. Lệnh này không tự chạy PostgreSQL integration, browser/Playwright hoặc live/cloud acceptance; chỉ chạy các suite riêng khi đã chuẩn bị fixture và hạ tầng tương ứng. Không dùng database production cho kiểm thử.
 
-- Quy ước tên file: `*.test.ts` hoặc `*.spec.ts`.
-- Mọi logic cốt lõi (Authentication, Token Refresh, Post Hierarchy, Search Parser, Single-Flight, Reconcilers) **bắt buộc phải có bài kiểm thử tự động**.
+- Quy ước tên file test: `*.test.ts` hoặc `*.spec.ts`.
+- Logic cốt lõi như auth/session, quyền post, thread/privacy, messaging retry, Socket.IO revocation và client refresh cần regression tests phù hợp.
 
-### 4.2. Bảng Lệnh Thực Thi Test Suite
+### 4.2. Quality gates và lệnh kiểm thử
 
-| Lệnh thực thi                          | Phạm vi kiểm thử                            | Mục đích                                                                                |
-| :------------------------------------- | :------------------------------------------ | :-------------------------------------------------------------------------------------- |
-| **`npm test`** _(Root)_                | Toàn bộ monorepo                            | Chạy toàn bộ test suites của cả Backend và Frontend qua Turborepo.                      |
-| **`npm run test:auth`** _(Backend)_    | `src/auth/*.test.ts`                        | Kiểm thử đăng ký, đăng nhập, cấp phát JWT, băm mật khẩu Argon2 và xoay vòng Session.    |
-| **`npm run test:posts`** _(Backend)_   | `src/posts/*.test.ts`                       | Kiểm thử tạo bài, reply nhiều tầng, quote post, cascade delete và kiểm toán bộ đếm.     |
-| **`npm run test:gateway`** _(Backend)_ | `src/gateway/*.test.ts`                     | Kiểm thử kết nối WebSocket, gia nhập phòng `user:id`, và ngắt kết nối khi revoke phiên. |
-| **`npm run test:notifications`**       | `src/notifications/*.test.ts`               | Kiểm thử lắng nghe domain event, chống spam trùng lặp thông báo.                        |
-| **`npm test`** _(Frontend)_            | `lib/**/*.test.ts`, `features/**/*.test.ts` | Kiểm thử Single-Flight Axios, Navigation state, format thời gian và xử lý lỗi API.      |
+| Lệnh                                            | Phạm vi thực tế                                                                                                                                                           |
+| :---------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `npm run format:check`                          | Kiểm tra format Biome trên repository, không ghi file.                                                                                                                    |
+| `npm run lint`                                  | Biome `--error-on-warnings` và ESLint `--max-warnings=0` cho backend/frontend.                                                                                            |
+| `npm test`                                      | Chạy test mặc định hai workspace qua Turbo: backend unit/transport fixtures và frontend unit checks. Không bao gồm DB/browser/live suites.                                |
+| `npm run build`                                 | Backend contract generation + TypeScript check và frontend TypeScript + Vite production build. Contract generation cần `DATABASE_URL` dạng fixture, không cần kết nối DB. |
+| `npm run test:auth -w backend`                  | Unit tests auth/session; không gọi SMTP hoặc DB bên ngoài.                                                                                                                |
+| `npm run test:messaging:integration -w backend` | PostgreSQL integration, chỉ dùng database local riêng; xem `backend/README.md`.                                                                                           |
+| `npm run test:browser -w frontend`              | Browser checks dùng fixtures; cần Playwright/Chromium đã cài.                                                                                                             |
+| `npm run test:live -w frontend`                 | Acceptance với backend và fixture accounts thật; yêu cầu môi trường test riêng.                                                                                           |
+
+CI tại `.github/workflows/quality.yml` chạy `npm ci`, format check, lint, test mặc định và build trên Node 22.18.0. CI dùng biến môi trường fixture, không production secrets; CI không chạy migration, seed, DB integration hoặc live/browser suites.
 
 ---
 
