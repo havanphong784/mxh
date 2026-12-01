@@ -3,6 +3,7 @@ import {
   BadRequestException,
   ForbiddenException,
   HttpStatus,
+  Inject,
   Injectable,
   NotFoundException,
   UnauthorizedException,
@@ -13,18 +14,18 @@ import { DomainException, ERROR_CODES } from "../common/exceptions/domain.except
 import type { UserFollowedEvent, UserSessionsRevokedEvent } from "../events/event-types.js";
 import { AUTH_EVENTS, USER_EVENTS } from "../events/event-types.js";
 import { MediaService } from "../media/media.service.js";
-import { ChangePasswordDto } from "./dto/change-password.dto.js";
-import { FollowPaginationDto } from "./dto/follow-pagination.dto.js";
-import { UpdateProfileDto } from "./dto/update-profile.dto.js";
+import type { ChangePasswordDto } from "./dto/change-password.dto.js";
+import type { FollowPaginationDto } from "./dto/follow-pagination.dto.js";
+import type { UpdateProfileDto } from "./dto/update-profile.dto.js";
 import type { FollowPaginatedResponseDto } from "./dto/user-response.dto.js";
 import { UsersRepository } from "./users.repository.js";
 
 @Injectable()
 export class UsersService {
   constructor(
-    private readonly repo: UsersRepository,
-    private readonly mediaService: MediaService,
-    private readonly eventEmitter: EventEmitter2,
+    @Inject(UsersRepository) private readonly repo: UsersRepository,
+    @Inject(MediaService) private readonly mediaService: MediaService,
+    @Inject(EventEmitter2) private readonly eventEmitter: EventEmitter2,
   ) {}
 
   async searchUsers(term: string, cursor?: string, requestedLimit = 20) {
@@ -62,7 +63,7 @@ export class UsersService {
   async getMyProfile(userId: string) {
     const user = await this.repo.findById(userId);
 
-    if (!user || !user.isActive) {
+    if (!user?.isActive) {
       throw new NotFoundException("Người dùng không tồn tại hoặc tài khoản đã bị khóa");
     }
 
@@ -91,7 +92,7 @@ export class UsersService {
   async getPublicProfile(username: string, currentUserId?: string) {
     const user = await this.repo.findByUsername(username);
 
-    if (!user || !user.isActive || !user.isEmailVerified) {
+    if (!user?.isActive || !user.isEmailVerified) {
       throw new NotFoundException("Người dùng không tồn tại hoặc tài khoản đã bị khóa");
     }
 
@@ -121,7 +122,7 @@ export class UsersService {
   async updateProfile(userId: string, dto: UpdateProfileDto) {
     const currentUser = await this.repo.findById(userId);
 
-    if (!currentUser || !currentUser.isActive) {
+    if (!currentUser?.isActive) {
       throw new NotFoundException("Người dùng không tồn tại hoặc đã bị khóa");
     }
 
@@ -174,7 +175,7 @@ export class UsersService {
         ? currentUser.bannerPublicId
         : null;
 
-    const updatePayload: Record<string, any> = {};
+    const updatePayload: UpdateProfileDto = {};
     if (dto.displayName !== undefined) updatePayload.displayName = dto.displayName;
     if (dto.bio !== undefined) updatePayload.bio = dto.bio;
     if (dto.avatarUrl !== undefined) updatePayload.avatarUrl = dto.avatarUrl;
@@ -222,7 +223,7 @@ export class UsersService {
   async changePassword(userId: string, dto: ChangePasswordDto, currentSessionId?: string) {
     const user = await this.repo.findById(userId);
 
-    if (!user || !user.isActive) {
+    if (!user?.isActive) {
       throw new NotFoundException("Người dùng không tồn tại hoặc đã bị khóa");
     }
 
@@ -259,13 +260,13 @@ export class UsersService {
   async followUser(currentUserId: string, targetUserId: string) {
     const currentUser = await this.repo.findById(currentUserId);
 
-    if (!currentUser || !currentUser.isActive) {
+    if (!currentUser?.isActive) {
       throw new ForbiddenException("Tài khoản của bạn đã bị khóa hoặc không tồn tại");
     }
 
     const targetUser = await this.repo.findById(targetUserId);
 
-    if (!targetUser || !targetUser.isActive || !targetUser.isEmailVerified) {
+    if (!targetUser?.isActive || !targetUser.isEmailVerified) {
       throw new NotFoundException("Người dùng không tồn tại hoặc tài khoản đã bị khóa");
     }
 
@@ -281,11 +282,15 @@ export class UsersService {
 
     try {
       await this.repo.createFollow(currentUserId, targetUser.id);
-    } catch (error: any) {
+    } catch (error) {
+      const candidate = error instanceof Error ? error : undefined;
       if (
-        error?.code === "23505" ||
-        error?.message?.includes("duplicate key") ||
-        error?.message?.includes("violates unique constraint")
+        (typeof error === "object" &&
+          error !== null &&
+          "code" in error &&
+          error.code === "23505") ||
+        candidate?.message.includes("duplicate key") ||
+        candidate?.message.includes("violates unique constraint")
       ) {
         throw new BadRequestException("Bạn đã theo dõi người dùng này rồi");
       }
@@ -305,7 +310,7 @@ export class UsersService {
   async unfollowUser(currentUserId: string, targetUserId: string) {
     const currentUser = await this.repo.findById(currentUserId);
 
-    if (!currentUser || !currentUser.isActive) {
+    if (!currentUser?.isActive) {
       throw new ForbiddenException("Tài khoản của bạn đã bị khóa hoặc không tồn tại");
     }
 
@@ -338,7 +343,7 @@ export class UsersService {
   ): Promise<FollowPaginatedResponseDto> {
     const user = await this.repo.findByUsername(username);
 
-    if (!user || !user.isActive || !user.isEmailVerified) {
+    if (!user?.isActive || !user.isEmailVerified) {
       throw new NotFoundException("Người dùng không tồn tại hoặc tài khoản đã bị khóa");
     }
 
@@ -364,7 +369,7 @@ export class UsersService {
       const total = await this.repo.countFollowers(user.id);
 
       return {
-        items: items.map((f: any) => ({
+        items: items.map((f) => ({
           id: f.follower.id,
           username: f.follower.username,
           displayName: f.follower.displayName,
@@ -397,7 +402,7 @@ export class UsersService {
         : null;
 
     return {
-      items: follows.map((f: any) => ({
+      items: follows.map((f) => ({
         id: f.follower.id,
         username: f.follower.username,
         displayName: f.follower.displayName,
@@ -420,7 +425,7 @@ export class UsersService {
   ): Promise<FollowPaginatedResponseDto> {
     const user = await this.repo.findByUsername(username);
 
-    if (!user || !user.isActive || !user.isEmailVerified) {
+    if (!user?.isActive || !user.isEmailVerified) {
       throw new NotFoundException("Người dùng không tồn tại hoặc tài khoản đã bị khóa");
     }
 
@@ -446,7 +451,7 @@ export class UsersService {
       const total = await this.repo.countFollowing(user.id);
 
       return {
-        items: items.map((f: any) => ({
+        items: items.map((f) => ({
           id: f.following.id,
           username: f.following.username,
           displayName: f.following.displayName,
@@ -479,7 +484,7 @@ export class UsersService {
         : null;
 
     return {
-      items: follows.map((f: any) => ({
+      items: follows.map((f) => ({
         id: f.following.id,
         username: f.following.username,
         displayName: f.following.displayName,
@@ -496,7 +501,10 @@ export class UsersService {
     };
   }
 
-  private encodeFollowCursor(item: { createdAt: any; id: string }): string {
+  private encodeFollowCursor(item: {
+    createdAt: Temporal.Instant | Date | string;
+    id: string;
+  }): string {
     return Buffer.from(
       JSON.stringify({
         createdAt: item.createdAt.toString(),
@@ -533,7 +541,7 @@ export class UsersService {
   async ensureActiveUser(userId: string) {
     const user = await this.repo.findById(userId);
 
-    if (!user || !user.isActive) {
+    if (!user?.isActive) {
       throw new DomainException(
         ERROR_CODES.AUTH_ACCOUNT_LOCKED,
         "Tài khoản của bạn đã bị khóa hoặc không tồn tại",
@@ -554,7 +562,7 @@ export class UsersService {
 
   async getAuthProfile(userId: string) {
     const user = await this.repo.findById(userId);
-    if (!user || !user.isActive) {
+    if (!user?.isActive) {
       throw new UnauthorizedException("Tài khoản không tồn tại hoặc đã bị khóa.");
     }
     return {
@@ -585,7 +593,7 @@ export class UsersService {
   async findActiveUserById(userId: string) {
     const user = await this.repo.findById(userId);
 
-    if (!user || !user.isActive || !user.isEmailVerified) {
+    if (!user?.isActive || !user.isEmailVerified) {
       return null;
     }
 
@@ -595,7 +603,7 @@ export class UsersService {
   async findActiveUserByUsername(username: string) {
     const user = await this.repo.findByUsername(username);
 
-    if (!user || !user.isActive || !user.isEmailVerified) {
+    if (!user?.isActive || !user.isEmailVerified) {
       throw new DomainException(
         ERROR_CODES.USER_NOT_FOUND,
         "Không tìm thấy người dùng",

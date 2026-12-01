@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { required } from "../testing/stub.js";
 import { buildSeedData } from "./seed-data.js";
 
 test("seed data is deterministic and preserves relational integrity", () => {
@@ -95,7 +96,7 @@ test("seed data is deterministic and preserves relational integrity", () => {
   for (const item of [...data.likes, ...data.bookmarks]) {
     assert.ok(userIds.has(item.userId) && postIds.has(item.postId));
     assert.ok(
-      item.createdAt >= data.posts.find((post) => post.id === item.postId)!.createdAt,
+      item.createdAt >= required(data.posts.find((post) => post.id === item.postId)).createdAt,
       "Tương tác không được có trước bài viết",
     );
   }

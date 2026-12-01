@@ -1,3 +1,5 @@
+import type { Temporal } from "@js-temporal/polyfill";
+
 export interface AuthUserDto {
   id: string;
   email: string;
@@ -7,7 +9,7 @@ export interface AuthUserDto {
   bannerUrl: string | null;
   bio: string | null;
   isEmailVerified: boolean;
-  createdAt: any;
+  createdAt: Temporal.Instant | Date | string;
 }
 
 export interface AuthResultDto {

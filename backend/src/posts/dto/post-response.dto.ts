@@ -1,3 +1,22 @@
+import type { Temporal } from "@js-temporal/polyfill";
+import type { PostRecord } from "../post.types.js";
+
+/** Internal timestamp values retain their existing toJSON wire representation. */
+export type PostTimestamp = Temporal.Instant | Date | string;
+type PostAuthorState = { isActive: boolean; isEmailVerified: boolean };
+type RootState = { visibility: PostRecord["visibility"]; author?: PostAuthorState | null };
+type ShareablePost = Pick<PostRecord, "rootId" | "isDeleted" | "visibility"> & {
+  root?: RootState | null;
+};
+export type ResponsePost = Omit<PostRecord, "updatedAt"> & {
+  author: PostAuthorDto & PostAuthorState;
+  media: PostMediaResponseDto[];
+  parent?: ParentPostSummaryDto | null;
+  root?: RootState | null;
+  quotedPost?: ResponsePost | null;
+  repostOf?: ResponsePost | null;
+};
+
 export interface PostAuthorDto {
   id: string;
   username: string;
@@ -34,7 +53,7 @@ export interface PostInteractionsDto {
 export interface QuotedPostResponseDto {
   id: string;
   content: string | null;
-  createdAt: string | unknown;
+  createdAt: PostTimestamp;
   author: PostAuthorDto | null;
   media: PostMediaResponseDto[];
 }
@@ -45,7 +64,7 @@ export interface PostLikeUserDto {
   displayName: string;
   avatarUrl: string | null;
   bio?: string | null;
-  likedAt?: string | unknown;
+  likedAt?: PostTimestamp;
 }
 
 export interface PostLikesResponseDto {
@@ -64,7 +83,7 @@ export interface ParentPostSummaryDto {
   content: string | null;
   isDeleted: boolean;
   authorId: string;
-  createdAt: string | unknown;
+  createdAt: PostTimestamp;
 }
 
 export interface ActivePostResponseDto {
@@ -80,8 +99,8 @@ export interface ActivePostResponseDto {
   isQuotedPostDeleted?: boolean;
   isDeleted: false;
   isUnavailable?: false;
-  editedAt: string | unknown | null;
-  createdAt: string | unknown;
+  editedAt: PostTimestamp | null;
+  createdAt: PostTimestamp;
   author: PostAuthorDto;
   media: PostMediaResponseDto[];
   counters: PostCountersDto;
@@ -91,7 +110,7 @@ export interface ActivePostResponseDto {
 
 export interface DeletedPostResponseDto {
   id: string;
-  createdAt: string | unknown;
+  createdAt: PostTimestamp;
   isDeleted: true;
   isUnavailable?: false;
   replyCount?: number;
@@ -99,7 +118,7 @@ export interface DeletedPostResponseDto {
 
 export interface UnavailablePostResponseDto {
   id: string;
-  createdAt: string | unknown;
+  createdAt: PostTimestamp;
   parentId?: string | null;
   rootId?: string | null;
   isDeleted?: false;
@@ -112,20 +131,20 @@ export type PostResponseDto =
   | DeletedPostResponseDto
   | UnavailablePostResponseDto;
 
-export class PostResponseMapper {
-  private static isPubliclyShareable(post: any): boolean {
-    if (!post || post.isDeleted || post.visibility !== "PUBLIC") return false;
-    if (!post.rootId) return true;
-    return (
-      !!post.root &&
-      post.root.visibility === "PUBLIC" &&
-      !!post.root.author?.isActive &&
-      !!post.root.author?.isEmailVerified
-    );
-  }
+function isPubliclyShareable<T extends ShareablePost>(post: T | null | undefined): post is T {
+  if (!post || post.isDeleted || post.visibility !== "PUBLIC") return false;
+  if (!post.rootId) return true;
+  return (
+    !!post.root &&
+    post.root.visibility === "PUBLIC" &&
+    !!post.root.author?.isActive &&
+    !!post.root.author?.isEmailVerified
+  );
+}
 
-  static fromEntity(
-    post: any,
+export const PostResponseMapper = {
+  fromEntity(
+    post: ResponsePost,
     options?: {
       likedSet?: Set<string>;
       repostedSet?: Set<string>;
@@ -158,13 +177,9 @@ export class PostResponseMapper {
     let isQuotedPostDeleted = false;
 
     if (post.quotedPostId) {
-      if (!PostResponseMapper.isPubliclyShareable(post.quotedPost)) {
+      if (!isPubliclyShareable(post.quotedPost)) {
         isQuotedPostDeleted = true;
-      } else if (
-        !post.quotedPost.author ||
-        !post.quotedPost.author.isActive ||
-        !post.quotedPost.author.isEmailVerified
-      ) {
+      } else if (!post.quotedPost.author?.isActive || !post.quotedPost.author.isEmailVerified) {
         isQuotedPostDeleted = true;
       } else {
         quotedPostData = {
@@ -179,8 +194,8 @@ export class PostResponseMapper {
             bio: post.quotedPost.author.bio,
           },
           media: (post.quotedPost.media || [])
-            .sort((a: any, b: any) => a.order - b.order)
-            .map((m: any) => ({
+            .sort((a, b) => a.order - b.order)
+            .map((m) => ({
               id: m.id,
               publicId: m.publicId,
               url: m.url,
@@ -202,7 +217,7 @@ export class PostResponseMapper {
       rootId: post.rootId,
       repostOfId: post.repostOfId,
       repostOf:
-        post.repostOfId && PostResponseMapper.isPubliclyShareable(post.repostOf)
+        post.repostOfId && isPubliclyShareable(post.repostOf)
           ? PostResponseMapper.fromEntity(post.repostOf)
           : null,
       quotedPostId: post.quotedPostId ?? null,
@@ -219,8 +234,8 @@ export class PostResponseMapper {
         bio: post.author.bio,
       },
       media: (post.media || [])
-        .sort((a: any, b: any) => a.order - b.order)
-        .map((m: any) => ({
+        .sort((a, b) => a.order - b.order)
+        .map((m) => ({
           id: m.id,
           publicId: m.publicId,
           url: m.url,
@@ -255,5 +270,5 @@ export class PostResponseMapper {
     }
 
     return result;
-  }
-}
+  },
+};

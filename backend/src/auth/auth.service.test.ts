@@ -1,35 +1,45 @@
+import { DomainException } from "../common/exceptions/domain.exception.js";
+import { legacyPrisma, stub } from "../testing/stub.js";
 import "reflect-metadata";
 import assert from "node:assert/strict";
 import * as crypto from "node:crypto";
 import { test } from "node:test";
 import { BadRequestException } from "@nestjs/common";
+import type { EventEmitter2 } from "@nestjs/event-emitter";
+import type { JwtService, JwtSignOptions } from "@nestjs/jwt";
+import type { MailService } from "../mail/mail.service.js";
+import type { PrismaService } from "../prisma/prisma.service.js";
 import { UsersRepository } from "../users/users.repository.js";
+import type { UsersService } from "../users/users.service.js";
 import { UsersAuthService } from "../users/users-auth.service.js";
 import { AuthService } from "./auth.service.js";
 
 function createAuthService(
-  prisma: any,
-  mail: any,
-  jwt: any,
-  events: any,
-  users?: any,
-  usersAuth?: any,
+  prisma: PrismaService,
+  mail: MailService,
+  jwt: JwtService,
+  events: EventEmitter2,
+  users?: UsersService,
+  usersAuth?: UsersAuthService,
 ) {
   const repository = new UsersRepository(prisma);
   // Legacy transaction fixtures model ORM operations only. Atomic SQL is covered
   // by repository tests and the opt-in PostgreSQL integration, not this double.
-  if (prisma.client?.orm?.public?.OtpVerification && !prisma.client.raw) {
-    repository.claimOtpAttempt = async () =>
-      prisma.client.orm.public.OtpVerification.where().where().orderBy().first();
+  if ("client" in prisma && prisma.client?.orm?.public?.OtpVerification && !prisma.client.raw) {
+    repository.claimOtpAttempt = async () => repository.findLatestOtp("", "REGISTER_VERIFY");
   }
-  if (usersAuth?.findLatestOtp && !usersAuth.claimOtpAttempt) {
-    usersAuth.claimOtpAttempt = () => usersAuth.findLatestOtp();
+  if (
+    usersAuth &&
+    Object.hasOwn(usersAuth, "findLatestOtp") &&
+    !Object.hasOwn(usersAuth, "claimOtpAttempt")
+  ) {
+    usersAuth.claimOtpAttempt = () => usersAuth.findLatestOtp("", "REGISTER_VERIFY");
   }
   return new AuthService(
     mail,
     jwt,
     events,
-    users ?? ({} as any),
+    users ?? stub<UsersService>({}),
     usersAuth ?? new UsersAuthService(repository),
   );
 }
@@ -52,7 +62,13 @@ test("getMe reads the public Users facade without direct database access", async
       return profile;
     },
   };
-  const service = createAuthService({} as any, {} as any, {} as any, {} as any, users as any);
+  const service = createAuthService(
+    stub<PrismaService>({}),
+    stub<NonNullable<Parameters<typeof createAuthService>[1]>>({}),
+    stub<NonNullable<Parameters<typeof createAuthService>[2]>>({}),
+    stub<NonNullable<Parameters<typeof createAuthService>[3]>>({}),
+    stub<NonNullable<Parameters<typeof createAuthService>[4]>>(users),
+  );
 
   assert.deepEqual(await service.getMe("user-id"), profile);
 });
@@ -82,17 +98,17 @@ test("login reads credentials and creates its session through the Users auth fac
     },
   };
   const jwt = {
-    async signAsync(payload: any) {
+    async signAsync(payload: Record<string, unknown>) {
       return payload.sessionId ? "access-token" : "refresh-token";
     },
   };
   const service = createAuthService(
-    {} as any,
-    {} as any,
-    jwt as any,
-    {} as any,
-    {} as any,
-    usersAuth as any,
+    stub<PrismaService>({}),
+    stub<NonNullable<Parameters<typeof createAuthService>[1]>>({}),
+    stub<NonNullable<Parameters<typeof createAuthService>[2]>>(jwt),
+    stub<NonNullable<Parameters<typeof createAuthService>[3]>>({}),
+    stub<NonNullable<Parameters<typeof createAuthService>[4]>>({}),
+    stub<NonNullable<Parameters<typeof createAuthService>[5]>>(usersAuth),
   );
 
   const result = await service.login({ email: user.email, password: "password" }, {});
@@ -121,12 +137,12 @@ test("registration creates the pending user and OTP through the Users auth facad
     },
   };
   const service = createAuthService(
-    {} as any,
-    mail as any,
-    {} as any,
-    {} as any,
-    {} as any,
-    usersAuth as any,
+    stub<PrismaService>({}),
+    stub<NonNullable<Parameters<typeof createAuthService>[1]>>(mail),
+    stub<NonNullable<Parameters<typeof createAuthService>[2]>>({}),
+    stub<NonNullable<Parameters<typeof createAuthService>[3]>>({}),
+    stub<NonNullable<Parameters<typeof createAuthService>[4]>>({}),
+    stub<NonNullable<Parameters<typeof createAuthService>[5]>>(usersAuth),
   );
 
   const result = await service.register({
@@ -168,17 +184,17 @@ test("OTP verification activates the account through the Users auth facade", asy
     },
   };
   const jwt = {
-    async signAsync(payload: any) {
+    async signAsync(payload: Record<string, unknown>) {
       return payload.sessionId ? "access-token" : "refresh-token";
     },
   };
   const service = createAuthService(
-    {} as any,
-    {} as any,
-    jwt as any,
-    {} as any,
-    {} as any,
-    usersAuth as any,
+    stub<PrismaService>({}),
+    stub<NonNullable<Parameters<typeof createAuthService>[1]>>({}),
+    stub<NonNullable<Parameters<typeof createAuthService>[2]>>(jwt),
+    stub<NonNullable<Parameters<typeof createAuthService>[3]>>({}),
+    stub<NonNullable<Parameters<typeof createAuthService>[4]>>({}),
+    stub<NonNullable<Parameters<typeof createAuthService>[5]>>(usersAuth),
   );
 
   const result = await service.verifyOtp({ email: account.email, code: "123456" }, {});
@@ -209,12 +225,12 @@ test("OTP verification compares against an atomic claim instead of incrementing 
     },
   };
   const service = createAuthService(
-    {} as any,
-    {} as any,
-    {} as any,
-    {} as any,
-    {} as any,
-    usersAuth as any,
+    stub<PrismaService>({}),
+    stub<NonNullable<Parameters<typeof createAuthService>[1]>>({}),
+    stub<NonNullable<Parameters<typeof createAuthService>[2]>>({}),
+    stub<NonNullable<Parameters<typeof createAuthService>[3]>>({}),
+    stub<NonNullable<Parameters<typeof createAuthService>[4]>>({}),
+    stub<NonNullable<Parameters<typeof createAuthService>[5]>>(usersAuth),
   );
 
   await assert.rejects(
@@ -242,12 +258,12 @@ test("resend OTP stores the new code through the Users auth facade", async () =>
     },
   };
   const service = createAuthService(
-    {} as any,
-    mail as any,
-    {} as any,
-    {} as any,
-    {} as any,
-    usersAuth as any,
+    stub<PrismaService>({}),
+    stub<NonNullable<Parameters<typeof createAuthService>[1]>>(mail),
+    stub<NonNullable<Parameters<typeof createAuthService>[2]>>({}),
+    stub<NonNullable<Parameters<typeof createAuthService>[3]>>({}),
+    stub<NonNullable<Parameters<typeof createAuthService>[4]>>({}),
+    stub<NonNullable<Parameters<typeof createAuthService>[5]>>(usersAuth),
   );
 
   assert.equal(
@@ -274,12 +290,12 @@ test("forgot password stores the reset code through the Users auth facade", asyn
     },
   };
   const service = createAuthService(
-    {} as any,
-    mail as any,
-    {} as any,
-    {} as any,
-    {} as any,
-    usersAuth as any,
+    stub<PrismaService>({}),
+    stub<NonNullable<Parameters<typeof createAuthService>[1]>>(mail),
+    stub<NonNullable<Parameters<typeof createAuthService>[2]>>({}),
+    stub<NonNullable<Parameters<typeof createAuthService>[3]>>({}),
+    stub<NonNullable<Parameters<typeof createAuthService>[4]>>({}),
+    stub<NonNullable<Parameters<typeof createAuthService>[5]>>(usersAuth),
   );
 
   assert.match(
@@ -303,16 +319,16 @@ test("password reset commits through the Users auth facade", async () => {
   };
   const events: string[] = [];
   const service = createAuthService(
-    {} as any,
-    {} as any,
-    {} as any,
-    {
+    stub<PrismaService>({}),
+    stub<NonNullable<Parameters<typeof createAuthService>[1]>>({}),
+    stub<NonNullable<Parameters<typeof createAuthService>[2]>>({}),
+    stub<NonNullable<Parameters<typeof createAuthService>[3]>>({
       emit(name: string) {
         events.push(name);
       },
-    } as any,
-    {} as any,
-    usersAuth as any,
+    }),
+    stub<NonNullable<Parameters<typeof createAuthService>[4]>>({}),
+    stub<NonNullable<Parameters<typeof createAuthService>[5]>>(usersAuth),
   );
 
   assert.match(
@@ -358,17 +374,17 @@ test("refresh rotation reads and writes sessions through the Users auth facade",
     async verifyAsync() {
       return { sub: "user-id" };
     },
-    async signAsync(payload: any) {
+    async signAsync(payload: Record<string, unknown>) {
       return payload.sessionId ? "access-token" : "refresh-token";
     },
   };
   const service = createAuthService(
-    {} as any,
-    {} as any,
-    jwt as any,
-    { emit() {} } as any,
-    {} as any,
-    usersAuth as any,
+    stub<PrismaService>({}),
+    stub<NonNullable<Parameters<typeof createAuthService>[1]>>({}),
+    stub<NonNullable<Parameters<typeof createAuthService>[2]>>(jwt),
+    stub<NonNullable<Parameters<typeof createAuthService>[3]>>({ emit() {} }),
+    stub<NonNullable<Parameters<typeof createAuthService>[4]>>({}),
+    stub<NonNullable<Parameters<typeof createAuthService>[5]>>(usersAuth),
   );
 
   assert.equal((await service.refreshTokens("old-refresh-token", {})).accessToken, "access-token");
@@ -382,16 +398,16 @@ test("logout revokes sessions through the Users auth facade", async () => {
   };
   const events: string[] = [];
   const service = createAuthService(
-    {} as any,
-    {} as any,
-    {} as any,
-    {
+    stub<PrismaService>({}),
+    stub<NonNullable<Parameters<typeof createAuthService>[1]>>({}),
+    stub<NonNullable<Parameters<typeof createAuthService>[2]>>({}),
+    stub<NonNullable<Parameters<typeof createAuthService>[3]>>({
       emit(_name: string, payload: { sessionId: string }) {
         events.push(payload.sessionId);
       },
-    } as any,
-    {} as any,
-    usersAuth as any,
+    }),
+    stub<NonNullable<Parameters<typeof createAuthService>[4]>>({}),
+    stub<NonNullable<Parameters<typeof createAuthService>[5]>>(usersAuth),
   );
 
   await service.logout("refresh-token");
@@ -414,7 +430,7 @@ test("only one concurrent refresh request can rotate the same session", async ()
     isActive: true,
     isEmailVerified: true,
   };
-  const createdSessions: any[] = [];
+  const createdSessions: Array<{ id: string }> = [];
   let sessionReads = 0;
   let releaseReads!: () => void;
   const bothRequestsRead = new Promise<void>((resolve) => {
@@ -424,7 +440,7 @@ test("only one concurrent refresh request can rotate the same session", async ()
 
   const sessionTable = {
     where() {
-      const query: any = {
+      const query = {
         async first() {
           sessionReads += 1;
           if (sessionReads === 2) releaseReads();
@@ -438,7 +454,7 @@ test("only one concurrent refresh request can rotate the same session", async ()
       };
       return query;
     },
-    async create(data: any) {
+    async create(data: Parameters<UsersAuthService["createSession"]>[0]) {
       const created = { id: `session-${createdSessions.length + 1}`, ...data };
       createdSessions.push(created);
       return created;
@@ -462,37 +478,39 @@ test("only one concurrent refresh request can rotate the same session", async ()
       };
     },
   };
-  const client: any = {
+  const transactionOrm1 = { public: { Session: sessionTable, User: userTable } };
+  const transactionFixture1 = {
+    orm: transactionOrm1,
+    async execute(plan: { text: string }) {
+      if (!plan.text.includes("isRevoked")) return { affectedRows: 0 };
+      if (claimed) return { affectedRows: 0 };
+      claimed = true;
+      oldSession.isRevoked = true;
+      return { affectedRows: 1 };
+    },
+  };
+  const client = {
     raw,
-    orm: { public: { Session: sessionTable, User: userTable } },
-    async transaction(callback: (tx: any) => Promise<unknown>) {
-      return callback({
-        orm: client.orm,
-        async execute(plan: { text: string }) {
-          if (!plan.text.includes("isRevoked")) return { affectedRows: 0 };
-          if (claimed) return { affectedRows: 0 };
-          claimed = true;
-          oldSession.isRevoked = true;
-          return { affectedRows: 1 };
-        },
-      });
+    orm: transactionOrm1,
+    async transaction(callback: (tx: typeof transactionFixture1) => Promise<unknown>) {
+      return callback(transactionFixture1);
     },
   };
   const jwtService = {
     async verifyAsync() {
       return { sub: "user-id" };
     },
-    async signAsync(payload: any, options: any) {
+    async signAsync(payload: Record<string, unknown>, options: JwtSignOptions) {
       return options.secret === process.env.JWT_REFRESH_SECRET
         ? `refresh-${payload.jti}`
         : `access-${payload.sessionId}`;
     },
   };
   const service = createAuthService(
-    { client } as any,
-    {} as any,
-    jwtService as any,
-    { emit() {} } as any,
+    legacyPrisma({ client }),
+    stub<NonNullable<Parameters<typeof createAuthService>[1]>>({}),
+    stub<NonNullable<Parameters<typeof createAuthService>[2]>>(jwtService),
+    stub<NonNullable<Parameters<typeof createAuthService>[3]>>({ emit() {} }),
   );
 
   const results = await Promise.allSettled([
@@ -511,11 +529,11 @@ test("resend OTP removes the unusable code and reports a delivery failure", asyn
     email: "user@example.com",
     isEmailVerified: false,
   };
-  let createdOtp: any = null;
+  const observed: { createdOtp?: { id: string } } = {};
   let deletedOtpId: string | null = null;
   const otpTable = {
-    where(condition: any) {
-      const query: any = {
+    where(condition: { id: string }) {
+      const query = {
         where() {
           return query;
         },
@@ -531,9 +549,9 @@ test("resend OTP removes the unusable code and reports a delivery failure", asyn
       };
       return query;
     },
-    async create(data: any) {
-      createdOtp = { id: "otp-id", ...data };
-      return createdOtp;
+    async create(data: Parameters<UsersAuthService["createOtp"]>[0]) {
+      observed.createdOtp = { id: "otp-id", ...data };
+      return observed.createdOtp;
     },
   };
   const prisma = {
@@ -555,26 +573,27 @@ test("resend OTP removes the unusable code and reports a delivery failure", asyn
     },
   };
   const service = createAuthService(
-    prisma as any,
-    {
+    legacyPrisma(prisma),
+    stub<NonNullable<Parameters<typeof createAuthService>[1]>>({
       async sendOtpEmail() {
         return false;
       },
-    } as any,
-    {} as any,
-    {} as any,
+    }),
+    stub<NonNullable<Parameters<typeof createAuthService>[2]>>({}),
+    stub<NonNullable<Parameters<typeof createAuthService>[3]>>({}),
   );
 
   await assert.rejects(service.resendOtp({ email: user.email }), BadRequestException);
-  assert.equal(deletedOtpId, createdOtp.id);
+  assert.ok(observed.createdOtp);
+  assert.equal(deletedOtpId, observed.createdOtp.id);
 });
 
 test("forgot password removes an OTP that could not be delivered", async () => {
   const user = { id: "user-id", email: "user@example.com", isActive: true };
   let deletedOtpId: string | null = null;
   const otpTable = {
-    where(condition: any) {
-      const query: any = {
+    where(condition: { id: string }) {
+      const query = {
         where() {
           return query;
         },
@@ -590,12 +609,12 @@ test("forgot password removes an OTP that could not be delivered", async () => {
       };
       return query;
     },
-    async create(data: any) {
+    async create(data: Parameters<UsersAuthService["createOtp"]>[0]) {
       return { id: "reset-otp", ...data };
     },
   };
   const service = createAuthService(
-    {
+    legacyPrisma({
       client: {
         orm: {
           public: {
@@ -612,14 +631,14 @@ test("forgot password removes an OTP that could not be delivered", async () => {
           },
         },
       },
-    } as any,
-    {
+    }),
+    stub<NonNullable<Parameters<typeof createAuthService>[1]>>({
       async sendResetPasswordEmail() {
         return false;
       },
-    } as any,
-    {} as any,
-    {} as any,
+    }),
+    stub<NonNullable<Parameters<typeof createAuthService>[2]>>({}),
+    stub<NonNullable<Parameters<typeof createAuthService>[3]>>({}),
   );
 
   const response = await service.forgotPassword({ email: user.email });
@@ -661,7 +680,12 @@ test("registration rolls back the user when OTP persistence fails", async () => 
       }
     },
   };
-  const service = createAuthService({ client } as any, {} as any, {} as any, {} as any);
+  const service = createAuthService(
+    legacyPrisma({ client }),
+    stub<NonNullable<Parameters<typeof createAuthService>[1]>>({}),
+    stub<NonNullable<Parameters<typeof createAuthService>[2]>>({}),
+    stub<NonNullable<Parameters<typeof createAuthService>[3]>>({}),
+  );
 
   await assert.rejects(
     service.register({
@@ -734,14 +758,14 @@ test("OTP verification rolls back account activation when OTP deletion fails", a
     },
   };
   const service = createAuthService(
-    { client } as any,
-    {} as any,
-    {
+    legacyPrisma({ client }),
+    stub<NonNullable<Parameters<typeof createAuthService>[1]>>({}),
+    stub<NonNullable<Parameters<typeof createAuthService>[2]>>({
       async signAsync() {
         return "signed-token";
       },
-    } as any,
-    {} as any,
+    }),
+    stub<NonNullable<Parameters<typeof createAuthService>[3]>>({}),
   );
 
   await assert.rejects(
@@ -806,7 +830,12 @@ test("password reset rolls back password change when OTP deletion fails", async 
       }
     },
   };
-  const service = createAuthService({ client } as any, {} as any, {} as any, { emit() {} } as any);
+  const service = createAuthService(
+    legacyPrisma({ client }),
+    stub<NonNullable<Parameters<typeof createAuthService>[1]>>({}),
+    stub<NonNullable<Parameters<typeof createAuthService>[2]>>({}),
+    stub<NonNullable<Parameters<typeof createAuthService>[3]>>({ emit() {} }),
+  );
 
   await assert.rejects(
     service.resetPassword({ email: "user@example.test", code: "123456", newPassword: "Demo5678!" }),
@@ -834,10 +863,10 @@ test("logout revokes the session while retaining its audit record", async () => 
     },
   };
   const service = createAuthService(
-    { client: { orm: { public: { Session: sessionTable } } } } as any,
-    {} as any,
-    {} as any,
-    { emit() {} } as any,
+    legacyPrisma({ client: { orm: { public: { Session: sessionTable } } } }),
+    stub<NonNullable<Parameters<typeof createAuthService>[1]>>({}),
+    stub<NonNullable<Parameters<typeof createAuthService>[2]>>({}),
+    stub<NonNullable<Parameters<typeof createAuthService>[3]>>({ emit() {} }),
   );
 
   await service.logout("refresh-token");
@@ -857,16 +886,17 @@ test("invalid login credentials carry the documented error code", async () => {
     },
   };
   const service = createAuthService(
-    { client: { orm: { public: { User: userTable } } } } as any,
-    {} as any,
-    {} as any,
-    {} as any,
+    legacyPrisma({ client: { orm: { public: { User: userTable } } } }),
+    stub<NonNullable<Parameters<typeof createAuthService>[1]>>({}),
+    stub<NonNullable<Parameters<typeof createAuthService>[2]>>({}),
+    stub<NonNullable<Parameters<typeof createAuthService>[3]>>({}),
   );
 
   await assert.rejects(
     service.login({ email: "missing@example.test", password: "wrong" }, {}),
-    (error: any) => {
-      assert.equal(error.getResponse().code, "AUTH_INVALID_CREDENTIALS");
+    (error: unknown) => {
+      assert.ok(error instanceof DomainException);
+      assert.equal(error.code, "AUTH_INVALID_CREDENTIALS");
       return true;
     },
   );
@@ -883,10 +913,10 @@ test("duplicate registration email carries AUTH_EMAIL_CONFLICT", async () => {
     },
   };
   const service = createAuthService(
-    { client: { orm: { public: { User: userTable } } } } as any,
-    {} as any,
-    {} as any,
-    {} as any,
+    legacyPrisma({ client: { orm: { public: { User: userTable } } } }),
+    stub<NonNullable<Parameters<typeof createAuthService>[1]>>({}),
+    stub<NonNullable<Parameters<typeof createAuthService>[2]>>({}),
+    stub<NonNullable<Parameters<typeof createAuthService>[3]>>({}),
   );
 
   await assert.rejects(
@@ -896,8 +926,9 @@ test("duplicate registration email carries AUTH_EMAIL_CONFLICT", async () => {
       displayName: "New User",
       password: "Demo1234!",
     }),
-    (error: any) => {
-      assert.equal(error.getResponse().code, "AUTH_EMAIL_CONFLICT");
+    (error: unknown) => {
+      assert.ok(error instanceof DomainException);
+      assert.equal(error.code, "AUTH_EMAIL_CONFLICT");
       return true;
     },
   );
@@ -914,10 +945,10 @@ test("unverified duplicate registration email uses the same conflict code", asyn
     },
   };
   const service = createAuthService(
-    { client: { orm: { public: { User: userTable } } } } as any,
-    {} as any,
-    {} as any,
-    {} as any,
+    legacyPrisma({ client: { orm: { public: { User: userTable } } } }),
+    stub<NonNullable<Parameters<typeof createAuthService>[1]>>({}),
+    stub<NonNullable<Parameters<typeof createAuthService>[2]>>({}),
+    stub<NonNullable<Parameters<typeof createAuthService>[3]>>({}),
   );
 
   await assert.rejects(
@@ -927,8 +958,9 @@ test("unverified duplicate registration email uses the same conflict code", asyn
       displayName: "New User",
       password: "Demo1234!",
     }),
-    (error: any) => {
-      assert.equal(error.getResponse().code, "AUTH_EMAIL_CONFLICT");
+    (error: unknown) => {
+      assert.ok(error instanceof DomainException);
+      assert.equal(error.code, "AUTH_EMAIL_CONFLICT");
       return true;
     },
   );
@@ -1000,7 +1032,12 @@ test("OTP verification returns the newly verified account state", async () => {
       return "signed-token";
     },
   };
-  const service = createAuthService({ client } as any, {} as any, jwtService as any, {} as any);
+  const service = createAuthService(
+    legacyPrisma({ client }),
+    stub<NonNullable<Parameters<typeof createAuthService>[1]>>({}),
+    stub<NonNullable<Parameters<typeof createAuthService>[2]>>(jwtService),
+    stub<NonNullable<Parameters<typeof createAuthService>[3]>>({}),
+  );
 
   const result = await service.verifyOtp({ email: "user@example.test", code: "123456" }, {});
 
@@ -1070,14 +1107,14 @@ test("OTP verification rolls back activation if session creation fails", async (
     },
   };
   const service = createAuthService(
-    { client } as any,
-    {} as any,
-    {
+    legacyPrisma({ client }),
+    stub<NonNullable<Parameters<typeof createAuthService>[1]>>({}),
+    stub<NonNullable<Parameters<typeof createAuthService>[2]>>({
       async signAsync() {
         return "signed-token";
       },
-    } as any,
-    {} as any,
+    }),
+    stub<NonNullable<Parameters<typeof createAuthService>[3]>>({}),
   );
 
   await assert.rejects(

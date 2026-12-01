@@ -82,6 +82,7 @@ svg {
   display: block;
 }
 [hidden] {
+  /* biome-ignore lint/complexity/noImportantStyles: Native hidden semantics must override component display rules. */
   display: none !important;
 }
 button,
@@ -128,6 +129,7 @@ td.num {
   z-index: 1;
 }
 [data-slot]:has(> img) > :not(img):not([data-keep]) {
+  /* biome-ignore lint/complexity/noImportantStyles: Real slot images must hide placeholder content regardless of component display. */
   display: none !important;
 }
 @media (max-width: 60rem) {
@@ -151,9 +153,13 @@ td.num {
   *:not(.keep-motion),
   *:not(.keep-motion)::before,
   *:not(.keep-motion)::after {
+    /* biome-ignore lint/complexity/noImportantStyles: Respect the user's reduced-motion preference over component animations. */
     animation-duration: 0.01ms !important;
+    /* biome-ignore lint/complexity/noImportantStyles: Respect the user's reduced-motion preference over component animations. */
     animation-iteration-count: 1 !important;
+    /* biome-ignore lint/complexity/noImportantStyles: Respect the user's reduced-motion preference over component transitions. */
     transition-duration: 0.01ms !important;
+    /* biome-ignore lint/complexity/noImportantStyles: Respect the user's reduced-motion preference over smooth scrolling. */
     scroll-behavior: auto !important;
   }
 }

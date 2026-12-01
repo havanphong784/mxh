@@ -1,7 +1,8 @@
 import type { Temporal } from "@js-temporal/polyfill";
-import { ForbiddenException, Injectable } from "@nestjs/common";
+import { ForbiddenException, Inject, Injectable } from "@nestjs/common";
 import { toContainsPattern } from "../common/search.js";
 import { PrismaService } from "../prisma/prisma.service.js";
+import type { UpdateProfileDto } from "./dto/update-profile.dto.js";
 
 export type ClaimedOtp = {
   id: string;
@@ -13,7 +14,7 @@ export type ClaimedOtp = {
 
 @Injectable()
 export class UsersRepository {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(@Inject(PrismaService) private readonly prisma: PrismaService) {}
 
   get user() {
     return this.prisma.client.orm.public.User;
@@ -261,7 +262,7 @@ export class UsersRepository {
     return this.follow.create({ followerId, followingId });
   }
 
-  async updateUser(userId: string, payload: Record<string, any>) {
+  async updateUser(userId: string, payload: UpdateProfileDto) {
     return this.user.where((u) => u.id.eq(userId)).update(payload);
   }
 

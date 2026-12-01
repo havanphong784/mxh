@@ -1,12 +1,15 @@
 import type { Temporal } from "@js-temporal/polyfill";
-import { Injectable } from "@nestjs/common";
+import { Inject, Injectable } from "@nestjs/common";
 import { toContainsPattern } from "../common/search.js";
 import type { VerifiedMediaItem } from "../media/media.service.js";
 import { PrismaService } from "../prisma/prisma.service.js";
+import type { PostUpdate } from "./post.types.js";
+
+type Transaction = Parameters<Parameters<PrismaService["client"]["transaction"]>[0]>[0];
 
 @Injectable()
 export class PostsRepository {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(@Inject(PrismaService) private readonly prisma: PrismaService) {}
 
   get post() {
     return this.prisma.client.orm.public.Post;
@@ -81,7 +84,7 @@ export class PostsRepository {
 
   async updatePostAndReplies(
     postId: string,
-    payload: Record<string, any>,
+    payload: PostUpdate,
     visibility?: "PUBLIC" | "FOLLOWERS" | "PRIVATE",
   ) {
     await this.prisma.client.transaction(async (tx) => {
@@ -279,10 +282,17 @@ export class PostsRepository {
     limit: number,
     cursor?: { createdAt: Temporal.Instant; postId: string } | null,
   ) {
-    const table: any = kind === "bookmark" ? this.bookmark : this.like;
-    let query = table
-      .where((mark: any) => mark.userId.eq(userId))
-      .orderBy([(mark: any) => mark.createdAt.desc(), (mark: any) => mark.postId.desc()]);
+    // Preserve the distinct ORM table identities while sharing marker semantics.
+    if (kind === "bookmark") {
+      let query = this.bookmark
+        .where((mark) => mark.userId.eq(userId))
+        .orderBy([(mark) => mark.createdAt.desc(), (mark) => mark.postId.desc()]);
+      if (cursor) query = query.cursor(cursor);
+      return query.limit(limit).all();
+    }
+    let query = this.like
+      .where((mark) => mark.userId.eq(userId))
+      .orderBy([(mark) => mark.createdAt.desc(), (mark) => mark.postId.desc()]);
     if (cursor) query = query.cursor(cursor);
     return query.limit(limit).all();
   }
@@ -338,8 +348,11 @@ export class PostsRepository {
     if (ids.length === 0) return [];
 
     const posts = await this.findPostsByIdsForResponse(ids);
-    const postsById = new Map(posts.map((post: any) => [post.id, post]));
-    return ids.map((id: string) => postsById.get(id)).filter(Boolean);
+    const postsById = new Map(posts.map((post) => [post.id, post]));
+    return ids.flatMap((id: string) => {
+      const post = postsById.get(id);
+      return post ? [post] : [];
+    });
   }
 
   async findSecondaryMarks(kind: "bookmark" | "like", userId: string, postIds: string[]) {
@@ -605,14 +618,19 @@ export class PostsRepository {
         replyCount: 0,
       });
     }
-    for (const row of likes) result.get(row.postId)!.likeCount = Number(row.count);
-    for (const row of bookmarks) result.get(row.postId)!.bookmarkCount = Number(row.count);
+    const countersFor = (postId: string) => {
+      const counters = result.get(postId);
+      if (!counters) throw new Error(`Unexpected post in relation counts: ${postId}`);
+      return counters;
+    };
+    for (const row of likes) countersFor(row.postId).likeCount = Number(row.count);
+    for (const row of bookmarks) countersFor(row.postId).bookmarkCount = Number(row.count);
     for (const row of reposts)
-      if (row.repostOfId) result.get(row.repostOfId)!.repostCount = Number(row.count);
+      if (row.repostOfId) countersFor(row.repostOfId).repostCount = Number(row.count);
     for (const row of quotes)
-      if (row.quotedPostId) result.get(row.quotedPostId)!.quoteCount = Number(row.count);
+      if (row.quotedPostId) countersFor(row.quotedPostId).quoteCount = Number(row.count);
     for (const row of replies)
-      if (row.parentId) result.get(row.parentId)!.replyCount = Number(row.count);
+      if (row.parentId) countersFor(row.parentId).replyCount = Number(row.count);
     return result;
   }
 
@@ -808,7 +826,7 @@ export class PostsRepository {
     });
   }
 
-  private async cleanupParentTombstone(tx: any, parentId: string) {
+  private async cleanupParentTombstone(tx: Transaction, parentId: string) {
     let currentId: string | null = parentId;
     while (currentId) {
       const nodeId: string = currentId;
@@ -818,11 +836,11 @@ export class PostsRepository {
       await tx.execute(lock);
       const parent = await tx.orm.public.Post.where({ id: nodeId }).first();
       if (!parent) break;
-      const replies = await tx.orm.public.Post.where({ parentId: nodeId }).aggregate(
-        (item: any) => ({ total: item.count() }),
-      );
+      const replies = await tx.orm.public.Post.where({ parentId: nodeId }).aggregate((item) => ({
+        total: item.count(),
+      }));
       const rootReferences = await tx.orm.public.Post.where({ rootId: nodeId }).aggregate(
-        (item: any) => ({ total: item.count() }),
+        (item) => ({ total: item.count() }),
       );
       const replyCount = Number(replies.total);
       if (parent.isDeleted && replyCount === 0 && Number(rootReferences.total) === 0) {

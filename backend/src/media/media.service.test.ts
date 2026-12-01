@@ -19,7 +19,7 @@ test("video-backed media is deleted with Cloudinary resource_type video", async 
   }) as typeof cloudinary.uploader.destroy;
 
   const service = new MediaService();
-  await (service.deleteFile as any)("mxh/user/posts/video", "VIDEO");
+  await service.deleteFile("mxh/user/posts/video", "VIDEO");
 
   assert.deepEqual(receivedOptions, { resource_type: "video" });
 });
@@ -37,7 +37,7 @@ test("image media is deleted with Cloudinary resource_type image", async (t) => 
   }) as typeof cloudinary.uploader.destroy;
 
   const service = new MediaService();
-  await (service.deleteFile as any)("mxh/user/posts/image", "IMAGE");
+  await service.deleteFile("mxh/user/posts/image", "IMAGE");
 
   assert.deepEqual(receivedOptions, { resource_type: "image" });
 });

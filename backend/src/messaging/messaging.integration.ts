@@ -49,7 +49,7 @@ const reservedMedia: string[] = [];
 
 async function connectSocket(url: string, token: string) {
   const socket = new WebSocket(
-    url.replace("http://", "ws://") + "/socket.io/?EIO=4&transport=websocket",
+    `${url.replace("http://", "ws://")}/socket.io/?EIO=4&transport=websocket`,
   );
   sockets.push(socket);
   const events: Array<[string, Record<string, unknown>]> = [];
@@ -61,7 +61,7 @@ async function connectSocket(url: string, token: string) {
     });
     socket.addEventListener("message", (event) => {
       const packet = String(event.data);
-      if (packet.startsWith("0")) socket.send("40" + JSON.stringify({ token: `Bearer ${token}` }));
+      if (packet.startsWith("0")) socket.send(`40${JSON.stringify({ token: `Bearer ${token}` })}`);
       if (packet === "2") socket.send("3");
       if (packet.startsWith("40")) {
         clearTimeout(timeout);

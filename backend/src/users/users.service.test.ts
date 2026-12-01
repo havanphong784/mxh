@@ -1,14 +1,23 @@
+import { legacyPrisma, required, stub } from "../testing/stub.js";
 import "reflect-metadata";
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { Temporal } from "@js-temporal/polyfill";
 import { BadRequestException } from "@nestjs/common";
+import type { EventEmitter2 } from "@nestjs/event-emitter";
 import argon2 from "argon2";
 import { MediaService } from "../media/media.service.js";
+import type { PrismaService } from "../prisma/prisma.service.js";
 import { UsersRepository } from "./users.repository.js";
 import { UsersService } from "./users.service.js";
 import { UsersAuthService } from "./users-auth.service.js";
 
-function createUsersService(prisma: any, media: any, events: any, repository?: any) {
+function createUsersService(
+  prisma: PrismaService,
+  media: MediaService,
+  events: EventEmitter2,
+  repository?: UsersRepository,
+) {
   return new UsersService(repository ?? new UsersRepository(prisma), media, events);
 }
 
@@ -31,7 +40,9 @@ test("auth facade returns account fields without password hash", async () => {
       return record;
     },
   };
-  const usersAuth = new UsersAuthService(repository as any);
+  const usersAuth = new UsersAuthService(
+    stub<NonNullable<ConstructorParameters<typeof UsersAuthService>[0]>>(repository),
+  );
 
   const account = await usersAuth.findUserByEmail("user@example.test");
   assert.equal(account?.id, "user-id");
@@ -44,9 +55,18 @@ test("auth facade exposes only a session ID after creation", async () => {
       return { id: "session-id", tokenHash: "private-token-hash", ipAddress: "127.0.0.1" };
     },
   };
-  const usersAuth = new UsersAuthService(repository as any);
+  const usersAuth = new UsersAuthService(
+    stub<NonNullable<ConstructorParameters<typeof UsersAuthService>[0]>>(repository),
+  );
 
-  const result = await usersAuth.createSession({} as any);
+  const result = await usersAuth.createSession({
+    userId: "user-id",
+    tokenHash: "hash",
+    userAgent: null,
+    ipAddress: null,
+    expiresAt: Temporal.Now.instant(),
+    isRevoked: false,
+  });
   assert.deepEqual(result, { id: "session-id" });
 });
 
@@ -71,12 +91,12 @@ test("access session facade omits private token and user fields", async () => {
     },
   };
   const users = createUsersService(
-    { client: { orm: { public: { Session: sessionTable } } } } as any,
-    {} as any,
-    {} as any,
+    legacyPrisma({ client: { orm: { public: { Session: sessionTable } } } }),
+    stub<NonNullable<Parameters<typeof createUsersService>[1]>>({}),
+    stub<NonNullable<Parameters<typeof createUsersService>[2]>>({}),
   );
 
-  assert.deepEqual(await (users as any).getAccessSessionState("session-id"), {
+  assert.deepEqual(await users.getAccessSessionState("session-id"), {
     userId: "user-id",
     isRevoked: false,
     expiresAt: session.expiresAt,
@@ -107,9 +127,9 @@ test("public user lookup does not expose credential fields to PostsModule", asyn
     },
   };
   const users = createUsersService(
-    { client: { orm: { public: { User: userTable } } } } as any,
-    {} as any,
-    {} as any,
+    legacyPrisma({ client: { orm: { public: { User: userTable } } } }),
+    stub<NonNullable<Parameters<typeof createUsersService>[1]>>({}),
+    stub<NonNullable<Parameters<typeof createUsersService>[2]>>({}),
   );
 
   assert.deepEqual(await users.findActiveUserById("user-id"), {
@@ -130,7 +150,12 @@ test("user search uses the Users repository boundary", async () => {
       return { byUsername: [user], byDisplayName: [] };
     },
   };
-  const users = createUsersService({} as any, {} as any, {} as any, repository as any);
+  const users = createUsersService(
+    stub<PrismaService>({}),
+    stub<NonNullable<Parameters<typeof createUsersService>[1]>>({}),
+    stub<NonNullable<Parameters<typeof createUsersService>[2]>>({}),
+    stub<NonNullable<Parameters<typeof createUsersService>[3]>>(repository),
+  );
 
   assert.deepEqual((await users.searchUsers("ali")).items, [user]);
 });
@@ -161,7 +186,12 @@ test("profile reads and counts use the Users repository boundary", async () => {
       return 3;
     },
   };
-  const users = createUsersService({} as any, {} as any, {} as any, repository as any);
+  const users = createUsersService(
+    stub<PrismaService>({}),
+    stub<NonNullable<Parameters<typeof createUsersService>[1]>>({}),
+    stub<NonNullable<Parameters<typeof createUsersService>[2]>>({}),
+    stub<NonNullable<Parameters<typeof createUsersService>[3]>>(repository),
+  );
 
   const profile = await users.getMyProfile("a");
   assert.equal(profile.followersCount, 2);
@@ -184,7 +214,12 @@ test("suggestions fetch eligible users once through the Users repository", async
       return [candidate];
     },
   };
-  const users = createUsersService({}, {}, {}, repository);
+  const users = createUsersService(
+    stub<PrismaService>({}),
+    stub<MediaService>({}),
+    stub<EventEmitter2>({}),
+    stub<UsersRepository>(repository),
+  );
 
   assert.deepEqual((await users.suggestUsers("viewer")).items, [candidate]);
   assert.deepEqual((await users.suggestUsers()).items, [candidate]);
@@ -202,7 +237,12 @@ test("profile update rejects an external avatar URL without an owned media refer
       updated = true;
     },
   };
-  const users = createUsersService({}, new MediaService(), {}, repository);
+  const users = createUsersService(
+    stub<PrismaService>({}),
+    new MediaService(),
+    stub<EventEmitter2>({}),
+    stub<UsersRepository>(repository),
+  );
 
   await assert.rejects(
     users.updateProfile("a", { avatarUrl: "https://tracker.example/pixel.png" }),
@@ -222,19 +262,19 @@ test("following another user writes through the Users repository", async () => {
       return null;
     },
     async createFollow() {
-      return { id: "follow-id" };
+      return { followerId: "viewer", followingId: "target" };
     },
   };
   const events: string[] = [];
   const users = createUsersService(
-    {} as any,
-    {} as any,
-    {
+    stub<PrismaService>({}),
+    stub<NonNullable<Parameters<typeof createUsersService>[1]>>({}),
+    stub<NonNullable<Parameters<typeof createUsersService>[2]>>({
       emit(name: string) {
         events.push(name);
       },
-    } as any,
-    repository as any,
+    }),
+    stub<NonNullable<Parameters<typeof createUsersService>[3]>>(repository),
   );
 
   assert.deepEqual(await users.followUser("viewer", "target"), { message: "Đã theo dõi Target" });
@@ -277,7 +317,12 @@ test("profile update writes through the Users repository before media cleanup", 
       actions.push("cleanup");
     },
   };
-  const users = createUsersService({} as any, media as any, {} as any, repository as any);
+  const users = createUsersService(
+    stub<PrismaService>({}),
+    stub<NonNullable<Parameters<typeof createUsersService>[1]>>(media),
+    stub<NonNullable<Parameters<typeof createUsersService>[2]>>({}),
+    stub<NonNullable<Parameters<typeof createUsersService>[3]>>(repository),
+  );
 
   const result = await users.updateProfile("a", { displayName: "Updated" });
   assert.equal(result.displayName, "Updated");
@@ -292,7 +337,12 @@ test("password change transaction runs through the Users repository", async () =
     },
     async changePasswordAndRevokeSessions() {},
   };
-  const users = createUsersService({} as any, {} as any, { emit() {} } as any, repository as any);
+  const users = createUsersService(
+    stub<PrismaService>({}),
+    stub<NonNullable<Parameters<typeof createUsersService>[1]>>({}),
+    stub<NonNullable<Parameters<typeof createUsersService>[2]>>({ emit() {} }),
+    stub<NonNullable<Parameters<typeof createUsersService>[3]>>(repository),
+  );
 
   assert.deepEqual(
     await users.changePassword(
@@ -327,7 +377,12 @@ test("follower listing uses the Users repository for page data and count", async
       return 1;
     },
   };
-  const users = createUsersService({} as any, {} as any, {} as any, repository as any);
+  const users = createUsersService(
+    stub<PrismaService>({}),
+    stub<NonNullable<Parameters<typeof createUsersService>[1]>>({}),
+    stub<NonNullable<Parameters<typeof createUsersService>[2]>>({}),
+    stub<NonNullable<Parameters<typeof createUsersService>[3]>>(repository),
+  );
 
   const result = await users.getFollowers("alice", { page: 1, limit: 20 });
   assert.deepEqual(result.items, [follower]);
@@ -368,9 +423,9 @@ test("a failed profile database update keeps the currently referenced media", as
     },
   };
   const service = createUsersService(
-    { client: { orm: { public: { User: userTable } } } } as any,
-    mediaService as any,
-    {} as any,
+    legacyPrisma({ client: { orm: { public: { User: userTable } } } }),
+    stub<NonNullable<Parameters<typeof createUsersService>[1]>>(mediaService),
+    stub<NonNullable<Parameters<typeof createUsersService>[2]>>({}),
   );
 
   await assert.rejects(
@@ -395,7 +450,12 @@ test("password change revokes all other sessions in one write without reading th
       let writes = 0;
       const predicates: Array<(session: (typeof sessions)[number]) => boolean> = [];
       const query = {
-        where(predicate: (fields: any) => (session: (typeof sessions)[number]) => boolean) {
+        where(
+          predicate: (fields: {
+            userId: { eq(id: string): (session: (typeof sessions)[number]) => boolean };
+            id: { neq(id: string): (session: (typeof sessions)[number]) => boolean };
+          }) => (session: (typeof sessions)[number]) => boolean,
+        ) {
           predicates.push(
             predicate({
               userId: {
@@ -417,19 +477,22 @@ test("password change revokes all other sessions in one write without reading th
           return matches.length;
         },
       };
-      const repository = new UsersRepository({
-        client: {
-          transaction: async (callback: (tx: any) => Promise<void>) =>
-            callback({
-              orm: {
-                public: {
-                  User: { where: () => ({ update: async () => {} }) },
-                  Session: query,
-                },
-              },
-            }),
+      const transactionFixture9 = {
+        orm: {
+          public: {
+            User: { where: () => ({ update: async () => {} }) },
+            Session: query,
+          },
         },
-      } as any);
+      };
+      const repository = new UsersRepository(
+        legacyPrisma({
+          client: {
+            transaction: async (callback: (tx: typeof transactionFixture9) => Promise<void>) =>
+              callback(transactionFixture9),
+          },
+        }),
+      );
 
       await repository.changePasswordAndRevokeSessions("viewer", "hash", true, currentSessionId);
       assert.equal(writes, 1);
@@ -444,19 +507,22 @@ test("password change revokes all other sessions in one write without reading th
 });
 
 test("password change leaves sessions alone when logout is disabled", async () => {
-  const repository = new UsersRepository({
-    client: {
-      transaction: async (callback: (tx: any) => Promise<void>) =>
-        callback({
-          orm: {
-            public: {
-              User: { where: () => ({ update: async () => {} }) },
-              Session: { where: () => assert.fail("Sessions must not be queried") },
-            },
-          },
-        }),
+  const transactionFixture10 = {
+    orm: {
+      public: {
+        User: { where: () => ({ update: async () => {} }) },
+        Session: { where: () => assert.fail("Sessions must not be queried") },
+      },
     },
-  } as any);
+  };
+  const repository = new UsersRepository(
+    legacyPrisma({
+      client: {
+        transaction: async (callback: (tx: typeof transactionFixture10) => Promise<void>) =>
+          callback(transactionFixture10),
+      },
+    }),
+  );
   await repository.changePasswordAndRevokeSessions("viewer", "hash", false, "current");
 });
 
@@ -500,7 +566,11 @@ test("password change rolls back when revoking other sessions fails", async () =
       }
     },
   };
-  const service = createUsersService({ client } as any, {} as any, { emit() {} } as any);
+  const service = createUsersService(
+    legacyPrisma({ client }),
+    stub<NonNullable<Parameters<typeof createUsersService>[1]>>({}),
+    stub<NonNullable<Parameters<typeof createUsersService>[2]>>({ emit() {} }),
+  );
 
   await assert.rejects(
     service.changePassword(
@@ -523,7 +593,7 @@ test("user search returns unique public profile fields and filters inactive acco
     avatarUrl: null,
     bio: "Hello",
   };
-  const fields: any = {
+  const fields = {
     isActive: {
       eq(value: boolean) {
         filters.push(`active:${value}`);
@@ -550,8 +620,8 @@ test("user search returns unique public profile fields and filters inactive acco
       },
     },
   };
-  const query: any = {
-    where(callback: (value: any) => unknown) {
+  const query = {
+    where(callback: (value: typeof fields) => unknown) {
       callback(fields);
       return query;
     },
@@ -566,9 +636,9 @@ test("user search returns unique public profile fields and filters inactive acco
     },
   };
   const service = createUsersService(
-    { client: { orm: { public: { User: query } } } } as any,
-    {} as any,
-    {} as any,
+    legacyPrisma({ client: { orm: { public: { User: query } } } }),
+    stub<NonNullable<Parameters<typeof createUsersService>[1]>>({}),
+    stub<NonNullable<Parameters<typeof createUsersService>[2]>>({}),
   );
 
   const response = await service.searchUsers("ali");
@@ -594,7 +664,7 @@ test("user search paginates unique matches by username", async () => {
     where() {
       let cursor = "";
       let limit = 0;
-      const fields: any = {
+      const fields = {
         isActive: { eq: () => true },
         isEmailVerified: { eq: () => true },
         username: {
@@ -607,8 +677,8 @@ test("user search paginates unique matches by username", async () => {
         },
         displayName: { ilike: () => true },
       };
-      const query: any = {
-        where(callback: (value: any) => unknown) {
+      const query = {
+        where(callback: (value: typeof fields) => unknown) {
           callback(fields);
           return query;
         },
@@ -627,13 +697,13 @@ test("user search paginates unique matches by username", async () => {
     },
   };
   const service = createUsersService(
-    { client: { orm: { public: { User: userTable } } } } as any,
-    {} as any,
-    {} as any,
+    legacyPrisma({ client: { orm: { public: { User: userTable } } } }),
+    stub<NonNullable<Parameters<typeof createUsersService>[1]>>({}),
+    stub<NonNullable<Parameters<typeof createUsersService>[2]>>({}),
   );
 
   const first = await service.searchUsers("user", undefined, 20);
-  const second = await service.searchUsers("user", first.nextCursor!, 20);
+  const second = await service.searchUsers("user", required(first.nextCursor), 20);
 
   assert.equal(first.items.length, 20);
   assert.equal(first.nextCursor, "user19");

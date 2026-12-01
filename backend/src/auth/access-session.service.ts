@@ -9,9 +9,10 @@ import type { CurrentUserPayload } from "./decorators/current-user.decorator.js"
 @Injectable()
 export class AccessSessionService {
   constructor(
-    private readonly jwtService: JwtService,
+    @Inject(JwtService) private readonly jwtService: JwtService,
     @Inject(forwardRef(() => UsersService))
     private readonly usersService: UsersService,
+    @Inject(ConfigService)
     private readonly configService?: ConfigService<EnvironmentVariables, true>,
   ) {}
 

@@ -1,3 +1,14 @@
+import type { Temporal } from "@js-temporal/polyfill";
+import type { NotificationsRepository } from "../notifications.repository.js";
+
+type NotificationWithDetails = Pick<
+  NonNullable<Awaited<ReturnType<NotificationsRepository["findByIdWithDetails"]>>>,
+  "id" | "type" | "isRead" | "createdAt"
+> & {
+  actor: NotificationActorDto | null;
+  post: (NotificationPostDto & { isDeleted: boolean }) | null;
+};
+
 export interface NotificationActorDto {
   id: string;
   username: string;
@@ -14,7 +25,7 @@ export interface NotificationItemDto {
   id: string;
   type: "LIKE" | "REPLY" | "REPOST" | "QUOTE" | "FOLLOW";
   isRead: boolean;
-  createdAt: any;
+  createdAt: Temporal.Instant | Date | string;
   actor: NotificationActorDto | null;
   post: NotificationPostDto | null;
 }
@@ -39,8 +50,8 @@ export interface MarkAllReadResultDto {
   count: number;
 }
 
-export class NotificationResponseMapper {
-  static toItemDto(item: any, canViewPost = false): NotificationItemDto {
+export const NotificationResponseMapper = {
+  toItemDto(item: NotificationWithDetails, canViewPost = false): NotificationItemDto {
     return {
       id: item.id,
       type: item.type,
@@ -62,5 +73,5 @@ export class NotificationResponseMapper {
             }
           : null,
     };
-  }
-}
+  },
+};

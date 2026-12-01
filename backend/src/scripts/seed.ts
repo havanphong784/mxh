@@ -33,89 +33,100 @@ async function main() {
   try {
     await db.transaction(async (tx) => {
       // IDs cố định và chỉ INSERT khi chưa có: chạy lại không nhân đôi và không ghi đè sửa đổi của người thử.
-      const ensure = async (model: any, key: object, record: object) => {
-        if (!(await model.where(key).first())) await model.create(record);
+      const ensure = async (
+        find: () => PromiseLike<unknown>,
+        create: () => PromiseLike<unknown>,
+      ) => {
+        if (!(await find())) await create();
       };
       for (const user of data.users) {
         await ensure(
-          tx.orm.public.User,
-          { id: user.id },
-          {
-            ...user,
-            passwordHash,
-            createdAt: instant(user.createdAt),
-          },
+          () => tx.orm.public.User.where({ id: user.id }).first(),
+          () =>
+            tx.orm.public.User.create({
+              ...user,
+              passwordHash,
+              createdAt: instant(user.createdAt),
+            }),
         );
       }
       for (const post of data.posts) {
         await ensure(
-          tx.orm.public.Post,
-          { id: post.id },
-          {
-            ...post,
-            createdAt: instant(post.createdAt),
-            editedAt: post.editedAt ? instant(post.editedAt) : null,
-          },
+          () => tx.orm.public.Post.where({ id: post.id }).first(),
+          () =>
+            tx.orm.public.Post.create({
+              ...post,
+              createdAt: instant(post.createdAt),
+              editedAt: post.editedAt ? instant(post.editedAt) : null,
+            }),
         );
       }
       for (const item of data.media) {
         await ensure(
-          tx.orm.public.PostMedia,
-          { id: item.id },
-          {
-            ...item,
-            createdAt: instant(item.createdAt),
-          },
+          () => tx.orm.public.PostMedia.where({ id: item.id }).first(),
+          () =>
+            tx.orm.public.PostMedia.create({
+              ...item,
+              createdAt: instant(item.createdAt),
+            }),
         );
       }
       for (const follow of data.follows) {
         await ensure(
-          tx.orm.public.Follow,
-          { followerId: follow.followerId, followingId: follow.followingId },
-          { ...follow, createdAt: instant(follow.createdAt) },
+          () =>
+            tx.orm.public.Follow.where({
+              followerId: follow.followerId,
+              followingId: follow.followingId,
+            }).first(),
+          () => tx.orm.public.Follow.create({ ...follow, createdAt: instant(follow.createdAt) }),
         );
       }
       for (const like of data.likes) {
         await ensure(
-          tx.orm.public.PostLike,
-          { userId: like.userId, postId: like.postId },
-          { ...like, createdAt: instant(like.createdAt) },
+          () => tx.orm.public.PostLike.where({ userId: like.userId, postId: like.postId }).first(),
+          () => tx.orm.public.PostLike.create({ ...like, createdAt: instant(like.createdAt) }),
         );
       }
       for (const bookmark of data.bookmarks) {
         await ensure(
-          tx.orm.public.PostBookmark,
-          { userId: bookmark.userId, postId: bookmark.postId },
-          { ...bookmark, createdAt: instant(bookmark.createdAt) },
+          () =>
+            tx.orm.public.PostBookmark.where({
+              userId: bookmark.userId,
+              postId: bookmark.postId,
+            }).first(),
+          () =>
+            tx.orm.public.PostBookmark.create({
+              ...bookmark,
+              createdAt: instant(bookmark.createdAt),
+            }),
         );
       }
       for (const item of data.notifications) {
         await ensure(
-          tx.orm.public.Notification,
-          { id: item.id },
-          { ...item, createdAt: instant(item.createdAt) },
+          () => tx.orm.public.Notification.where({ id: item.id }).first(),
+          () => tx.orm.public.Notification.create({ ...item, createdAt: instant(item.createdAt) }),
         );
       }
       for (const item of data.sessions) {
         await ensure(
-          tx.orm.public.Session,
-          { id: item.id },
-          {
-            ...item,
-            createdAt: instant(item.createdAt),
-            expiresAt: instant(item.expiresAt),
-          },
+          () => tx.orm.public.Session.where({ id: item.id }).first(),
+          () =>
+            tx.orm.public.Session.create({
+              ...item,
+              createdAt: instant(item.createdAt),
+              expiresAt: instant(item.expiresAt),
+            }),
         );
       }
       for (const item of data.otpCodes) {
         await ensure(
-          tx.orm.public.OtpVerification,
-          { id: item.id },
-          {
-            ...item,
-            createdAt: instant(item.createdAt),
-            expiresAt: instant(item.expiresAt),
-          },
+          () => tx.orm.public.OtpVerification.where({ id: item.id }).first(),
+          () =>
+            tx.orm.public.OtpVerification.create({
+              ...item,
+              createdAt: instant(item.createdAt),
+              expiresAt: instant(item.expiresAt),
+            }),
         );
       }
       // Khi seed được mở rộng ở phiên bản sau, bộ đếm của bài cũ vẫn khớp với quan hệ mới.

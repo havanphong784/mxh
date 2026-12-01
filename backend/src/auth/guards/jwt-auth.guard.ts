@@ -1,22 +1,30 @@
-import { CanActivate, ExecutionContext, Injectable, UnauthorizedException } from "@nestjs/common";
-import type { FastifyRequest } from "fastify";
+import {
+  type CanActivate,
+  type ExecutionContext,
+  Inject,
+  Injectable,
+  UnauthorizedException,
+} from "@nestjs/common";
 import { AccessSessionService } from "../access-session.service.js";
+import type { AuthenticatedRequest } from "../authenticated-request.js";
 
 @Injectable()
 export class JwtAuthGuard implements CanActivate {
-  constructor(private readonly accessSessionService: AccessSessionService) {}
+  constructor(
+    @Inject(AccessSessionService) private readonly accessSessionService: AccessSessionService,
+  ) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
-    const request = context.switchToHttp().getRequest<FastifyRequest>();
+    const request = context.switchToHttp().getRequest<AuthenticatedRequest>();
     const authHeader = request.headers.authorization;
 
-    if (!authHeader || !authHeader.startsWith("Bearer ")) {
+    if (!authHeader?.startsWith("Bearer ")) {
       throw new UnauthorizedException("Thiếu hoặc sai định dạng Token xác thực");
     }
 
     const token = authHeader.split(" ")[1];
 
-    (request as any).user = await this.accessSessionService.verifyAccessToken(token);
+    request.user = await this.accessSessionService.verifyAccessToken(token);
     return true;
   }
 }

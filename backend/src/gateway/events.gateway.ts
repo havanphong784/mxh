@@ -1,12 +1,12 @@
-import { Logger } from "@nestjs/common";
+import { Inject, Logger } from "@nestjs/common";
 import { OnEvent } from "@nestjs/event-emitter";
 import {
-  OnGatewayConnection,
-  OnGatewayDisconnect,
+  type OnGatewayConnection,
+  type OnGatewayDisconnect,
   WebSocketGateway,
   WebSocketServer,
 } from "@nestjs/websockets";
-import { Namespace, Socket } from "socket.io";
+import type { Namespace, Socket } from "socket.io";
 import { AccessSessionService } from "../auth/access-session.service.js";
 import type { SessionRevokedEvent, UserSessionsRevokedEvent } from "../events/event-types.js";
 import { AUTH_EVENTS } from "../events/event-types.js";
@@ -27,7 +27,9 @@ export class EventsGateway implements OnGatewayConnection, OnGatewayDisconnect {
   private server!: Namespace;
   private readonly logger = new Logger(EventsGateway.name);
 
-  constructor(private readonly accessSessionService: AccessSessionService) {}
+  constructor(
+    @Inject(AccessSessionService) private readonly accessSessionService: AccessSessionService,
+  ) {}
 
   async handleConnection(client: Socket) {
     try {
@@ -49,13 +51,12 @@ export class EventsGateway implements OnGatewayConnection, OnGatewayDisconnect {
 
       await client.join(`user:${userId}`);
 
-      if (!this.onlineUsers.has(userId)) {
-        this.onlineUsers.set(userId, new Set());
-      }
-      this.onlineUsers.get(userId)!.add(client.id);
+      const sockets = this.onlineUsers.get(userId) ?? new Set<string>();
+      sockets.add(client.id);
+      this.onlineUsers.set(userId, sockets);
 
       this.logger.log(`User ${userId} đã kết nối WebSocket (Socket ID: ${client.id})`);
-    } catch (error) {
+    } catch {
       this.logger.warn(`Xác thực WebSocket thất bại cho socket ${client.id}`);
       client.disconnect();
     }
@@ -63,8 +64,8 @@ export class EventsGateway implements OnGatewayConnection, OnGatewayDisconnect {
 
   handleDisconnect(client: Socket) {
     const userId: string | undefined = client.data.userId;
-    if (userId && this.onlineUsers.has(userId)) {
-      const sockets = this.onlineUsers.get(userId)!;
+    const sockets = userId ? this.onlineUsers.get(userId) : undefined;
+    if (userId && sockets) {
       sockets.delete(client.id);
       if (sockets.size === 0) {
         this.onlineUsers.delete(userId);
@@ -73,7 +74,7 @@ export class EventsGateway implements OnGatewayConnection, OnGatewayDisconnect {
     this.logger.log(`Socket ${client.id} đã ngắt kết nối`);
   }
 
-  pushToUser(userId: string, event: string, data: any) {
+  pushToUser(userId: string, event: string, data: unknown) {
     this.server.to(`user:${userId}`).emit(event, data);
   }
 

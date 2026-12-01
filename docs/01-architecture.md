@@ -6,12 +6,12 @@ Tài liệu này định nghĩa kiến trúc tổng thể, ranh giới giữa c�
 
 ## 1. Sơ Đồ Tổng Quan Hệ Thống (System Overview Diagram)
 
-Hệ thống được thiết kế theo mô hình **Monorepo (Turborepo)** phân tách rõ ràng giữa Client (Next.js 16 App Router) và Server (NestJS 12 chạy trên Fastify Engine), giao tiếp qua giao thức HTTPS RESTful API và WebSocket (Socket.IO) hai chiều. Các tác vụ nặng như lưu trữ media và gửi mail được ủy quyền cho các dịch vụ chuyên biệt (Cloudinary, SMTP).
+Repository hiện tại là monorepo npm workspaces, gồm frontend SPA React + TypeScript + Vite và backend NestJS chạy trên Fastify. Hai ứng dụng giao tiếp qua REST `/api/v1` và Socket.IO; upload media đi trực tiếp tới Cloudinary sau khi backend cấp chữ ký. Sơ đồ dưới mô tả source đang có, không khẳng định môi trường production hay topology triển khai đã được provision.
 
 ```mermaid
 graph TB
     subgraph ClientLayer ["Client Layer (Trình duyệt & Thiết bị)"]
-        Browser["Next.js 16 Client (React 19)<br/>• TanStack Query v5 (Server State)<br/>• Zustand v5 (Auth / Ephemeral State)<br/>• Axios Client (Single-Flight Interceptor)<br/>• Socket.IO Client"]
+        Browser["React + TypeScript SPA (Vite)<br/>• Fetch REST client<br/>• Session/access token in memory<br/>• Socket.IO Client"]
     end
 
     subgraph EdgeAndRouting ["Network & Gateway"]
@@ -81,13 +81,12 @@ graph TB
 
 | Tầng (Layer)            | Công nghệ / Thư viện                     | Phiên bản             | Vai trò & Bài toán giải quyết trong dự án                                                                                    |
 | :---------------------- | :--------------------------------------- | :-------------------- | :--------------------------------------------------------------------------------------------------------------------------- |
-| **Monorepo Engine**     | Turborepo                                | ^2.11                 | Quản lý multi-package (`frontend`, `backend`), tối ưu build pipeline, caching artifact, chạy đồng thời dev server.           |
-| **Frontend Framework**  | Next.js (App Router)                     | ^16.4                 | Cung cấp routing hiện đại (Route Groups `(auth)`, `(main)`), hybrid rendering, tối ưu Core Web Vitals và SEO.                |
-| **UI Library & Style**  | React 19 + Tailwind CSS                  | v19.2 / v4.x          | Render component hiệu năng cao, compiler mới loại bỏ memoization dư thừa; Tailwind v4 styling hệ thống pastel hiện đại.      |
-| **Client Server-State** | TanStack React Query                     | ^5.104                | Caching, deduplication request, quản lý vòng đời query, pagination, infinite scroll và optimistic updates.                   |
-| **Client Local-State**  | Zustand                                  | ^5.0                  | Quản lý state gọn nhẹ: session token, current user info, socket state (tránh re-render không cần thiết).                     |
-| **HTTP Client**         | Axios                                    | ^1.20                 | Quản lý interceptor đính kèm JWT Bearer Token, bắt lỗi 401 và thực thi luồng refresh token dạng **Single-Flight**.           |
-| **Client Realtime**     | Socket.IO Client                         | ^4.8                  | Kết nối WSS tới backend, nhận real-time notification, feed updates và cập nhật UI tức thời.                                  |
+| **Monorepo**            | npm workspaces + Turborepo               | npm / ^2.11           | Quản lý `backend` và `frontend`; Turbo điều phối build, lint, test.                                                          |
+| **Frontend**            | React + TypeScript + Vite                | React 19 / Vite 8     | SPA tĩnh; route resolver và UI nằm trong `frontend/src/`.                                                                    |
+| **UI & Style**          | React components + CSS                   | —                     | Component theo miền, stylesheet CSS trong `frontend/src/`.                                                                   |
+| **Client state**        | React hooks + session module             | —                     | Dữ liệu trang được quản lý trong component/hooks; access token chỉ giữ trong bộ nhớ.                                         |
+| **HTTP client**         | Fetch API (`frontend/src/api.ts`)        | —                     | REST, cookie refresh, retry và single-flight được quản lý bởi client hiện có.                                                |
+| **Client Realtime**     | Socket.IO Client                         | ^4.8                  | Nhận sự kiện realtime và typing qua backend.                                                                                 |
 | **Backend Framework**   | NestJS                                   | ^12.0                 | Kiến trúc module phân lớp chuẩn chỉnh (Controller -> Service -> Repository), Dependency Injection, Guards, Pipes.            |
 | **Backend HTTP Engine** | Fastify (`@nestjs/platform-fastify`)     | ^5.12                 | Thay thế Express mặc định, tối ưu throughput xử lý request cao gấp 2–3 lần, giảm memory footprint và CPU overhead.           |
 | **Database & ORM**      | PostgreSQL + Prisma ORM                  | v16+ / v8.0-rc        | RDBMS quan hệ chuẩn ACID; Prisma contract quản lý type-safe schema, migrations, quan hệ CUIDv2 và temporal timestamps.       |
@@ -126,28 +125,16 @@ graph TB
 │   ├── 03-frontend-ui.md     # Cấu trúc component, forms, state management
 │   ├── 04-conventions.md     # Coding conventions, git flow, API response specs
 │   └── 05-runbook-deploy.md  # Quy trình build, deploy, backup & troubleshooting
-├── frontend/                 # Next.js 16 Client App Router
-│   ├── app/                  # Next.js App Router (Routes & Layouts)
-│   │   ├── (auth)/           # Route Group: login, register, verify-otp, forgot-password
-│   │   ├── (main)/           # Route Group: feed, explore, bookmarks, notifications, profile
-│   │   ├── layout.tsx        # Root HTML Layout
-│   │   └── providers.tsx     # React Query, Auth Session Init, Theme Providers
-│   ├── components/           # UI Components dùng chung toàn ứng dụng
-│   │   ├── common/           # Shared components (InfiniteScroll, NavigationProvider...)
-│   │   ├── layout/           # Sidebar, TopBar, MobileNav, RightPanel, DiscoveryPanel
-│   │   └── ui/               # Nguyên tử UI nguyên bản: Avatar, Button, Modal, Spinner
-│   ├── features/             # Feature-driven Modules (Đóng gói theo nghiệp vụ)
-│   │   ├── auth/             # Components, Hooks, API callers liên quan xác thực
-│   │   ├── media/            # Upload widget, media picker, preview logic
-│   │   ├── notifications/    # Notification list, notification item row
-│   │   ├── posts/            # Feed composer, post cards, thread view, reply box
-│   │   ├── realtime/         # Socket hooks (`useSocket`)
-│   │   └── users/            # Profile header, edit profile modal, follow buttons
-│   ├── lib/                  # Utilities, single-flight client, axios instance, socket
-│   ├── stores/               # Zustand stores: authStore, notificationStore
-│   └── types/                # TypeScript Interface, DTOs trả về từ API
-├── package.json              # Root npm workspace configuration
-└── turbo.json                # Turborepo task pipeline definition
+├── frontend/                 # React + TypeScript + Vite SPA
+│   ├── src/app.tsx           # App shell, session lifecycle and realtime event routing
+│   ├── src/api.ts            # REST client and session refresh coordination
+│   ├── src/auth.tsx          # Login, registration, OTP and password reset UI
+│   ├── src/social/           # Feed, post composer, thread and post UI
+│   ├── src/people/           # Profiles, settings and follow UI
+│   ├── src/inbox/            # Conversations, messages, media and typing
+│   └── checks/               # Unit, browser-fixture and live acceptance checks
+├── package.json              # npm workspaces and shared quality scripts
+└── turbo.json                # Workspace task orchestration
 ```
 
 ### 3.2. Quy Tắc Chiều Mũi Tên (Dependency & Boundary Rules)
@@ -155,11 +142,11 @@ graph TB
 ```mermaid
 graph TD
     subgraph FrontendBoundaries ["Frontend Boundaries"]
-        AppRoutes["app/* (Pages / Layouts)"]
-        Features["features/* (Domain Logic & Feature UI)"]
-        ComponentsUI["components/ui/* (Stateless UI)"]
-        SharedLib["lib/* & stores/* (Infra & Client State)"]
-        ClientTypes["types/* (API Contract Types)"]
+        AppShell["src/app.tsx (Shell & session lifecycle)"]
+        DomainUI["src/social, src/people, src/inbox"]
+        ApiClient["src/api.ts (REST/session client)"]
+        Realtime["src/realtime.ts (Socket.IO client)"]
+        Contracts["Typed local request/response contracts"]
     end
 
     subgraph BackendBoundaries ["Backend Boundaries"]
@@ -170,35 +157,27 @@ graph TD
         PrismaRepo["PrismaService (Database Access)"]
     end
 
-    AppRoutes --> Features
-    Features --> ComponentsUI
-    Features --> SharedLib
-    Features --> ClientTypes
-    SharedLib --> ClientTypes
-    AppRoutes --> SharedLib
+    AppShell --> DomainUI
+    DomainUI --> ApiClient
+    AppShell --> Realtime
+    ApiClient --> Contracts
 
     Controllers --> Services
     Services --> PrivateRepo
     PrivateRepo --> PrismaRepo
     Services --> EventBusBE
 
-    Features -.->|"❌ CẤM: Import trực tiếp code từ Backend"| Services
-    AppRoutes -.->|"❌ CẤM: Query thẳng Database"| PrismaRepo
-    ComponentsUI -.->|"❌ CẤM: Phụ thuộc vào feature cụ thể"| Features
-    Features -.->|"HTTP REST / WSS Only"| Controllers
+    DomainUI -.->|"❌ CẤM: Import trực tiếp code backend"| Services
+    ApiClient -.->|"REST /api/v1"| Controllers
+    Realtime -.->|"Socket.IO"| WsGateway
 ```
 
-1. **Ranh giới Tuyệt đối giữa Client và Server**:
-   - `frontend/` **tuyệt đối không bao giờ** được `import` code từ `backend/src/` (kể cả file schema prisma hay service).
-   - Mọi giao tiếp giữa frontend và backend đều phải thông qua **Network Contract**:
-     - HTTP RESTful Request (JSON Payload qua `/api/v1/*`).
-     - WebSocket Event Messages (Socket.IO).
-     - Các TypeScript interface tương ứng được đồng bộ tại `frontend/types/api.ts`.
-2. **Quy tắc Phân Tầng Frontend (Feature-Driven Architecture)**:
-   - `components/ui/*` là các component hiển thị thuần túy (presentational/dumb components, ví dụ `Button`, `Avatar`, `Modal`). Chúng chỉ nhận `props` và render UI, không được chứa business logic, không gọi API, không import từ `features/` hay `stores/`.
-   - `features/<name>/*` đóng gói toàn bộ logic nghiệp vụ của một miền cụ thể (ví dụ: `features/posts` quản lý composer, thread view, post query). Các feature khác nhau chỉ được trao đổi thông qua export công khai hoặc qua global state (`stores/`).
-   - `app/*` chỉ đóng vai trò là "Routing & Layout Assembler": ghép các feature components lại thành trang, cấu hình metadata và xử lý Next.js layout hierarchy.
-3. **Quy tắc Phân Tầng Backend**:
+1. **Ranh giới Client/Server**: `frontend/` không import từ `backend/src/`. Giao tiếp qua REST `/api/v1` hoặc Socket.IO; request/response contracts TypeScript nằm trong frontend source.
+2. **Quy tắc phân vùng Frontend**:
+   - Frontend là SPA; route resolution, session, REST client và realtime wiring hiện nằm trong `frontend/src/`.
+   - UI nghiệp vụ được nhóm theo `social/`, `people/` và `inbox/`. Request đi qua API client; không truy cập database trực tiếp.
+   - State được quản lý bởi React hooks/component hiện có; không giả định có TanStack Query hay Zustand.
+3. **Quy tắc phân tầng Backend**:
    - **Controllers**: Chỉ tiếp nhận request, validate DTO (thông qua `ValidationPipe`), trích xuất thông tin người dùng từ Decorator (`@CurrentUser()`) và gọi Services tương ứng. Không viết business logic trong Controller.
    - **Services**: Nơi chứa toàn bộ business logic. Thực thi các thao tác đọc/ghi dữ liệu qua repository nội bộ của module; chỉ repository gọi `PrismaService`.
    - **Cross-module Decoupling**: Khi một thao tác ở module này cần kích hoạt hành vi ở module khác (ví dụ: `PostsService` tạo bài viết mới cần gửi thông báo cho follower), service **không gọi trực tiếp** sang service của module khác nếu gây vòng lặp phụ thuộc (`circular dependency`). Thay vào đó, service phát ra **Domain Event** (`this.eventEmitter.emit(...)`) để module đích tự lắng nghe.
@@ -211,7 +190,7 @@ graph TD
 
 Hệ thống sử dụng cơ chế **Dual-Token**:
 
-- **Access Token (JWT)**: Thời hạn ngắn (15 phút), lưu trong bộ nhớ RAM client (`authStore`), gửi qua header `Authorization: Bearer <token>`.
+- **Access Token (JWT)**: Thời hạn cấu hình ngắn, giữ trong bộ nhớ của session client (`frontend/src/api.ts`) và gửi qua header `Authorization: Bearer <token>`.
 - **Refresh Token**: Thời hạn dài (7 ngày), lưu trong cookie `HttpOnly, Secure, SameSite=Lax`. Trong cơ sở dữ liệu, mã băm SHA-256 của token được lưu trong bảng `Session`.
 - **Single-Flight Mechanism**: Khi nhiều request đồng thời gặp lỗi `401 Unauthorized` hoặc khi ứng dụng khởi động lại, frontend gộp tất cả các yêu cầu cấp lại token vào **duy nhất một HTTP call** `/auth/refresh`, ngăn chặn triệt để lỗi race condition xoay vòng token (Token Rotation Desync).
 
@@ -219,8 +198,8 @@ Hệ thống sử dụng cơ chế **Dual-Token**:
 sequenceDiagram
     autonumber
     actor User as Người dùng
-    participant FE_App as Next.js (App / Interceptor)
-    participant SF as Single-Flight Manager (lib/single-flight.ts)
+    participant FE_App as React/Vite SPA
+    participant SF as Session refresh coordination (src/api.ts)
     participant BE_Auth as NestJS Auth Controller & Service
     participant DB as PostgreSQL (Session Table)
 
@@ -231,7 +210,7 @@ sequenceDiagram
     BE_Auth->>DB: Truy vấn User & xác thực mật khẩu qua Argon2id
     BE_Auth->>DB: Tạo bản ghi Session mới (lưu SHA-256(RefreshToken), IP, User-Agent)
     BE_Auth-->>FE_App: Trả về Access Token (JSON body) + Set-Cookie: refreshToken (HttpOnly, Secure)
-    FE_App->>FE_App: Lưu Access Token vào Memory (Zustand authStore)
+    FE_App->>FE_App: Giữ access token trong session client memory
 
     %% Truy vấn dữ liệu & Hết hạn Access Token
     Note over User, DB: 2. Truy vấn dữ liệu & Access Token Hết Hạn
@@ -252,7 +231,7 @@ sequenceDiagram
     alt Phiên hợp lệ & Chưa bị thu hồi
         BE_Auth->>DB: Xoay vòng Token (Revoke token cũ, ghi nhận SHA-256 token mới)
         BE_Auth-->>SF: Trả về new Access Token + Set-Cookie: new refreshToken
-        SF->>FE_App: Cập nhật new Access Token vào Zustand store
+        SF->>FE_App: Cập nhật access token trong session client memory
         SF-->>FE_App: Giải phóng Promise cho cả 2 luồng đang chờ
         FE_App->>BE_Auth: Tự động Retry Request 1 với Bearer Token mới
         FE_App->>BE_Auth: Tự động Retry Request 2 với Bearer Token mới
@@ -273,7 +252,7 @@ Nhằm bảo vệ server backend khỏi việc xử lý các file nhị phân (b
 sequenceDiagram
     autonumber
     actor User as Người dùng
-    participant Client as Next.js Client (Media Composer)
+    participant Client as React/Vite SPA (Media Composer)
     participant BE as NestJS Media Service
     participant Cloudinary as Cloudinary API / CDN
     participant DB as PostgreSQL (PostMedia Table)
@@ -355,8 +334,8 @@ Dưới đây là các quyết định kỹ thuật cốt lõi giúp đội ngũ
 
 ### ADR-01: Áp dụng Monorepo với Turborepo thay vì Tách Thành Nhiều Repository (Multi-Repo)
 
-- **Ngữ cảnh**: Dự án gồm 2 phần phụ thuộc mật thiết: Backend API (NestJS) và Frontend Web (Next.js 16).
-- **Quyết định**: Quản lý toàn bộ source code trong một repository duy nhất dưới sự điều phối của **Turborepo** và **npm workspaces**.
+- **Ngữ cảnh**: Monorepo này chứa frontend React/Vite và backend API, phát triển cùng một REST/Socket.IO contract.
+- **Quyết định**: Quản lý source bằng npm workspaces; Turborepo điều phối các lệnh build, lint và test hiện có.
 - **Lý do**:
   1. Cho phép phát triển tính năng trọn gói (Full-stack feature) trong **duy nhất một Git Commit / Pull Request**, giảm thiểu tối đa rủi ro lệch phiên bản API contract giữa frontend và backend.
   2. Tận dụng cơ chế caching tác vụ của Turborepo (`turbo run build`, `turbo run test`) giúp tốc độ CI/CD nhanh vượt trội.
@@ -380,10 +359,10 @@ Dưới đây là các quyết định kỹ thuật cốt lõi giúp đội ngũ
 
 - **Ngữ cảnh**: Cần giải quyết bài toán cân bằng giữa trải nghiệm mượt mà (người dùng không bị văng phiên), bảo mật tối đa (chống tấn công XSS/CSRF) và khả năng thu hồi phiên tức thời (khi đổi mật khẩu hoặc bị lộ tài khoản).
 - **Quyết định**:
-  1. Access Token (JWT 15m) lưu hoàn toàn trong **Memory (Zustand store)** của trình duyệt. Không lưu vào `localStorage` hay `sessionStorage`.
+  1. Access Token lưu trong bộ nhớ của session client; không ghi token vào `localStorage` hay `sessionStorage`.
   2. Refresh Token (7 ngày) lưu trong **HttpOnly, Secure, SameSite=Lax Cookie**.
   3. Backend lưu mã băm **SHA-256 của Refresh Token** vào bảng `Session` trong PostgreSQL, kèm thông tin thiết bị (`userAgent`, `ipAddress`).
-  4. Frontend triển khai hàm bọc **`singleFlight`** trong `lib/single-flight.ts` và tích hợp vào Axios interceptor.
+  4. Frontend dùng fetch/session client tại `frontend/src/api.ts` để gộp và xử lý refresh; không dùng Axios interceptor.
 - **Lý do**:
   1. **Chống XSS đánh cắp quyền truy cập lâu dài**: Kẻ tấn công không thể đọc cookie `HttpOnly` qua JavaScript. Nếu Access Token trong RAM bị đánh cắp, nó cũng sẽ hết hạn sau tối đa 15 phút.
   2. **Khả năng kiểm soát phiên**: Khi người dùng ấn "Đăng xuất" hoặc "Đổi mật khẩu", backend chỉ cần đánh dấu `isRevoked = true` trong DB và phát lệnh qua WebSocket ngắt kết nối client ngay lập tức.
@@ -414,13 +393,11 @@ Dưới đây là các quyết định kỹ thuật cốt lõi giúp đội ngũ
 
 ---
 
-### ADR-06: Kiến Trúc Phân Lớp Frontend (App Router + Feature-Driven + TanStack Query)
+### ADR-06: Frontend SPA React + Vite
 
-- **Ngữ cảnh**: Ứng dụng client có độ phức tạp cao: infinite scroll, nested reply threads, realtime counter updates, quản lý modal và navigation state.
+- **Ngữ cảnh**: Client hiện là SPA React + TypeScript được build bằng Vite; source được nhóm theo các miền `social/`, `people/` và `inbox/`.
 - **Quyết định**:
-  1. Phân chia mã nguồn theo mô hình **Feature-Driven** trong `frontend/features/<domain>`.
-  2. Tách bạch rõ rệt giữa **Server Cache** (TanStack Query) và **Client Ephemeral State** (Zustand).
-- **Lý do**:
-  1. **Đóng gói mã nguồn theo tính năng**: Toàn bộ UI, API callers, hooks của một nghiệp vụ (ví dụ `posts`) nằm cạnh nhau, giúp bảo trì, refactor và xóa bỏ tính năng dễ dàng mà không ảnh hưởng tới các phần khác.
-  2. **Quản lý Cache tối ưu**: TanStack Query tự động quản lý stale-time, background revalidation, cache invalidation theo query key (ví dụ `['posts', 'feed']`, `['notifications']`), loại bỏ hoàn toàn boilerplate code tự viết để quản lý loading/error state.
-  3. **Tránh re-render tràn lan**: Zustand chỉ lưu các state thực sự cần chia sẻ toàn cục (token, user session, socket status), giúp ứng dụng duy trì tốc độ 60fps trên mọi thiết bị.
+  1. Dùng `frontend/src/routes.ts` cho route resolution và `frontend/src/app.tsx` cho app shell/session lifecycle.
+  2. Dùng `frontend/src/api.ts` làm REST/session client; `frontend/src/realtime.ts` làm Socket.IO client.
+  3. Dùng React hooks/component state và các module theo miền; không giả định server-state cache library hoặc global store riêng.
+- **Hệ quả**: Dữ liệu từ backend đi qua REST/Socket.IO contracts; tests và acceptance checks nằm trong `frontend/checks/`. Hướng dẫn build, test và triển khai SPA nằm tại `frontend/README.md`.

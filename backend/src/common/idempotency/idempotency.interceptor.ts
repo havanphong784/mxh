@@ -1,20 +1,23 @@
 import { createHash } from "node:crypto";
 import {
-  CallHandler,
-  ExecutionContext,
+  type CallHandler,
+  type ExecutionContext,
   HttpStatus,
+  Inject,
   Injectable,
-  NestInterceptor,
+  type NestInterceptor,
 } from "@nestjs/common";
 import type { FastifyReply, FastifyRequest } from "fastify";
-import { Observable, of } from "rxjs";
+import { type Observable, of } from "rxjs";
 import { tap } from "rxjs/operators";
 import { DomainException, ERROR_CODES } from "../exceptions/domain.exception.js";
 import { IdempotencyService } from "./idempotency.service.js";
 
 @Injectable()
 export class IdempotencyInterceptor implements NestInterceptor {
-  constructor(private readonly idempotencyService: IdempotencyService) {}
+  constructor(
+    @Inject(IdempotencyService) private readonly idempotencyService: IdempotencyService,
+  ) {}
 
   intercept(context: ExecutionContext, next: CallHandler): Observable<unknown> {
     if (context.getType() !== "http") {

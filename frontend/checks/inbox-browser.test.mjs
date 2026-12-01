@@ -21,7 +21,7 @@ const account = {
   email: "alice@example.test",
   isEmailVerified: true,
 };
-let messages = [];
+const messages = [];
 let uploads = 0;
 let sends = 0;
 const conversation = () => ({

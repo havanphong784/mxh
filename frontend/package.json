@@ -11,7 +11,7 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "start": "vite preview",
-    "lint": "eslint src checks vite.config.ts",
+    "lint": "eslint src checks vite.config.ts --max-warnings=0",
     "test": "node --test checks/*.test.ts",
     "test:browser": "node checks/browser.test.mjs",
     "test:appearance": "node checks/appearance.test.mjs",

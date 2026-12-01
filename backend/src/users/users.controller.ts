@@ -5,6 +5,7 @@ import {
   Get,
   HttpCode,
   HttpStatus,
+  Inject,
   Param,
   Patch,
   Post,
@@ -15,13 +16,18 @@ import { Throttle } from "@nestjs/throttler";
 import { CurrentUser } from "../auth/decorators/current-user.decorator.js";
 import { JwtAuthGuard } from "../auth/guards/jwt-auth.guard.js";
 import { OptionalJwtAuthGuard } from "../auth/guards/optional-jwt-auth.guard.js";
-import type { CursorPage, OffsetPage } from "../common/dto/cursor-page.dto.js";
+import type { CursorPage } from "../common/dto/cursor-page.dto.js";
+// biome-ignore lint/style/useImportType: Nest ValidationPipe needs this class in emitted decorator metadata.
 import { SearchQueryDto } from "../common/dto/search-query.dto.js";
+// biome-ignore lint/style/useImportType: Nest ValidationPipe needs this class in emitted decorator metadata.
 import { CursorPaginationDto } from "../posts/dto/cursor-pagination.dto.js";
 import type { PostResponseDto } from "../posts/dto/post-response.dto.js";
 import { PostsService } from "../posts/posts.service.js";
+// biome-ignore lint/style/useImportType: Nest ValidationPipe needs this class in emitted decorator metadata.
 import { ChangePasswordDto } from "./dto/change-password.dto.js";
+// biome-ignore lint/style/useImportType: Nest ValidationPipe needs this class in emitted decorator metadata.
 import { FollowPaginationDto } from "./dto/follow-pagination.dto.js";
+// biome-ignore lint/style/useImportType: Nest ValidationPipe needs this class in emitted decorator metadata.
 import { UpdateProfileDto } from "./dto/update-profile.dto.js";
 import type {
   FollowActionResultDto,
@@ -35,8 +41,8 @@ import { UsersService } from "./users.service.js";
 @Controller("users")
 export class UsersController {
   constructor(
-    private readonly usersService: UsersService,
-    private readonly postsService: PostsService,
+    @Inject(UsersService) private readonly usersService: UsersService,
+    @Inject(PostsService) private readonly postsService: PostsService,
   ) {}
 
   @Get("me")

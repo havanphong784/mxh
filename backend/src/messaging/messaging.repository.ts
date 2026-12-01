@@ -1,11 +1,11 @@
 import { Temporal } from "@js-temporal/polyfill";
-import { BadRequestException, Injectable } from "@nestjs/common";
+import { BadRequestException, Inject, Injectable } from "@nestjs/common";
 import { PrismaService } from "../prisma/prisma.service.js";
 import type { VerifiedMessageMedia } from "./message-media.service.js";
 
 @Injectable()
 export class MessagingRepository {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(@Inject(PrismaService) private readonly prisma: PrismaService) {}
 
   get conversation() {
     return this.prisma.client.orm.public.Conversation;
@@ -151,7 +151,7 @@ export class MessagingRepository {
       .returnsRow({ conversationId: "pg/text@1", count: "pg/int4@1" })
       .build();
     const rows = await this.prisma.client.runtime().query(plan);
-    return new Map(rows.map((row: any) => [row.conversationId, Number(row.count)]));
+    return new Map(rows.map((row) => [row.conversationId, Number(row.count)]));
   }
 
   async countAllUnreadForUser(userId: string): Promise<number> {

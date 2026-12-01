@@ -3,6 +3,7 @@ import {
   Get,
   HttpCode,
   HttpStatus,
+  Inject,
   Param,
   Patch,
   Post,
@@ -12,6 +13,7 @@ import {
 import { Throttle } from "@nestjs/throttler";
 import { CurrentUser } from "../auth/decorators/current-user.decorator.js";
 import { JwtAuthGuard } from "../auth/guards/jwt-auth.guard.js";
+// biome-ignore lint/style/useImportType: Nest ValidationPipe needs this class in emitted decorator metadata.
 import { NotificationPaginationDto } from "./dto/notification-pagination.dto.js";
 import type {
   MarkAllReadResultDto,
@@ -24,7 +26,9 @@ import { NotificationsService } from "./notifications.service.js";
 @Controller("notifications")
 @UseGuards(JwtAuthGuard)
 export class NotificationsController {
-  constructor(private readonly notificationsService: NotificationsService) {}
+  constructor(
+    @Inject(NotificationsService) private readonly notificationsService: NotificationsService,
+  ) {}
 
   @Get()
   @Throttle({ default: { limit: 120, ttl: 60000 } })

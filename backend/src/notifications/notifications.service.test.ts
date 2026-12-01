@@ -1,3 +1,4 @@
+import { legacyPrisma, stub } from "../testing/stub.js";
 import "reflect-metadata";
 import assert from "node:assert/strict";
 import { test } from "node:test";
@@ -5,15 +6,22 @@ import { Temporal } from "@js-temporal/polyfill";
 import { NotificationsRepository } from "./notifications.repository.js";
 import { NotificationsService } from "./notifications.service.js";
 
-function createService(prisma: any, gateway: any) {
-  return new NotificationsService(new NotificationsRepository(prisma), gateway, {
-    canViewMany: async (posts: unknown[]) => posts.map(() => true),
-  } as any);
+function createService(
+  prisma: { client: object },
+  gateway: import("../testing/stub.js").Stub<ConstructorParameters<typeof NotificationsService>[1]>,
+) {
+  return new NotificationsService(
+    new NotificationsRepository(legacyPrisma(prisma)),
+    stub<ConstructorParameters<typeof NotificationsService>[1]>(gateway),
+    stub<NonNullable<ConstructorParameters<typeof NotificationsService>[2]>>({
+      canViewMany: async (posts: unknown[]) => posts.map(() => true),
+    }),
+  );
 }
 
 test("an invalid notification cursor is ignored instead of being sent to the database", async () => {
   let cursorWasApplied = false;
-  const query: any = {
+  const query = {
     orderBy() {
       return query;
     },
@@ -55,12 +63,12 @@ test("an invalid notification cursor is ignored instead of being sent to the dat
 });
 
 test("a valid notification cursor uses a Temporal.Instant for Prisma pagination", async () => {
-  let appliedCursor: any;
-  const query: any = {
+  let appliedCursor: { createdAt: Temporal.Instant; id: string } | undefined;
+  const query = {
     orderBy() {
       return query;
     },
-    cursor(value: any) {
+    cursor(value: { createdAt: Temporal.Instant; id: string }) {
       appliedCursor = value;
       return query;
     },
@@ -83,6 +91,7 @@ test("a valid notification cursor uses a Temporal.Instant for Prisma pagination"
 
   await service.getNotifications("user-id", { cursor, limit: 20 });
 
+  assert.ok(appliedCursor);
   assert.ok(appliedCursor.createdAt instanceof Temporal.Instant);
   assert.equal(appliedCursor.createdAt.toString(), createdAt);
   assert.equal(appliedCursor.id, "notification-1");
@@ -92,7 +101,9 @@ test("mark all as read returns the affected row count", async () => {
   const prisma = {
     client: {
       raw: { sql: () => ({ affectedCount: () => ({ build: () => ({}) }) }) },
-      transaction: async (callback: (tx: any) => Promise<unknown>) =>
+      transaction: async (
+        callback: (tx: { execute(): Promise<{ affectedRows: number }> }) => Promise<unknown>,
+      ) =>
         callback({
           execute: async () => ({ affectedRows: 3 }),
         }),
@@ -123,7 +134,7 @@ test("getNotifications maps actor and post through NotificationResponseMapper", 
     },
   };
 
-  const query: any = {
+  const query = {
     orderBy() {
       return query;
     },

@@ -60,7 +60,7 @@ test("registered typing gateway uses the authenticated socket and isolates peer 
       let ready = false;
       socket.addEventListener("message", (message) => {
         const packet = String(message.data);
-        if (packet.startsWith("0")) socket.send("40" + JSON.stringify({ token: userId }));
+        if (packet.startsWith("0")) socket.send(`40${JSON.stringify({ token: userId })}`);
         if (packet === "2") socket.send("3");
         if (packet.startsWith("40")) ready = true;
         if (packet.startsWith("42")) {
@@ -73,7 +73,7 @@ test("registered typing gateway uses the authenticated socket and isolates peer 
         socket,
         events,
         emit(data: unknown) {
-          socket.send("42" + JSON.stringify(["conversation:typing", data]));
+          socket.send(`42${JSON.stringify(["conversation:typing", data])}`);
         },
       };
     }

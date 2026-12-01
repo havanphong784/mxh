@@ -1,5 +1,5 @@
 import crypto from "node:crypto";
-import { BadRequestException, Injectable } from "@nestjs/common";
+import { BadRequestException, Inject, Injectable } from "@nestjs/common";
 import { MediaService } from "../media/media.service.js";
 import type { MessageMediaInputDto } from "./dto/message-media.dto.js";
 
@@ -15,7 +15,7 @@ export interface VerifiedMessageMedia {
 
 @Injectable()
 export class MessageMediaService {
-  constructor(private readonly media: MediaService) {}
+  constructor(@Inject(MediaService) private readonly media: MediaService) {}
 
   async verify(userId: string, items: MessageMediaInputDto[]): Promise<VerifiedMessageMedia[]> {
     if (items.length > 5) throw new BadRequestException("Mỗi tin nhắn chỉ được gửi tối đa 5 ảnh");
