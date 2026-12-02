@@ -226,9 +226,9 @@ contractTest("authenticated user can read its own public profile", hasPrimarySet
 
 contractTest("refresh rotates the session using the HttpOnly cookie", hasRefreshSetup, async () => {
   assert.ok(primaryCookie);
-  const result = await request("/auth/refresh", { cookie: primaryCookie });
+  const result = await request("/auth/refresh", { method: "POST", cookie: primaryCookie });
 
-  assert.equal(result.status, 200);
+  assert.equal(result.status, 200, JSON.stringify(result.body));
   const body = requiredObject(result.body, "refresh response");
   primaryToken = requiredString(body.accessToken, "refresh response.accessToken");
   assert.equal("refreshToken" in body, false);
@@ -382,7 +382,7 @@ contractTest(
   hasPrimarySetup,
   async () => {
     assert.ok(primaryToken);
-    const search = await request("/users/search?q=a&limit=20", { token: primaryToken });
+    const search = await request("/users/search?q=mx&limit=20", { token: primaryToken });
     assert.equal(search.status, 200);
     assertCursorPage(search.body, "user search response");
 
@@ -615,10 +615,16 @@ function socketHandshake(token?: string): Promise<"connected" | "closed"> {
       const packet = String(event.data);
       if (packet.startsWith("0")) {
         socket.send(`40${JSON.stringify(token ? { token } : {})}`);
-      } else if (packet.startsWith("40")) {
+      } else if (packet.startsWith("41")) {
         clearTimeout(timeout);
         socket.close();
-        resolve("connected");
+        resolve("closed");
+      } else if (packet.startsWith("40")) {
+        if (token) {
+          clearTimeout(timeout);
+          socket.close();
+          resolve("connected");
+        }
       }
     });
     socket.addEventListener("close", () => {
