@@ -1,0 +1,20 @@
+{
+  "date": "2026-12-05",
+  "scope": "static documentation checks",
+  "markdown_files": 39,
+  "local_links": 1808,
+  "main_documents": 18,
+  "plans": 8,
+  "controllers": 7,
+  "routes": 53,
+  "models": 14,
+  "enums": 5,
+  "schema_fields": 148,
+  "scripts": 44,
+  "dependency_entries": 54,
+  "migration_packages": 5,
+  "snapshot_directories": 13,
+  "environment_names": 40,
+  "inventory_file_rows": 276,
+  "failures": 0
+}
