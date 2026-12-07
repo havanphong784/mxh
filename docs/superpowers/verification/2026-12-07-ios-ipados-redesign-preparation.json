@@ -1,0 +1,56 @@
+{
+  "date": "2026-12-07",
+  "status": "superseded-by-completed-redesign",
+  "request": "Create a complete new MXH web design using official Apple iOS and iPadOS 27 assets; preserve both existing pages.",
+  "target": {
+    "fileName": "Untitled",
+    "sessionId": "id-60176c2055a6bd605bf1918e4518f34d",
+    "newPageId": "1:11470",
+    "newPageName": "03 · MXH / Redesign · iOS & iPadOS",
+    "preservedPages": ["0:1", "1:1958"]
+  },
+  "kit": {
+    "actualSource": "iOS 27 Builder (Community)",
+    "officialAppleKit": false,
+    "implementation": "local derivatives; unpublished keys refused"
+  },
+  "preparation": {
+    "copiedScreenCount": 23,
+    "sections": [
+      {
+        "sourceId": "1:11453",
+        "copyId": "1:11471",
+        "name": "01 · Auth / Đăng nhập & tài khoản",
+        "count": 7
+      },
+      {
+        "sourceId": "1:11454",
+        "copyId": "1:11938",
+        "name": "02 · Feed / Bảng tin & responsive",
+        "count": 4
+      },
+      {
+        "sourceId": "1:11455",
+        "copyId": "1:12578",
+        "name": "03 · Discovery / Khám phá, tìm kiếm & đã lưu",
+        "count": 5
+      },
+      {
+        "sourceId": "1:11456",
+        "copyId": "1:13371",
+        "name": "04 · Posts / Soạn bài & chi tiết",
+        "count": 5
+      },
+      {
+        "sourceId": "1:11457",
+        "copyId": "1:14396",
+        "name": "05 · People / Thành viên & hồ sơ",
+        "count": 2
+      }
+    ],
+    "redesignApplied": false,
+    "verification": "Clone/reparent batches succeeded; get_pages confirms original Auth flow IDs unchanged and new page Auth flows copied. Post-copy tree/screenshot verification was interrupted when Untitled disconnected."
+  },
+  "requiredNextSteps": [],
+  "completionManifest": "2026-12-07-ios-ipados-redesign.json"
+}

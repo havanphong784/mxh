@@ -1,0 +1,570 @@
+{
+  "date": "2026-12-07",
+  "status": "complete-with-documented-adaptations",
+  "target": {
+    "fileName": "Untitled",
+    "pageId": "1:11470",
+    "pageName": "03 · MXH / Redesign · iOS & iPadOS 27",
+    "oldPages": ["0:1", "1:1958"]
+  },
+  "source": {
+    "fileName": "iOS 27 Builder - Free iOS 27 UI Kit for Figma, built for AI agents and SwiftUI (Community)",
+    "sessionId": "id-446c4c61fce1b5ef1a2087d46df3b04c",
+    "officialAppleKit": false,
+    "importedLibrary": false,
+    "reason": "Published component/style/variable keys were refused by Figma; local derivatives reconstructed from connected source trees.",
+    "assets": [
+      {
+        "key": "primary",
+        "sourceId": "5802:1861",
+        "lightComponent": "2:5842",
+        "darkComponent": "2:5845"
+      },
+      {
+        "key": "glass",
+        "sourceId": "5802:1981",
+        "lightComponent": "2:5848",
+        "darkComponent": "2:5854"
+      },
+      {
+        "key": "search",
+        "sourceId": "5901:23627",
+        "lightComponent": "2:5860",
+        "darkComponent": "2:5867"
+      },
+      {
+        "key": "field",
+        "sourceId": "5889:22448",
+        "lightComponent": "2:5874",
+        "darkComponent": "2:5877"
+      },
+      {
+        "key": "segmented",
+        "sourceId": "6757:2777",
+        "lightComponent": "2:5880",
+        "darkComponent": "2:5885"
+      },
+      {
+        "key": "alert",
+        "sourceId": "5891:22834",
+        "lightComponent": "2:5890",
+        "darkComponent": "2:5913"
+      },
+      {
+        "key": "composer",
+        "sourceId": "6919:2417",
+        "lightComponent": "2:5936",
+        "darkComponent": "2:5951"
+      },
+      {
+        "key": "sent",
+        "sourceId": "6905:2186",
+        "lightComponent": "2:5966",
+        "darkComponent": "2:5968"
+      },
+      {
+        "key": "received",
+        "sourceId": "6905:2191",
+        "lightComponent": "2:5970",
+        "darkComponent": "2:5972"
+      }
+    ],
+    "selectedSecondSegment": "2:11447",
+    "icons": "frontend/src/icons.tsx",
+    "media": "plan08-fixture.mjs imageSvg"
+  },
+  "coverage": [
+    {
+      "key": "auth",
+      "sectionId": "2:6295",
+      "count": 7,
+      "frames": [
+        {
+          "key": "login",
+          "nodeId": "2:6301",
+          "name": "Đăng nhập / Desktop",
+          "width": 1440,
+          "height": 1000,
+          "theme": "Light",
+          "viewport": "Desktop"
+        },
+        {
+          "key": "register",
+          "nodeId": "2:6334",
+          "name": "Tạo tài khoản / Desktop",
+          "width": 1440,
+          "height": 1000,
+          "theme": "Light",
+          "viewport": "Desktop"
+        },
+        {
+          "key": "otp",
+          "nodeId": "2:6375",
+          "name": "Xác minh email / Desktop",
+          "width": 1440,
+          "height": 1000,
+          "theme": "Light",
+          "viewport": "Desktop"
+        },
+        {
+          "key": "forgot",
+          "nodeId": "2:6413",
+          "name": "Quên mật khẩu / Desktop",
+          "width": 1440,
+          "height": 1000,
+          "theme": "Light",
+          "viewport": "Desktop"
+        },
+        {
+          "key": "reset",
+          "nodeId": "2:6441",
+          "name": "Đặt lại mật khẩu / Desktop",
+          "width": 1440,
+          "height": 1000,
+          "theme": "Light",
+          "viewport": "Desktop"
+        },
+        {
+          "key": "loginmobile",
+          "nodeId": "2:6478",
+          "name": "Đăng nhập / Mobile",
+          "width": 390,
+          "height": 844,
+          "theme": "Light",
+          "viewport": "Mobile"
+        },
+        {
+          "key": "registermobile",
+          "nodeId": "2:6499",
+          "name": "Tạo tài khoản / Mobile",
+          "width": 390,
+          "height": 844,
+          "theme": "Light",
+          "viewport": "Mobile"
+        }
+      ]
+    },
+    {
+      "key": "feed",
+      "sectionId": "2:6051",
+      "count": 4,
+      "frames": [
+        {
+          "key": "feed",
+          "nodeId": "2:6052",
+          "name": "Feed / Desktop",
+          "width": 1440,
+          "height": 1000,
+          "theme": "Light",
+          "viewport": "Desktop"
+        },
+        {
+          "key": "darkfeed",
+          "nodeId": "2:6528",
+          "name": "Bảng tin / Desktop / Dark",
+          "width": 1440,
+          "height": 1000,
+          "theme": "Dark",
+          "viewport": "Desktop"
+        },
+        {
+          "key": "feedtablet",
+          "nodeId": "2:6675",
+          "name": "Bảng tin / Tablet",
+          "width": 960,
+          "height": 844,
+          "theme": "Light",
+          "viewport": "Tablet"
+        },
+        {
+          "key": "feedmobile",
+          "nodeId": "2:6200",
+          "name": "Feed / Mobile",
+          "width": 390,
+          "height": 844,
+          "theme": "Light",
+          "viewport": "Mobile"
+        }
+      ]
+    },
+    {
+      "key": "discovery",
+      "sectionId": "2:6296",
+      "count": 5,
+      "frames": [
+        {
+          "key": "explore",
+          "nodeId": "2:6782",
+          "name": "Khám phá / Desktop",
+          "width": 1440,
+          "height": 1000,
+          "theme": "Light",
+          "viewport": "Desktop"
+        },
+        {
+          "key": "search",
+          "nodeId": "2:6912",
+          "name": "Tìm kiếm / Desktop",
+          "width": 1440,
+          "height": 1000,
+          "theme": "Light",
+          "viewport": "Desktop"
+        },
+        {
+          "key": "bookmarks",
+          "nodeId": "2:7043",
+          "name": "Bài đã lưu / Desktop",
+          "width": 1440,
+          "height": 1000,
+          "theme": "Light",
+          "viewport": "Desktop"
+        },
+        {
+          "key": "likes",
+          "nodeId": "2:7161",
+          "name": "Bài đã thích / Desktop",
+          "width": 1440,
+          "height": 1000,
+          "theme": "Light",
+          "viewport": "Desktop"
+        },
+        {
+          "key": "searchmobile",
+          "nodeId": "2:7279",
+          "name": "Tìm kiếm / Mobile",
+          "width": 390,
+          "height": 844,
+          "theme": "Light",
+          "viewport": "Mobile"
+        }
+      ]
+    },
+    {
+      "key": "posts",
+      "sectionId": "2:6297",
+      "count": 6,
+      "frames": [
+        {
+          "key": "compose",
+          "nodeId": "2:7358",
+          "name": "Viết bài mới / Desktop",
+          "width": 1440,
+          "height": 1000,
+          "theme": "Light",
+          "viewport": "Desktop"
+        },
+        {
+          "key": "quote",
+          "nodeId": "2:7469",
+          "name": "Trích dẫn bài viết / Desktop",
+          "width": 1440,
+          "height": 1000,
+          "theme": "Light",
+          "viewport": "Desktop"
+        },
+        {
+          "key": "reply",
+          "nodeId": "2:7612",
+          "name": "Trả lời bài viết / Desktop",
+          "width": 1440,
+          "height": 1000,
+          "theme": "Light",
+          "viewport": "Desktop"
+        },
+        {
+          "key": "thread",
+          "nodeId": "2:7754",
+          "name": "Bài viết / Desktop",
+          "width": 1440,
+          "height": 1100,
+          "theme": "Light",
+          "viewport": "Desktop"
+        },
+        {
+          "key": "edit",
+          "nodeId": "2:7927",
+          "name": "Chỉnh sửa bài viết / Desktop",
+          "width": 1440,
+          "height": 1000,
+          "theme": "Light",
+          "viewport": "Desktop"
+        },
+        {
+          "key": "delete",
+          "nodeId": "2:8050",
+          "name": "Xóa bài viết / Desktop",
+          "width": 1440,
+          "height": 1000,
+          "theme": "Light",
+          "viewport": "Desktop"
+        }
+      ]
+    },
+    {
+      "key": "people",
+      "sectionId": "2:6298",
+      "count": 6,
+      "frames": [
+        {
+          "key": "people",
+          "nodeId": "2:8197",
+          "name": "Tìm người dùng / Desktop",
+          "width": 1440,
+          "height": 1000,
+          "theme": "Light",
+          "viewport": "Desktop"
+        },
+        {
+          "key": "profile",
+          "nodeId": "2:8327",
+          "name": "Hồ sơ / Desktop",
+          "width": 1440,
+          "height": 1000,
+          "theme": "Light",
+          "viewport": "Desktop"
+        },
+        {
+          "key": "followers",
+          "nodeId": "2:8474",
+          "name": "Người theo dõi / Desktop",
+          "width": 1440,
+          "height": 1000,
+          "theme": "Light",
+          "viewport": "Desktop"
+        },
+        {
+          "key": "following",
+          "nodeId": "2:8604",
+          "name": "Đang theo dõi / Desktop",
+          "width": 1440,
+          "height": 1000,
+          "theme": "Light",
+          "viewport": "Desktop"
+        },
+        {
+          "key": "settings",
+          "nodeId": "2:8734",
+          "name": "Cài đặt / Desktop",
+          "width": 1440,
+          "height": 1100,
+          "theme": "Light",
+          "viewport": "Desktop"
+        },
+        {
+          "key": "profilemobile",
+          "nodeId": "2:8857",
+          "name": "Hồ sơ / Mobile",
+          "width": 390,
+          "height": 844,
+          "theme": "Light",
+          "viewport": "Mobile"
+        }
+      ]
+    },
+    {
+      "key": "inbox",
+      "sectionId": "2:6299",
+      "count": 7,
+      "frames": [
+        {
+          "key": "messages",
+          "nodeId": "2:8952",
+          "name": "Tin nhắn / Desktop",
+          "width": 1440,
+          "height": 1000,
+          "theme": "Light",
+          "viewport": "Desktop"
+        },
+        {
+          "key": "chat",
+          "nodeId": "2:9050",
+          "name": "Nguyễn Thảo / Desktop",
+          "width": 1440,
+          "height": 1000,
+          "theme": "Light",
+          "viewport": "Desktop"
+        },
+        {
+          "key": "newmessage",
+          "nodeId": "2:9143",
+          "name": "Tin nhắn mới / Desktop",
+          "width": 1440,
+          "height": 1000,
+          "theme": "Light",
+          "viewport": "Desktop"
+        },
+        {
+          "key": "notifications",
+          "nodeId": "2:9251",
+          "name": "Thông báo / Desktop",
+          "width": 1440,
+          "height": 1000,
+          "theme": "Light",
+          "viewport": "Desktop"
+        },
+        {
+          "key": "messagesmobile",
+          "nodeId": "2:9371",
+          "name": "Tin nhắn / Mobile",
+          "width": 390,
+          "height": 844,
+          "theme": "Light",
+          "viewport": "Mobile"
+        },
+        {
+          "key": "chatmobile",
+          "nodeId": "2:9444",
+          "name": "Nguyễn Thảo / Mobile",
+          "width": 390,
+          "height": 844,
+          "theme": "Light",
+          "viewport": "Mobile"
+        },
+        {
+          "key": "media",
+          "nodeId": "2:9512",
+          "name": "Ảnh đính kèm / Desktop",
+          "width": 1440,
+          "height": 1000,
+          "theme": "Light",
+          "viewport": "Desktop"
+        }
+      ]
+    },
+    {
+      "key": "states",
+      "sectionId": "2:6300",
+      "count": 8,
+      "frames": [
+        {
+          "key": "loading",
+          "nodeId": "2:9599",
+          "name": "Bảng tin / Desktop",
+          "width": 1440,
+          "height": 1000,
+          "theme": "Light",
+          "viewport": "Desktop"
+        },
+        {
+          "key": "empty",
+          "nodeId": "2:9698",
+          "name": "Bảng tin / Desktop",
+          "width": 1440,
+          "height": 1000,
+          "theme": "Light",
+          "viewport": "Desktop"
+        },
+        {
+          "key": "error",
+          "nodeId": "2:9793",
+          "name": "Bảng tin / Desktop",
+          "width": 1440,
+          "height": 1000,
+          "theme": "Light",
+          "viewport": "Desktop"
+        },
+        {
+          "key": "deleted",
+          "nodeId": "2:9888",
+          "name": "Bài viết / Desktop",
+          "width": 1440,
+          "height": 1000,
+          "theme": "Light",
+          "viewport": "Desktop"
+        },
+        {
+          "key": "unavailable",
+          "nodeId": "2:9982",
+          "name": "Bài viết / Desktop",
+          "width": 1440,
+          "height": 1000,
+          "theme": "Light",
+          "viewport": "Desktop"
+        },
+        {
+          "key": "notfound",
+          "nodeId": "2:10077",
+          "name": "Không tìm thấy trang / Desktop",
+          "width": 1440,
+          "height": 1000,
+          "theme": "Light",
+          "viewport": "Desktop"
+        },
+        {
+          "key": "session",
+          "nodeId": "2:10172",
+          "name": "Kết nối tài khoản / Desktop",
+          "width": 1440,
+          "height": 1000,
+          "theme": "Light",
+          "viewport": "Desktop"
+        },
+        {
+          "key": "darkfeedmobile",
+          "nodeId": "2:10279",
+          "name": "Bảng tin / Mobile / Dark",
+          "width": 390,
+          "height": 844,
+          "theme": "Dark",
+          "viewport": "Mobile"
+        }
+      ]
+    }
+  ],
+  "foundation": {
+    "localComponents": 41,
+    "sourceDerivedComponents": 19,
+    "projectIconComponents": 22,
+    "newVariables": 267,
+    "existingVariables": 64,
+    "allVariables": 331,
+    "newTextStyles": 27,
+    "typeScaleSource": "iOS27Builder",
+    "renderedFont": "Inter",
+    "fontReason": "SF Pro accepted by API but rendered at default 12px metrics and omitted SF Symbols."
+  },
+  "verification": {
+    "screenCount": 43,
+    "mainPageCanonicalIdentity": true,
+    "mainComparisonNotes": "Compared the complete pre-redesign and final main page trees. Bound SOLID paint color caches excluded; variable bindings and every other property retained. Initial 42 channel cache differences appeared after plugin reconnect.",
+    "referencePageNodeCount": 730,
+    "referencePagePlacementDifferences": [],
+    "oldComponentsReferencedInNewScreens": [],
+    "layoutOverflow": [],
+    "newPrototypeFlows": [
+      {
+        "nodeId": "2:6052",
+        "name": "MXH27 · Desktop"
+      },
+      {
+        "nodeId": "2:6200",
+        "name": "MXH27 · Mobile"
+      },
+      {
+        "nodeId": "2:6301",
+        "name": "MXH27 · Tài khoản"
+      }
+    ],
+    "oldPrototypeFlows": [
+      {
+        "nodeId": "1:685",
+        "name": "Auth / Desktop"
+      },
+      {
+        "nodeId": "1:1246",
+        "name": "Auth / Mobile"
+      }
+    ],
+    "initialNavigationBindings": 742,
+    "additionalMediaAndModalBindings": 4,
+    "directPNG": "Timed out; SVG export succeeded for all 43 screens; rasterized with rsvg-convert for visual review.",
+    "screenshotsDirectory": "2026-12-07-ios-ipados-redesign"
+  },
+  "limitations": [
+    "Local components and tokens do not synchronize with the unpublished source kit.",
+    "Inter replaces SF Pro, SVG icons replace missing SF Symbols.",
+    "Native GLASS material is unavailable through the write API; material surfaces simplified.",
+    "Prototypes demonstrate navigation and selected dialogs, not full application state or API behavior.",
+    "43 planned view states; not a complete breakpoint × theme matrix."
+  ]
+}

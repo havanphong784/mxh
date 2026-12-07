@@ -1,0 +1,105 @@
+{
+  "date": "2026-12-07",
+  "status": "verified-completed-plan",
+  "scope": "Resume check of completed Figma redesign; no design or runtime changes.",
+  "completionManifest": "2026-12-07-ios-ipados-redesign.json",
+  "target": {
+    "fileName": "Untitled",
+    "pageId": "1:11470"
+  },
+  "screenCount": 43,
+  "coverage": [
+    {
+      "sectionId": "2:6295",
+      "name": "01 · Auth / iOS27 redesign",
+      "screenCount": 7
+    },
+    {
+      "sectionId": "2:6051",
+      "name": "02 · Feed / iOS27 redesign",
+      "screenCount": 4
+    },
+    {
+      "sectionId": "2:6296",
+      "name": "03 · Discovery / iOS27 redesign",
+      "screenCount": 5
+    },
+    {
+      "sectionId": "2:6297",
+      "name": "04 · Posts / iOS27 redesign",
+      "screenCount": 6
+    },
+    {
+      "sectionId": "2:6298",
+      "name": "05 · People / iOS27 redesign",
+      "screenCount": 6
+    },
+    {
+      "sectionId": "2:6299",
+      "name": "06 · Inbox / iOS27 redesign",
+      "screenCount": 7
+    },
+    {
+      "sectionId": "2:6300",
+      "name": "07 · States / iOS27 redesign",
+      "screenCount": 8
+    }
+  ],
+  "manifestIdCountAndDimensionsMismatches": [],
+  "localComponentCount": 41,
+  "pages": [
+    {
+      "id": "0:1",
+      "name": "01 · MXH / Màn hình & thư viện",
+      "flows": [
+        {
+          "nodeId": "1:685",
+          "name": "Auth / Desktop"
+        },
+        {
+          "nodeId": "1:1246",
+          "name": "Auth / Mobile"
+        }
+      ]
+    },
+    {
+      "id": "1:1958",
+      "name": "02 · Auth / Tham chiếu & kiểm tra",
+      "flows": []
+    },
+    {
+      "id": "1:11470",
+      "name": "03 · MXH / Redesign · iOS & iPadOS 27",
+      "flows": [
+        {
+          "nodeId": "2:6052",
+          "name": "MXH27 · Desktop"
+        },
+        {
+          "nodeId": "2:6200",
+          "name": "MXH27 · Mobile"
+        },
+        {
+          "nodeId": "2:6301",
+          "name": "MXH27 · Tài khoản"
+        }
+      ]
+    }
+  ],
+  "visualSamples": [
+    {
+      "nodeId": "2:6052",
+      "image": "2026-12-07-ios-ipados-redesign/recheck/2-6052.png"
+    },
+    {
+      "nodeId": "2:9444",
+      "image": "2026-12-07-ios-ipados-redesign/recheck/2-9444.png"
+    }
+  ],
+  "visualReview": "Feed desktop and chat mobile inspected from fresh Figma SVG exports rasterized with rsvg-convert. No visible clipping or overlap in these two samples.",
+  "remainingPlanSteps": [],
+  "limits": [
+    "This resume check verifies frame IDs, counts, dimensions, components and page/flow presence; it does not repeat the previous complete tree identity comparison or every-screen visual review.",
+    "Original source kit remains Community rather than an official Apple library; documented adaptations still apply."
+  ]
+}

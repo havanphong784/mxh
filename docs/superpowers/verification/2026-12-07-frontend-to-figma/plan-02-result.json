@@ -1,0 +1,427 @@
+{
+  "plan": 2,
+  "status": "verified",
+  "target": {
+    "sessionId": "id-60176c2055a6bd605bf1918e4518f34d",
+    "pageId": "0:1",
+    "fileName": "Untitled"
+  },
+  "views": [
+    {
+      "name": "Auth / Login / Desktop",
+      "routeOrState": "/login",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "theme": "light",
+      "sourceFiles": [
+        "frontend/src/auth.tsx",
+        "frontend/src/style.css",
+        "frontend/src/tokens.css",
+        "frontend/src/base.css",
+        "frontend/src/theme.tsx",
+        "frontend/src/ui.tsx"
+      ],
+      "nodeId": "1:685",
+      "frontendScreenshot": "/mnt/data/Code/mxh/docs/superpowers/verification/2026-12-07-frontend-to-figma/plan02-login-1440-frontend.png",
+      "figmaScreenshot": "/mnt/data/Code/mxh/docs/superpowers/verification/2026-12-07-frontend-to-figma/plan02-figma/1-685.png",
+      "status": "verified",
+      "verificationStatus": "baseline-source-compared",
+      "limitations": [
+        "Figma Noto Sans metrics differ from the bundled browser WOFF2. Source-measured line breaks preserve baseline helper/story wrapping; changing width requires reflow review.",
+        "Only Light route baselines are rendered. Existing paired Light/Dark collections are reused; native theme switching is not authored.",
+        "Prototype links demonstrate navigation between the seven planned roots; input validation and API authentication are not simulated."
+      ]
+    },
+    {
+      "name": "Auth / Register / Desktop",
+      "routeOrState": "/register",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "theme": "light",
+      "sourceFiles": [
+        "frontend/src/auth.tsx",
+        "frontend/src/style.css",
+        "frontend/src/tokens.css",
+        "frontend/src/base.css",
+        "frontend/src/theme.tsx",
+        "frontend/src/ui.tsx"
+      ],
+      "nodeId": "1:984",
+      "frontendScreenshot": "/mnt/data/Code/mxh/docs/superpowers/verification/2026-12-07-frontend-to-figma/plan02-register-1440-frontend.png",
+      "figmaScreenshot": "/mnt/data/Code/mxh/docs/superpowers/verification/2026-12-07-frontend-to-figma/plan02-figma/1-984.png",
+      "status": "verified",
+      "verificationStatus": "baseline-source-compared",
+      "limitations": [
+        "Figma Noto Sans metrics differ from the bundled browser WOFF2. Source-measured line breaks preserve baseline helper/story wrapping; changing width requires reflow review.",
+        "Only Light route baselines are rendered. Existing paired Light/Dark collections are reused; native theme switching is not authored.",
+        "Prototype links demonstrate navigation between the seven planned roots; input validation and API authentication are not simulated."
+      ]
+    },
+    {
+      "name": "Auth / Verify OTP / Desktop",
+      "routeOrState": "/verify-otp",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "theme": "light",
+      "sourceFiles": [
+        "frontend/src/auth.tsx",
+        "frontend/src/style.css",
+        "frontend/src/tokens.css",
+        "frontend/src/base.css",
+        "frontend/src/theme.tsx",
+        "frontend/src/ui.tsx"
+      ],
+      "nodeId": "1:1058",
+      "frontendScreenshot": "/mnt/data/Code/mxh/docs/superpowers/verification/2026-12-07-frontend-to-figma/plan02-verify-otp-1440-frontend.png",
+      "figmaScreenshot": "/mnt/data/Code/mxh/docs/superpowers/verification/2026-12-07-frontend-to-figma/plan02-figma/1-1058.png",
+      "status": "verified",
+      "verificationStatus": "baseline-source-compared",
+      "limitations": [
+        "Figma Noto Sans metrics differ from the bundled browser WOFF2. Source-measured line breaks preserve baseline helper/story wrapping; changing width requires reflow review.",
+        "Only Light route baselines are rendered. Existing paired Light/Dark collections are reused; native theme switching is not authored.",
+        "Prototype links demonstrate navigation between the seven planned roots; input validation and API authentication are not simulated."
+      ]
+    },
+    {
+      "name": "Auth / Forgot Password / Desktop",
+      "routeOrState": "/forgot-password",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "theme": "light",
+      "sourceFiles": [
+        "frontend/src/auth.tsx",
+        "frontend/src/style.css",
+        "frontend/src/tokens.css",
+        "frontend/src/base.css",
+        "frontend/src/theme.tsx",
+        "frontend/src/ui.tsx"
+      ],
+      "nodeId": "1:1121",
+      "frontendScreenshot": "/mnt/data/Code/mxh/docs/superpowers/verification/2026-12-07-frontend-to-figma/plan02-forgot-password-1440-frontend.png",
+      "figmaScreenshot": "/mnt/data/Code/mxh/docs/superpowers/verification/2026-12-07-frontend-to-figma/plan02-figma/1-1121.png",
+      "status": "verified",
+      "verificationStatus": "baseline-source-compared",
+      "limitations": [
+        "Figma Noto Sans metrics differ from the bundled browser WOFF2. Source-measured line breaks preserve baseline helper/story wrapping; changing width requires reflow review.",
+        "Only Light route baselines are rendered. Existing paired Light/Dark collections are reused; native theme switching is not authored.",
+        "Prototype links demonstrate navigation between the seven planned roots; input validation and API authentication are not simulated."
+      ]
+    },
+    {
+      "name": "Auth / Reset Password / Desktop",
+      "routeOrState": "/reset-password",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "theme": "light",
+      "sourceFiles": [
+        "frontend/src/auth.tsx",
+        "frontend/src/style.css",
+        "frontend/src/tokens.css",
+        "frontend/src/base.css",
+        "frontend/src/theme.tsx",
+        "frontend/src/ui.tsx"
+      ],
+      "nodeId": "1:1178",
+      "frontendScreenshot": "/mnt/data/Code/mxh/docs/superpowers/verification/2026-12-07-frontend-to-figma/plan02-reset-password-1440-frontend.png",
+      "figmaScreenshot": "/mnt/data/Code/mxh/docs/superpowers/verification/2026-12-07-frontend-to-figma/plan02-figma/1-1178.png",
+      "status": "verified",
+      "verificationStatus": "baseline-source-compared",
+      "limitations": [
+        "Figma Noto Sans metrics differ from the bundled browser WOFF2. Source-measured line breaks preserve baseline helper/story wrapping; changing width requires reflow review.",
+        "Only Light route baselines are rendered. Existing paired Light/Dark collections are reused; native theme switching is not authored.",
+        "Prototype links demonstrate navigation between the seven planned roots; input validation and API authentication are not simulated."
+      ]
+    },
+    {
+      "name": "Auth / Login / Mobile",
+      "routeOrState": "/login",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "theme": "light",
+      "sourceFiles": [
+        "frontend/src/auth.tsx",
+        "frontend/src/style.css",
+        "frontend/src/tokens.css",
+        "frontend/src/base.css",
+        "frontend/src/theme.tsx",
+        "frontend/src/ui.tsx"
+      ],
+      "nodeId": "1:1246",
+      "frontendScreenshot": "/mnt/data/Code/mxh/docs/superpowers/verification/2026-12-07-frontend-to-figma/plan02-login-390-frontend.png",
+      "figmaScreenshot": "/mnt/data/Code/mxh/docs/superpowers/verification/2026-12-07-frontend-to-figma/plan02-figma/1-1246.png",
+      "status": "verified",
+      "verificationStatus": "baseline-source-compared",
+      "limitations": [
+        "Figma Noto Sans metrics differ from the bundled browser WOFF2. Source-measured line breaks preserve baseline helper/story wrapping; changing width requires reflow review.",
+        "Only Light route baselines are rendered. Existing paired Light/Dark collections are reused; native theme switching is not authored.",
+        "Prototype links demonstrate navigation between the seven planned roots; input validation and API authentication are not simulated.",
+        "Source mobile story contrast defect is intentionally preserved: title and background are both #252A29; description is #626B67."
+      ]
+    },
+    {
+      "name": "Auth / Register / Mobile",
+      "routeOrState": "/register",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "theme": "light",
+      "sourceFiles": [
+        "frontend/src/auth.tsx",
+        "frontend/src/style.css",
+        "frontend/src/tokens.css",
+        "frontend/src/base.css",
+        "frontend/src/theme.tsx",
+        "frontend/src/ui.tsx"
+      ],
+      "nodeId": "1:1311",
+      "frontendScreenshot": "/mnt/data/Code/mxh/docs/superpowers/verification/2026-12-07-frontend-to-figma/plan02-register-390-frontend.png",
+      "figmaScreenshot": "/mnt/data/Code/mxh/docs/superpowers/verification/2026-12-07-frontend-to-figma/plan02-figma/1-1311.png",
+      "status": "verified",
+      "verificationStatus": "baseline-source-compared",
+      "limitations": [
+        "Figma Noto Sans metrics differ from the bundled browser WOFF2. Source-measured line breaks preserve baseline helper/story wrapping; changing width requires reflow review.",
+        "Only Light route baselines are rendered. Existing paired Light/Dark collections are reused; native theme switching is not authored.",
+        "Prototype links demonstrate navigation between the seven planned roots; input validation and API authentication are not simulated.",
+        "Source mobile story contrast defect is intentionally preserved: title and background are both #252A29; description is #626B67.",
+        "Content height949.671875px is preserved inside the390×844 viewport. Figwright has no scroll/overflowDirection setter; prototype vertical scrolling is not configured or verified. Full-content PNG proves editable hierarchy only; pixels outside the viewport have transparent canvas."
+      ],
+      "reviewProofComponentSet": "1:9501",
+      "longInputFrontend": "plan02-resume-input-baseline.json"
+    }
+  ],
+  "readback": "/mnt/data/Code/mxh/docs/superpowers/verification/2026-12-07-frontend-to-figma/plan02-final-readback.json",
+  "nodeMapping": "/mnt/data/Code/mxh/docs/superpowers/verification/2026-12-07-frontend-to-figma/plan02-node-mapping.json",
+  "baseline": "/mnt/data/Code/mxh/docs/superpowers/verification/2026-12-07-frontend-to-figma/plan02-baseline.json",
+  "comparisonScreenshots": [
+    "/mnt/data/Code/mxh/docs/superpowers/verification/2026-12-07-frontend-to-figma/plan02-comparison-desktop.png",
+    "/mnt/data/Code/mxh/docs/superpowers/verification/2026-12-07-frontend-to-figma/plan02-comparison-mobile.png"
+  ],
+  "fullContent": {
+    "nodeId": "1:1311",
+    "frontendScreenshot": "/mnt/data/Code/mxh/docs/superpowers/verification/2026-12-07-frontend-to-figma/plan02-register-390-frontend-full.png",
+    "figmaScreenshot": "/mnt/data/Code/mxh/docs/superpowers/verification/2026-12-07-frontend-to-figma/plan02-full-content/1-1311.png",
+    "contentHeight": 949.671875,
+    "exportDimensions": {
+      "width": 390,
+      "height": 950
+    },
+    "rootClippingRestored": true,
+    "prototypeScrollingVerified": false
+  },
+  "stateVariants": {
+    "nodeId": "1:2557",
+    "name": "Auth / Form states / Light",
+    "kind": "state excerpts, not extra route screens",
+    "figmaScreenshot": "/mnt/data/Code/mxh/docs/superpowers/verification/2026-12-07-frontend-to-figma/plan02-figma/1-2557.png",
+    "baseline": "/mnt/data/Code/mxh/docs/superpowers/verification/2026-12-07-frontend-to-figma/plan02-states-baseline.json",
+    "variants": [
+      {
+        "nodeId": "1:2542",
+        "name": "State=Busy",
+        "copy": "Đang xử lý…",
+        "frontendScreenshot": "/mnt/data/Code/mxh/docs/superpowers/verification/2026-12-07-frontend-to-figma/plan02-state-busy-frontend.png"
+      },
+      {
+        "nodeId": "1:2545",
+        "name": "State=Error",
+        "copy": "Không thể kết nối. Hãy thử lại.",
+        "frontendScreenshot": "/mnt/data/Code/mxh/docs/superpowers/verification/2026-12-07-frontend-to-figma/plan02-state-error-frontend.png"
+      },
+      {
+        "nodeId": "1:2548",
+        "name": "State=ResendError",
+        "copy": "Không gửi được mã. Hãy thử lại.",
+        "frontendScreenshot": null,
+        "limitation": "Exact source fallback copy; no separate frontend screenshot captured."
+      },
+      {
+        "nodeId": "1:2551",
+        "name": "State=ResendSuccess",
+        "copy": "Đã gửi lại mã. Hãy kiểm tra email.",
+        "frontendScreenshot": "/mnt/data/Code/mxh/docs/superpowers/verification/2026-12-07-frontend-to-figma/plan02-state-resend-success-frontend.png"
+      },
+      {
+        "nodeId": "1:2554",
+        "name": "State=ResetSuccess",
+        "copy": "Mật khẩu đã được cập nhật.",
+        "frontendScreenshot": "/mnt/data/Code/mxh/docs/superpowers/verification/2026-12-07-frontend-to-figma/plan02-state-reset-success-frontend.png"
+      }
+    ]
+  },
+  "prototype": {
+    "ops": "/mnt/data/Code/mxh/docs/superpowers/verification/2026-12-07-frontend-to-figma/plan02-auth-prototype-ops.json",
+    "navigationCount": 15,
+    "notes": [
+      "Mobile register/forgot links can reach desktop-only planned auth routes.",
+      "Login/verify success-to-feed and Explore links await parent/Plan08 target integration.",
+      "Resend remains disabled at empty email (opacity0.62), matching source."
+    ],
+    "handoff": {
+      "loginDesktopSubmit": "1:734",
+      "loginMobileSubmit": "1:1295",
+      "verifySubmit": "1:1105",
+      "exploreLinks": ["1:703", "1:1002", "1:1076", "1:1139", "1:1196", "1:1264", "1:1329"]
+    }
+  },
+  "structure": [
+    {
+      "nodeId": "1:685",
+      "name": "Auth / Login / Desktop",
+      "width": 1440,
+      "height": 900,
+      "x": 0,
+      "y": 5000,
+      "clipsContent": true,
+      "editableTextNodes": 17,
+      "sharedInstances": 9,
+      "boundNodes": 44,
+      "fonts": ["Noto Sans / SemiBold", "Noto Sans / Regular"]
+    },
+    {
+      "nodeId": "1:984",
+      "name": "Auth / Register / Desktop",
+      "width": 1440,
+      "height": 900,
+      "x": 1600,
+      "y": 5000,
+      "clipsContent": true,
+      "editableTextNodes": 21,
+      "sharedInstances": 13,
+      "boundNodes": 54,
+      "fonts": ["Noto Sans / SemiBold", "Noto Sans / Regular"]
+    },
+    {
+      "nodeId": "1:1058",
+      "name": "Auth / Verify OTP / Desktop",
+      "width": 1440,
+      "height": 900,
+      "x": 3200,
+      "y": 5000,
+      "clipsContent": true,
+      "editableTextNodes": 16,
+      "sharedInstances": 9,
+      "boundNodes": 43,
+      "fonts": ["Noto Sans / SemiBold", "Noto Sans / Regular"]
+    },
+    {
+      "nodeId": "1:1121",
+      "name": "Auth / Forgot Password / Desktop",
+      "width": 1440,
+      "height": 900,
+      "x": 4800,
+      "y": 5000,
+      "clipsContent": true,
+      "editableTextNodes": 13,
+      "sharedInstances": 7,
+      "boundNodes": 37,
+      "fonts": ["Noto Sans / SemiBold", "Noto Sans / Regular"]
+    },
+    {
+      "nodeId": "1:1178",
+      "name": "Auth / Reset Password / Desktop",
+      "width": 1440,
+      "height": 900,
+      "x": 6400,
+      "y": 5000,
+      "clipsContent": true,
+      "editableTextNodes": 18,
+      "sharedInstances": 11,
+      "boundNodes": 48,
+      "fonts": ["Noto Sans / SemiBold", "Noto Sans / Regular"]
+    },
+    {
+      "nodeId": "1:1246",
+      "name": "Auth / Login / Mobile",
+      "width": 390,
+      "height": 844,
+      "x": 8000,
+      "y": 5000,
+      "clipsContent": true,
+      "editableTextNodes": 17,
+      "sharedInstances": 9,
+      "boundNodes": 43,
+      "fonts": ["Noto Sans / SemiBold", "Noto Sans / Regular"]
+    },
+    {
+      "nodeId": "1:1311",
+      "name": "Auth / Register / Mobile",
+      "width": 390,
+      "height": 844,
+      "x": 9600,
+      "y": 5000,
+      "clipsContent": true,
+      "editableTextNodes": 21,
+      "sharedInstances": 13,
+      "boundNodes": 53,
+      "fonts": ["Noto Sans / SemiBold", "Noto Sans / Regular"]
+    },
+    {
+      "nodeId": "1:2557",
+      "name": "Auth / Form states / Light",
+      "width": 2320,
+      "height": 41.25,
+      "x": 0,
+      "y": 6500,
+      "clipsContent": true,
+      "editableTextNodes": 5,
+      "sharedInstances": 5,
+      "boundNodes": 15,
+      "fonts": ["Noto Sans / SemiBold", "Noto Sans / Regular"]
+    }
+  ],
+  "reviewFocus": {
+    "copy": "Canonical Vietnamese strings, single OTP field and required form hierarchy read back across seven roots. Long Vietnamese display name and max30 username captured in editable Light/Dark proof component set1:9501; no viewport overflow. Input text clipped horizontally within source-sized single-line field.",
+    "states": "Busy/error/reset-success/resend-success fixtures and Auth/Form states component set1:2557; five variants, disabled busy opacity0.62; no account data.",
+    "actions": "Canonical guest auth navigation reactions read back. No API/login behavior simulated. Additional proof component supports Light/Dark CHANGE_TO reactions.",
+    "themes": "Proof variants bind paired Light and Dark tokens; a native mode switch remains unavailable due to Figma Starter one-mode collection limit.",
+    "mobile": "Root390x844 and register full content949.67px verified. Native vertical prototype scroll not configurable with current Figwright; responsive content remains editable. Source story mobile contrast defect retained and annotated."
+  },
+  "limitations": [
+    "Figma Noto Sans metrics differ from bundled browser WOFF2; source-measured wrapping requires reflow review at other widths.",
+    "Figma Starter permits one mode per collection; canonical route roots use Light bindings. Review proof component set demonstrates paired Light/Dark tokens, not native mode switching.",
+    "Prototype links demonstrate navigation; input validation and API authentication are not simulated.",
+    "Source mobile story contrast defect remains: title/background both #252A29 and description #626B67.",
+    "Mobile prototype vertical scrolling cannot be configured through current Figwright API; proof set states have 844/950 viewport variants but do not emulate scrolling.",
+    "Long-input proof is static and blurs/clips long name within field, mirroring a one-line source input; caret, horizontal editing, and validation behavior are not simulated. Browser maxLength30 truncates username input to 30 characters."
+  ],
+  "runtimeSourceChanged": false,
+  "verificationScope": "Seven canonical Light route baselines source-compared/read-back; shared state variants and prototype reactions verified; additional editable component-set proof for Dark/Light and long displayName/max-length username. API/input behavior, native mode switching, and native mobile prototype scrolling excluded.",
+  "mobileLogoVariant": {
+    "nodeId": "1:4982",
+    "name": "MXH / Logo / light / Mobile",
+    "sourceComponentId": "1:389",
+    "markSize": 31,
+    "fontSize": 25,
+    "strokeWeight": 1.4208333333,
+    "instanceIds": ["1:1251", "1:1316"],
+    "figmaScreenshot": "/mnt/data/Code/mxh/docs/superpowers/verification/2026-12-07-frontend-to-figma/plan02-figma/1-4982.png"
+  },
+  "evidence": {
+    "readback": "plan02-resume-readback.json",
+    "audit": "plan02-resume-audit.json",
+    "freshFigmaScreenshots": "plan02-resume-figma/",
+    "reviewProof": "plan02-resume-proof-readback.json",
+    "reviewProofOps": "plan02-resume-proof-ops.json",
+    "reviewProofScreenshots": "plan02-resume-proof/",
+    "longInputFrontend": "plan02-resume-input-baseline.json",
+    "prototypeReactions": "plan02-resume-reactions.json",
+    "previousSessionProvenance": [
+      "plan02-imported-auth-page-audit.json",
+      "plan02-imported-auth-page-final-readback.json"
+    ],
+    "reviewProofAudit": "plan02-resume-proof-audit.json"
+  }
+}
