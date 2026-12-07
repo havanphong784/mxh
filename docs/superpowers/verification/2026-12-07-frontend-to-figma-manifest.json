@@ -1,0 +1,1031 @@
+{
+  "updatedAt": "2026-12-07T04:19:30.660192+00:00",
+  "status": "in_progress",
+  "target": {
+    "sessionId": "id-60176c2055a6bd605bf1918e4518f34d",
+    "pageId": "0:1",
+    "fileName": "Untitled",
+    "pageName": "01 · MXH / Màn hình & thư viện"
+  },
+  "expectedProductViews": 43,
+  "expectedFoundationBoards": 1,
+  "createdViews": 17,
+  "createdProductViews": 16,
+  "verifiedViews": 17,
+  "plans": [
+    {
+      "plan": 1,
+      "status": "verified",
+      "result": "/mnt/data/Code/mxh/docs/superpowers/verification/2026-12-07-frontend-to-figma/plan-01-result.json",
+      "viewCount": 1,
+      "expectedCount": 1,
+      "limitations": [
+        "Figma Starter allows only one mode per collection; Light and Dark use paired collections with identical variable names and explicit bindings. Native automatic theme switching is unavailable.",
+        "Figma rounds text line boxes to whole pixels: Button reads 41px versus CSS 41.25px; Field 74px versus CSS 73.6875px. Font, size, line-height intent, padding and all colors match source.",
+        "Foundations is an authoring board without a production route. Frontend evidence is a local specimen loading the exact source CSS and bundled WOFF2 fonts; it is not a full-route pixel equivalence claim.",
+        "PostCard is handed to plan03 to author and verify against the feed fixture."
+      ]
+    },
+    {
+      "plan": 2,
+      "status": "verified",
+      "result": "/mnt/data/Code/mxh/docs/superpowers/verification/2026-12-07-frontend-to-figma/plan-02-result.json",
+      "viewCount": 7,
+      "expectedCount": 7,
+      "limitations": [
+        "Figma Noto Sans metrics differ from bundled browser WOFF2; source-measured wrapping requires reflow review at other widths.",
+        "Figma Starter permits one mode per collection; canonical route roots use Light bindings. Review proof component set demonstrates paired Light/Dark tokens, not native mode switching.",
+        "Prototype links demonstrate navigation; input validation and API authentication are not simulated.",
+        "Source mobile story contrast defect remains: title/background both #252A29 and description #626B67.",
+        "Mobile prototype vertical scrolling cannot be configured through current Figwright API; proof set states have 844/950 viewport variants but do not emulate scrolling.",
+        "Long-input proof is static and blurs/clips long name within field, mirroring a one-line source input; caret, horizontal editing, and validation behavior are not simulated. Browser maxLength30 truncates username input to 30 characters."
+      ]
+    },
+    {
+      "plan": 3,
+      "status": "verified",
+      "result": "/mnt/data/Code/mxh/docs/superpowers/verification/2026-12-07-frontend-to-figma/plan-03-result.json",
+      "viewCount": 4,
+      "expectedCount": 4,
+      "limitations": []
+    },
+    {
+      "plan": 4,
+      "status": "verified",
+      "result": "/mnt/data/Code/mxh/docs/superpowers/verification/2026-12-07-frontend-to-figma/plan-04-result.json",
+      "viewCount": 5,
+      "expectedCount": 5,
+      "limitations": [
+        "Figma/Chromium có khác biệt raster hóa và cân dòng; giữ cỡ font, text tiếng Việt và token gốc.",
+        "Figma Starter dùng cặp collection sáng/tối; chuyển theme bằng rebinding hoặc chọn component, không có native mode tự động.",
+        "Bằng chứng video dùng media fixture cục bộ và native player snapshot; không tái tạo playback trong Figma.",
+        "Không có Figma fileKey nên không tạo URL file chính tắc; manifest có session/page/node ID thật."
+      ]
+    },
+    {
+      "plan": 5,
+      "status": "pending",
+      "expectedViews": [
+        "Posts / Compose New / Desktop",
+        "Posts / Compose Reply / Desktop",
+        "Posts / Compose Quote / Desktop",
+        "Posts / Detail Thread / Desktop",
+        "Posts / Edit Panel",
+        "Posts / Delete Confirmation Panel"
+      ]
+    },
+    {
+      "plan": 6,
+      "status": "pending",
+      "expectedViews": [
+        "People / Directory / Desktop",
+        "People / Profile / Desktop",
+        "People / Followers / Desktop",
+        "People / Following / Desktop",
+        "People / Settings / Desktop",
+        "People / Profile / Mobile"
+      ]
+    },
+    {
+      "plan": 7,
+      "status": "pending",
+      "expectedViews": [
+        "Inbox / Conversations / Desktop",
+        "Inbox / Thread / Desktop",
+        "Inbox / New Message / Desktop",
+        "Inbox / Notifications / Desktop",
+        "Inbox / Conversations / Mobile",
+        "Inbox / Thread / Mobile",
+        "Inbox / Media Viewer"
+      ]
+    },
+    {
+      "plan": 8,
+      "status": "pending",
+      "expectedViews": [
+        "States / Loading",
+        "States / Empty",
+        "States / Request Error",
+        "States / Deleted Post",
+        "States / Unavailable Post",
+        "States / Not Found",
+        "States / Session Connection Error",
+        "Social / Feed / Dark Mobile"
+      ]
+    }
+  ],
+  "views": [
+    {
+      "name": "Foundations / Tokens & Typography",
+      "routeOrState": "design-system / source-CSS specimen",
+      "viewport": {
+        "width": 1440,
+        "height": 2081.8
+      },
+      "theme": "light + dark paired specimens",
+      "sourceFiles": [
+        "frontend/src/tokens.css",
+        "frontend/src/base.css",
+        "frontend/src/ui.tsx",
+        "frontend/src/icons.tsx",
+        "frontend/src/style.css",
+        "frontend/src/social/social.css"
+      ],
+      "nodeId": "1:3",
+      "frontendScreenshot": "/mnt/data/Code/mxh/docs/superpowers/verification/2026-12-07-frontend-to-figma/plan-01-frontend-reference.png",
+      "figmaScreenshot": "/mnt/data/Code/mxh/docs/superpowers/verification/2026-12-07-frontend-to-figma/plan-01-figma/1-3.png",
+      "status": "verified",
+      "limitations": [
+        "Figma Starter allows only one mode per collection; Light and Dark use paired collections with identical variable names and explicit bindings. Native automatic theme switching is unavailable.",
+        "Figma rounds text line boxes to whole pixels: Button reads 41px versus CSS 41.25px; Field 74px versus CSS 73.6875px. Font, size, line-height intent, padding and all colors match source.",
+        "Foundations is an authoring board without a production route. Frontend evidence is a local specimen loading the exact source CSS and bundled WOFF2 fonts; it is not a full-route pixel equivalence claim.",
+        "PostCard is handed to plan03 to author and verify against the feed fixture."
+      ],
+      "plan": 1
+    },
+    {
+      "name": "Auth / Login / Desktop",
+      "routeOrState": "/login",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "theme": "light",
+      "sourceFiles": [
+        "frontend/src/auth.tsx",
+        "frontend/src/style.css",
+        "frontend/src/tokens.css",
+        "frontend/src/base.css",
+        "frontend/src/theme.tsx",
+        "frontend/src/ui.tsx"
+      ],
+      "nodeId": "1:685",
+      "frontendScreenshot": "/mnt/data/Code/mxh/docs/superpowers/verification/2026-12-07-frontend-to-figma/plan02-login-1440-frontend.png",
+      "figmaScreenshot": "/mnt/data/Code/mxh/docs/superpowers/verification/2026-12-07-frontend-to-figma/plan02-figma/1-685.png",
+      "status": "verified",
+      "verificationStatus": "baseline-source-compared",
+      "limitations": [
+        "Figma Noto Sans metrics differ from the bundled browser WOFF2. Source-measured line breaks preserve baseline helper/story wrapping; changing width requires reflow review.",
+        "Only Light route baselines are rendered. Existing paired Light/Dark collections are reused; native theme switching is not authored.",
+        "Prototype links demonstrate navigation between the seven planned roots; input validation and API authentication are not simulated."
+      ],
+      "plan": 2
+    },
+    {
+      "name": "Auth / Register / Desktop",
+      "routeOrState": "/register",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "theme": "light",
+      "sourceFiles": [
+        "frontend/src/auth.tsx",
+        "frontend/src/style.css",
+        "frontend/src/tokens.css",
+        "frontend/src/base.css",
+        "frontend/src/theme.tsx",
+        "frontend/src/ui.tsx"
+      ],
+      "nodeId": "1:984",
+      "frontendScreenshot": "/mnt/data/Code/mxh/docs/superpowers/verification/2026-12-07-frontend-to-figma/plan02-register-1440-frontend.png",
+      "figmaScreenshot": "/mnt/data/Code/mxh/docs/superpowers/verification/2026-12-07-frontend-to-figma/plan02-figma/1-984.png",
+      "status": "verified",
+      "verificationStatus": "baseline-source-compared",
+      "limitations": [
+        "Figma Noto Sans metrics differ from the bundled browser WOFF2. Source-measured line breaks preserve baseline helper/story wrapping; changing width requires reflow review.",
+        "Only Light route baselines are rendered. Existing paired Light/Dark collections are reused; native theme switching is not authored.",
+        "Prototype links demonstrate navigation between the seven planned roots; input validation and API authentication are not simulated."
+      ],
+      "plan": 2
+    },
+    {
+      "name": "Auth / Verify OTP / Desktop",
+      "routeOrState": "/verify-otp",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "theme": "light",
+      "sourceFiles": [
+        "frontend/src/auth.tsx",
+        "frontend/src/style.css",
+        "frontend/src/tokens.css",
+        "frontend/src/base.css",
+        "frontend/src/theme.tsx",
+        "frontend/src/ui.tsx"
+      ],
+      "nodeId": "1:1058",
+      "frontendScreenshot": "/mnt/data/Code/mxh/docs/superpowers/verification/2026-12-07-frontend-to-figma/plan02-verify-otp-1440-frontend.png",
+      "figmaScreenshot": "/mnt/data/Code/mxh/docs/superpowers/verification/2026-12-07-frontend-to-figma/plan02-figma/1-1058.png",
+      "status": "verified",
+      "verificationStatus": "baseline-source-compared",
+      "limitations": [
+        "Figma Noto Sans metrics differ from the bundled browser WOFF2. Source-measured line breaks preserve baseline helper/story wrapping; changing width requires reflow review.",
+        "Only Light route baselines are rendered. Existing paired Light/Dark collections are reused; native theme switching is not authored.",
+        "Prototype links demonstrate navigation between the seven planned roots; input validation and API authentication are not simulated."
+      ],
+      "plan": 2
+    },
+    {
+      "name": "Auth / Forgot Password / Desktop",
+      "routeOrState": "/forgot-password",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "theme": "light",
+      "sourceFiles": [
+        "frontend/src/auth.tsx",
+        "frontend/src/style.css",
+        "frontend/src/tokens.css",
+        "frontend/src/base.css",
+        "frontend/src/theme.tsx",
+        "frontend/src/ui.tsx"
+      ],
+      "nodeId": "1:1121",
+      "frontendScreenshot": "/mnt/data/Code/mxh/docs/superpowers/verification/2026-12-07-frontend-to-figma/plan02-forgot-password-1440-frontend.png",
+      "figmaScreenshot": "/mnt/data/Code/mxh/docs/superpowers/verification/2026-12-07-frontend-to-figma/plan02-figma/1-1121.png",
+      "status": "verified",
+      "verificationStatus": "baseline-source-compared",
+      "limitations": [
+        "Figma Noto Sans metrics differ from the bundled browser WOFF2. Source-measured line breaks preserve baseline helper/story wrapping; changing width requires reflow review.",
+        "Only Light route baselines are rendered. Existing paired Light/Dark collections are reused; native theme switching is not authored.",
+        "Prototype links demonstrate navigation between the seven planned roots; input validation and API authentication are not simulated."
+      ],
+      "plan": 2
+    },
+    {
+      "name": "Auth / Reset Password / Desktop",
+      "routeOrState": "/reset-password",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "theme": "light",
+      "sourceFiles": [
+        "frontend/src/auth.tsx",
+        "frontend/src/style.css",
+        "frontend/src/tokens.css",
+        "frontend/src/base.css",
+        "frontend/src/theme.tsx",
+        "frontend/src/ui.tsx"
+      ],
+      "nodeId": "1:1178",
+      "frontendScreenshot": "/mnt/data/Code/mxh/docs/superpowers/verification/2026-12-07-frontend-to-figma/plan02-reset-password-1440-frontend.png",
+      "figmaScreenshot": "/mnt/data/Code/mxh/docs/superpowers/verification/2026-12-07-frontend-to-figma/plan02-figma/1-1178.png",
+      "status": "verified",
+      "verificationStatus": "baseline-source-compared",
+      "limitations": [
+        "Figma Noto Sans metrics differ from the bundled browser WOFF2. Source-measured line breaks preserve baseline helper/story wrapping; changing width requires reflow review.",
+        "Only Light route baselines are rendered. Existing paired Light/Dark collections are reused; native theme switching is not authored.",
+        "Prototype links demonstrate navigation between the seven planned roots; input validation and API authentication are not simulated."
+      ],
+      "plan": 2
+    },
+    {
+      "name": "Auth / Login / Mobile",
+      "routeOrState": "/login",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "theme": "light",
+      "sourceFiles": [
+        "frontend/src/auth.tsx",
+        "frontend/src/style.css",
+        "frontend/src/tokens.css",
+        "frontend/src/base.css",
+        "frontend/src/theme.tsx",
+        "frontend/src/ui.tsx"
+      ],
+      "nodeId": "1:1246",
+      "frontendScreenshot": "/mnt/data/Code/mxh/docs/superpowers/verification/2026-12-07-frontend-to-figma/plan02-login-390-frontend.png",
+      "figmaScreenshot": "/mnt/data/Code/mxh/docs/superpowers/verification/2026-12-07-frontend-to-figma/plan02-figma/1-1246.png",
+      "status": "verified",
+      "verificationStatus": "baseline-source-compared",
+      "limitations": [
+        "Figma Noto Sans metrics differ from the bundled browser WOFF2. Source-measured line breaks preserve baseline helper/story wrapping; changing width requires reflow review.",
+        "Only Light route baselines are rendered. Existing paired Light/Dark collections are reused; native theme switching is not authored.",
+        "Prototype links demonstrate navigation between the seven planned roots; input validation and API authentication are not simulated.",
+        "Source mobile story contrast defect is intentionally preserved: title and background are both #252A29; description is #626B67."
+      ],
+      "plan": 2
+    },
+    {
+      "name": "Auth / Register / Mobile",
+      "routeOrState": "/register",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "theme": "light",
+      "sourceFiles": [
+        "frontend/src/auth.tsx",
+        "frontend/src/style.css",
+        "frontend/src/tokens.css",
+        "frontend/src/base.css",
+        "frontend/src/theme.tsx",
+        "frontend/src/ui.tsx"
+      ],
+      "nodeId": "1:1311",
+      "frontendScreenshot": "/mnt/data/Code/mxh/docs/superpowers/verification/2026-12-07-frontend-to-figma/plan02-register-390-frontend.png",
+      "figmaScreenshot": "/mnt/data/Code/mxh/docs/superpowers/verification/2026-12-07-frontend-to-figma/plan02-figma/1-1311.png",
+      "status": "verified",
+      "verificationStatus": "baseline-source-compared",
+      "limitations": [
+        "Figma Noto Sans metrics differ from the bundled browser WOFF2. Source-measured line breaks preserve baseline helper/story wrapping; changing width requires reflow review.",
+        "Only Light route baselines are rendered. Existing paired Light/Dark collections are reused; native theme switching is not authored.",
+        "Prototype links demonstrate navigation between the seven planned roots; input validation and API authentication are not simulated.",
+        "Source mobile story contrast defect is intentionally preserved: title and background are both #252A29; description is #626B67.",
+        "Content height949.671875px is preserved inside the390×844 viewport. Figwright has no scroll/overflowDirection setter; prototype vertical scrolling is not configured or verified. Full-content PNG proves editable hierarchy only; pixels outside the viewport have transparent canvas."
+      ],
+      "reviewProofComponentSet": "1:9501",
+      "longInputFrontend": "plan02-resume-input-baseline.json",
+      "plan": 2
+    },
+    {
+      "name": "Social / Feed / Desktop",
+      "nodeId": "1:1444",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "theme": "light",
+      "routeOrState": "/",
+      "sourceFiles": [
+        "frontend/src/app.tsx",
+        "frontend/src/style.css",
+        "frontend/src/social/index.tsx",
+        "frontend/src/social/post.tsx",
+        "frontend/src/social/social.css",
+        "frontend/src/theme.tsx",
+        "frontend/checks/appearance.test.mjs"
+      ],
+      "frontendScreenshot": "/mnt/data/Code/mxh/docs/superpowers/verification/2026-12-07-frontend-to-figma/plan08-frontend-social-feed-desktop.png",
+      "figmaScreenshot": "/mnt/data/Code/mxh/docs/superpowers/verification/2026-12-07-frontend-to-figma/plan03-figma/1-1444.png",
+      "status": "verified",
+      "readback": "/mnt/data/Code/mxh/docs/superpowers/verification/2026-12-07-frontend-to-figma/plan03-readback-desktop.json",
+      "limitations": [
+        "Native Figma Noto Sans metrics cause minor text-wrap/baseline differences from browser; copy, font size and source container sizes preserved.",
+        "Theme uses explicit light/dark collection bindings because Figma Starter denied additional native variable modes.",
+        "Default feed fixture contains one public post and no realtime new-post hint; conditional source state is documented, not displayed."
+      ],
+      "prototypeHotspots": {
+        "root": "1:1444",
+        "rail": "1:1445",
+        "nav:/": "1:1455",
+        "nav:/explore": "1:1460",
+        "nav:/notifications": "1:1466",
+        "nav:/messages": "1:1474",
+        "nav:/bookmarks": "1:1485",
+        "nav:/likes": "1:1490",
+        "nav:/settings": "1:1495",
+        "compose": "1:1502",
+        "account": "1:1508",
+        "body": "1:1518",
+        "content": "1:1519",
+        "discovery": "1:1520",
+        "top": "1:1521",
+        "search": "1:1522",
+        "themeToggle": "1:1529",
+        "profile": "1:1533",
+        "people": "1:1544",
+        "saved": "1:1552"
+      },
+      "verification": {
+        "nonemptyExport": true,
+        "width": 1440,
+        "height": 900,
+        "nodeCount": 184,
+        "boundNodeCount": 105,
+        "fonts": ["Noto Sans/SemiBold", "Noto Sans/Regular"]
+      },
+      "freshFigmaScreenshot": "/mnt/data/Code/mxh/docs/superpowers/verification/2026-12-07-frontend-to-figma/plan03-recheck/1-1444.png",
+      "plan": 3
+    },
+    {
+      "name": "Social / Feed / Tablet",
+      "nodeId": "1:4229",
+      "viewport": {
+        "width": 960,
+        "height": 844
+      },
+      "theme": "light",
+      "routeOrState": "/",
+      "sourceFiles": [
+        "frontend/src/app.tsx",
+        "frontend/src/style.css",
+        "frontend/src/social/index.tsx",
+        "frontend/src/social/post.tsx",
+        "frontend/src/social/social.css",
+        "frontend/src/theme.tsx",
+        "frontend/checks/appearance.test.mjs"
+      ],
+      "frontendScreenshot": "/mnt/data/Code/mxh/docs/superpowers/verification/2026-12-07-frontend-to-figma/plan08-frontend-social-feed-tablet.png",
+      "figmaScreenshot": "/mnt/data/Code/mxh/docs/superpowers/verification/2026-12-07-frontend-to-figma/plan03-figma/1-4229.png",
+      "status": "verified",
+      "readback": "/mnt/data/Code/mxh/docs/superpowers/verification/2026-12-07-frontend-to-figma/plan03-readback-tablet.json",
+      "limitations": [
+        "Native Figma Noto Sans metrics cause minor text-wrap/baseline differences from browser; copy, font size and source container sizes preserved.",
+        "Theme uses explicit light/dark collection bindings because Figma Starter denied additional native variable modes.",
+        "Default feed fixture contains one public post and no realtime new-post hint; conditional source state is documented, not displayed."
+      ],
+      "prototypeHotspots": {
+        "root": "1:4229",
+        "rail": "1:4230",
+        "nav:/": "1:4239",
+        "nav:/explore": "1:4243",
+        "nav:/notifications": "1:4248",
+        "nav:/messages": "1:4252",
+        "nav:/bookmarks": "1:4260",
+        "nav:/likes": "1:4264",
+        "nav:/settings": "1:4268",
+        "compose": "1:4274",
+        "account": "1:4279",
+        "body": "1:4287",
+        "top": "1:4288",
+        "search": "1:4289",
+        "themeToggle": "1:4296",
+        "profile": "1:4301",
+        "content": "1:4304"
+      },
+      "verification": {
+        "nonemptyExport": true,
+        "width": 960,
+        "height": 844,
+        "nodeCount": 146,
+        "boundNodeCount": 77,
+        "fonts": ["Noto Sans/Regular", "Noto Sans/SemiBold"]
+      },
+      "freshFigmaScreenshot": "/mnt/data/Code/mxh/docs/superpowers/verification/2026-12-07-frontend-to-figma/plan03-recheck/1-4229.png",
+      "plan": 3
+    },
+    {
+      "name": "Social / Feed / Mobile",
+      "nodeId": "1:4305",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "theme": "light",
+      "routeOrState": "/",
+      "sourceFiles": [
+        "frontend/src/app.tsx",
+        "frontend/src/style.css",
+        "frontend/src/social/index.tsx",
+        "frontend/src/social/post.tsx",
+        "frontend/src/social/social.css",
+        "frontend/src/theme.tsx",
+        "frontend/checks/appearance.test.mjs"
+      ],
+      "frontendScreenshot": "/mnt/data/Code/mxh/docs/superpowers/verification/2026-12-07-frontend-to-figma/plan08-frontend-social-feed-mobile.png",
+      "figmaScreenshot": "/mnt/data/Code/mxh/docs/superpowers/verification/2026-12-07-frontend-to-figma/plan03-figma/1-4305.png",
+      "status": "verified",
+      "readback": "/mnt/data/Code/mxh/docs/superpowers/verification/2026-12-07-frontend-to-figma/plan03-readback-mobile.json",
+      "limitations": [
+        "Native Figma Noto Sans metrics cause minor text-wrap/baseline differences from browser; copy, font size and source container sizes preserved.",
+        "Theme uses explicit light/dark collection bindings because Figma Starter denied additional native variable modes.",
+        "Default feed fixture contains one public post and no realtime new-post hint; conditional source state is documented, not displayed."
+      ],
+      "prototypeHotspots": {
+        "root": "1:4305",
+        "body": "1:4306",
+        "top": "1:4307",
+        "search": "1:4315",
+        "themeToggle": "1:4322",
+        "profile": "1:4327",
+        "content": "1:4330",
+        "phone": "1:4331",
+        "phone:/": "1:4332",
+        "phone:/explore": "1:4337",
+        "phone:/notifications": "1:4343",
+        "phone:/messages": "1:4348",
+        "phone:more": "1:4354"
+      },
+      "verification": {
+        "nonemptyExport": true,
+        "width": 390,
+        "height": 844,
+        "nodeCount": 126,
+        "boundNodeCount": 72,
+        "fonts": ["Noto Sans/SemiBold", "Noto Sans/Regular"]
+      },
+      "freshFigmaScreenshot": "/mnt/data/Code/mxh/docs/superpowers/verification/2026-12-07-frontend-to-figma/plan03-recheck/1-4305.png",
+      "plan": 3
+    },
+    {
+      "name": "Social / Feed / Dark Desktop",
+      "nodeId": "1:4359",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "theme": "dark",
+      "routeOrState": "/",
+      "sourceFiles": [
+        "frontend/src/app.tsx",
+        "frontend/src/style.css",
+        "frontend/src/social/index.tsx",
+        "frontend/src/social/post.tsx",
+        "frontend/src/social/social.css",
+        "frontend/src/theme.tsx",
+        "frontend/checks/appearance.test.mjs"
+      ],
+      "frontendScreenshot": "/mnt/data/Code/mxh/docs/superpowers/verification/2026-12-07-frontend-to-figma/plan08-frontend-social-feed-dark-desktop.png",
+      "figmaScreenshot": "/mnt/data/Code/mxh/docs/superpowers/verification/2026-12-07-frontend-to-figma/plan03-figma/1-4359.png",
+      "status": "verified",
+      "readback": "/mnt/data/Code/mxh/docs/superpowers/verification/2026-12-07-frontend-to-figma/plan03-readback-dark.json",
+      "limitations": [
+        "Native Figma Noto Sans metrics cause minor text-wrap/baseline differences from browser; copy, font size and source container sizes preserved.",
+        "Theme uses explicit light/dark collection bindings because Figma Starter denied additional native variable modes.",
+        "Default feed fixture contains one public post and no realtime new-post hint; conditional source state is documented, not displayed."
+      ],
+      "prototypeHotspots": {
+        "root": "1:4359",
+        "rail": "1:4360",
+        "nav:/": "1:4371",
+        "nav:/explore": "1:4376",
+        "nav:/notifications": "1:4382",
+        "nav:/messages": "1:4390",
+        "nav:/bookmarks": "1:4402",
+        "nav:/likes": "1:4409",
+        "nav:/settings": "1:4415",
+        "compose": "1:4456",
+        "account": "1:4462",
+        "body": "1:4473",
+        "content": "1:4474",
+        "discovery": "1:4475",
+        "top": "1:4476",
+        "search": "1:4477",
+        "themeToggle": "1:4484",
+        "profile": "1:4488",
+        "people": "1:4499",
+        "saved": "1:4507"
+      },
+      "verification": {
+        "nonemptyExport": true,
+        "width": 1440,
+        "height": 900,
+        "nodeCount": 183,
+        "boundNodeCount": 104,
+        "fonts": ["Noto Sans/SemiBold", "Noto Sans/Regular"]
+      },
+      "freshFigmaScreenshot": "/mnt/data/Code/mxh/docs/superpowers/verification/2026-12-07-frontend-to-figma/plan03-recheck/1-4359.png",
+      "plan": 3
+    },
+    {
+      "name": "Social / Explore / Desktop",
+      "routeOrState": "/explore",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "theme": "light",
+      "sourceFiles": [
+        "frontend/src/routes.ts",
+        "frontend/src/social/model.ts",
+        "frontend/src/social/index.tsx",
+        "frontend/src/social/post.tsx",
+        "frontend/src/social/ui.tsx",
+        "frontend/src/social/social.css",
+        "frontend/src/app.tsx",
+        "frontend/src/style.css",
+        "frontend/src/tokens.css",
+        "frontend/src/base.css",
+        "frontend/src/theme.tsx"
+      ],
+      "nodeId": "1:3375",
+      "frontendScreenshot": "/mnt/data/Code/mxh/docs/superpowers/verification/2026-12-07-frontend-to-figma/plan04-explore-desktop-frontend.png",
+      "figmaScreenshot": "/mnt/data/Code/mxh/docs/superpowers/verification/2026-12-07-frontend-to-figma/plan04-figma/1-3375.png",
+      "status": "verified",
+      "limitations": [
+        "Figma/Chromium có khác biệt raster hóa và cân dòng; giữ cỡ font, text tiếng Việt và token gốc.",
+        "Figma Starter dùng cặp collection sáng/tối; chuyển theme bằng rebinding hoặc chọn component, không có native mode tự động."
+      ],
+      "computedCSS": "/mnt/data/Code/mxh/docs/superpowers/verification/2026-12-07-frontend-to-figma/plan04-explore-desktop-computed.json",
+      "readback": "/mnt/data/Code/mxh/docs/superpowers/verification/2026-12-07-frontend-to-figma/plan04-readback/1-3375.json",
+      "verification": {
+        "fixtureSlug": "explore-desktop",
+        "nodeId": "1:3375",
+        "kind": "view",
+        "fontFamilies": ["Noto Sans"],
+        "fontStyles": ["Regular", "SemiBold"],
+        "editableTextCount": 36,
+        "instanceCount": 31,
+        "vectorCount": 31,
+        "boundSolidPaints": 96,
+        "unboundArtworkPaints": [],
+        "wrongThemeBindings": [],
+        "geometry": [
+          {
+            "sourceClass": "social-heading",
+            "nodeId": "1:3492",
+            "deltaPx": {
+              "x": 0,
+              "y": 0,
+              "width": 0,
+              "height": 0.0
+            }
+          },
+          {
+            "sourceClass": "social-discovery-tools",
+            "nodeId": "1:3496",
+            "deltaPx": {
+              "x": 0,
+              "y": 0.0,
+              "width": 0,
+              "height": 0.0
+            }
+          },
+          {
+            "sourceClass": "social-post",
+            "nodeId": "1:3520",
+            "deltaPx": {
+              "x": 0,
+              "y": 0.0,
+              "width": 0,
+              "height": 0.0
+            }
+          }
+        ],
+        "imageDifference": {
+          "meanAbsoluteRGB": 2.203,
+          "pixelsAbove24": 0.02415,
+          "size": [1440, 900]
+        },
+        "status": "passed"
+      },
+      "plan": 4
+    },
+    {
+      "name": "Social / Search / Desktop",
+      "routeOrState": "/search?q=Ti%E1%BA%BFng+Vi%E1%BB%87t",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "theme": "light",
+      "sourceFiles": [
+        "frontend/src/routes.ts",
+        "frontend/src/social/model.ts",
+        "frontend/src/social/index.tsx",
+        "frontend/src/social/post.tsx",
+        "frontend/src/social/ui.tsx",
+        "frontend/src/social/social.css",
+        "frontend/src/app.tsx",
+        "frontend/src/style.css",
+        "frontend/src/tokens.css",
+        "frontend/src/base.css",
+        "frontend/src/theme.tsx"
+      ],
+      "nodeId": "1:3551",
+      "frontendScreenshot": "/mnt/data/Code/mxh/docs/superpowers/verification/2026-12-07-frontend-to-figma/plan04-search-desktop-frontend.png",
+      "figmaScreenshot": "/mnt/data/Code/mxh/docs/superpowers/verification/2026-12-07-frontend-to-figma/plan04-figma/1-3551.png",
+      "status": "verified",
+      "limitations": [
+        "Figma/Chromium có khác biệt raster hóa và cân dòng; giữ cỡ font, text tiếng Việt và token gốc.",
+        "Figma Starter dùng cặp collection sáng/tối; chuyển theme bằng rebinding hoặc chọn component, không có native mode tự động."
+      ],
+      "computedCSS": "/mnt/data/Code/mxh/docs/superpowers/verification/2026-12-07-frontend-to-figma/plan04-search-desktop-computed.json",
+      "readback": "/mnt/data/Code/mxh/docs/superpowers/verification/2026-12-07-frontend-to-figma/plan04-readback/1-3551.json",
+      "verification": {
+        "fixtureSlug": "search-desktop",
+        "nodeId": "1:3551",
+        "kind": "view",
+        "fontFamilies": ["Noto Sans"],
+        "fontStyles": ["Regular", "SemiBold"],
+        "editableTextCount": 37,
+        "instanceCount": 31,
+        "vectorCount": 32,
+        "boundSolidPaints": 98,
+        "unboundArtworkPaints": [],
+        "wrongThemeBindings": [],
+        "geometry": [
+          {
+            "sourceClass": "social-heading",
+            "nodeId": "1:3669",
+            "deltaPx": {
+              "x": 0,
+              "y": 0,
+              "width": 0,
+              "height": 0.0
+            }
+          },
+          {
+            "sourceClass": "social-discovery-tools",
+            "nodeId": "1:3673",
+            "deltaPx": {
+              "x": 0,
+              "y": 0.0,
+              "width": 0,
+              "height": 0.0
+            }
+          },
+          {
+            "sourceClass": "social-results",
+            "nodeId": "1:3697",
+            "deltaPx": {
+              "x": 0,
+              "y": 0.0,
+              "width": 0,
+              "height": 0.0
+            }
+          },
+          {
+            "sourceClass": "social-post",
+            "nodeId": "1:3699",
+            "deltaPx": {
+              "x": 0,
+              "y": 0.0,
+              "width": 0,
+              "height": 0.0
+            }
+          }
+        ],
+        "imageDifference": {
+          "meanAbsoluteRGB": 2.425,
+          "pixelsAbove24": 0.02476,
+          "size": [1440, 900]
+        },
+        "status": "passed"
+      },
+      "plan": 4
+    },
+    {
+      "name": "Social / Bookmarks / Desktop",
+      "routeOrState": "/bookmarks",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "theme": "light",
+      "sourceFiles": [
+        "frontend/src/routes.ts",
+        "frontend/src/social/model.ts",
+        "frontend/src/social/index.tsx",
+        "frontend/src/social/post.tsx",
+        "frontend/src/social/ui.tsx",
+        "frontend/src/social/social.css",
+        "frontend/src/app.tsx",
+        "frontend/src/style.css",
+        "frontend/src/tokens.css",
+        "frontend/src/base.css",
+        "frontend/src/theme.tsx"
+      ],
+      "nodeId": "1:3730",
+      "frontendScreenshot": "/mnt/data/Code/mxh/docs/superpowers/verification/2026-12-07-frontend-to-figma/plan04-bookmarks-desktop-frontend.png",
+      "figmaScreenshot": "/mnt/data/Code/mxh/docs/superpowers/verification/2026-12-07-frontend-to-figma/plan04-figma/1-3730.png",
+      "status": "verified",
+      "limitations": [
+        "Figma/Chromium có khác biệt raster hóa và cân dòng; giữ cỡ font, text tiếng Việt và token gốc.",
+        "Figma Starter dùng cặp collection sáng/tối; chuyển theme bằng rebinding hoặc chọn component, không có native mode tự động."
+      ],
+      "computedCSS": "/mnt/data/Code/mxh/docs/superpowers/verification/2026-12-07-frontend-to-figma/plan04-bookmarks-desktop-computed.json",
+      "readback": "/mnt/data/Code/mxh/docs/superpowers/verification/2026-12-07-frontend-to-figma/plan04-readback/1-3730.json",
+      "verification": {
+        "fixtureSlug": "bookmarks-desktop",
+        "nodeId": "1:3730",
+        "kind": "view",
+        "fontFamilies": ["Noto Sans"],
+        "fontStyles": ["Regular", "SemiBold"],
+        "editableTextCount": 32,
+        "instanceCount": 28,
+        "vectorCount": 27,
+        "boundSolidPaints": 85,
+        "unboundArtworkPaints": [],
+        "wrongThemeBindings": [],
+        "geometry": [
+          {
+            "sourceClass": "social-heading",
+            "nodeId": "1:3848",
+            "deltaPx": {
+              "x": 0,
+              "y": 0,
+              "width": 0,
+              "height": 0.0
+            }
+          },
+          {
+            "sourceClass": "social-post",
+            "nodeId": "1:3852",
+            "deltaPx": {
+              "x": 0,
+              "y": 0.0,
+              "width": 0,
+              "height": 0.0
+            }
+          }
+        ],
+        "imageDifference": {
+          "meanAbsoluteRGB": 1.923,
+          "pixelsAbove24": 0.01965,
+          "size": [1440, 900]
+        },
+        "status": "passed"
+      },
+      "plan": 4
+    },
+    {
+      "name": "Social / Likes / Desktop",
+      "routeOrState": "/likes",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "theme": "light",
+      "sourceFiles": [
+        "frontend/src/routes.ts",
+        "frontend/src/social/model.ts",
+        "frontend/src/social/index.tsx",
+        "frontend/src/social/post.tsx",
+        "frontend/src/social/ui.tsx",
+        "frontend/src/social/social.css",
+        "frontend/src/app.tsx",
+        "frontend/src/style.css",
+        "frontend/src/tokens.css",
+        "frontend/src/base.css",
+        "frontend/src/theme.tsx"
+      ],
+      "nodeId": "1:3883",
+      "frontendScreenshot": "/mnt/data/Code/mxh/docs/superpowers/verification/2026-12-07-frontend-to-figma/plan04-likes-desktop-frontend.png",
+      "figmaScreenshot": "/mnt/data/Code/mxh/docs/superpowers/verification/2026-12-07-frontend-to-figma/plan04-figma/1-3883.png",
+      "status": "verified",
+      "limitations": [
+        "Figma/Chromium có khác biệt raster hóa và cân dòng; giữ cỡ font, text tiếng Việt và token gốc.",
+        "Figma Starter dùng cặp collection sáng/tối; chuyển theme bằng rebinding hoặc chọn component, không có native mode tự động."
+      ],
+      "computedCSS": "/mnt/data/Code/mxh/docs/superpowers/verification/2026-12-07-frontend-to-figma/plan04-likes-desktop-computed.json",
+      "readback": "/mnt/data/Code/mxh/docs/superpowers/verification/2026-12-07-frontend-to-figma/plan04-readback/1-3883.json",
+      "verification": {
+        "fixtureSlug": "likes-desktop",
+        "nodeId": "1:3883",
+        "kind": "view",
+        "fontFamilies": ["Noto Sans"],
+        "fontStyles": ["Regular", "SemiBold"],
+        "editableTextCount": 32,
+        "instanceCount": 28,
+        "vectorCount": 27,
+        "boundSolidPaints": 84,
+        "unboundArtworkPaints": [],
+        "wrongThemeBindings": [],
+        "geometry": [
+          {
+            "sourceClass": "social-heading",
+            "nodeId": "1:4001",
+            "deltaPx": {
+              "x": 0,
+              "y": 0,
+              "width": 0,
+              "height": 0.0
+            }
+          },
+          {
+            "sourceClass": "social-post",
+            "nodeId": "1:4005",
+            "deltaPx": {
+              "x": 0,
+              "y": 0.0,
+              "width": 0,
+              "height": 0.0
+            }
+          }
+        ],
+        "imageDifference": {
+          "meanAbsoluteRGB": 1.91,
+          "pixelsAbove24": 0.01953,
+          "size": [1440, 900]
+        },
+        "status": "passed"
+      },
+      "plan": 4
+    },
+    {
+      "name": "Social / Search / Mobile",
+      "routeOrState": "/search?q=Ti%E1%BA%BFng+Vi%E1%BB%87t",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "theme": "light",
+      "sourceFiles": [
+        "frontend/src/routes.ts",
+        "frontend/src/social/model.ts",
+        "frontend/src/social/index.tsx",
+        "frontend/src/social/post.tsx",
+        "frontend/src/social/ui.tsx",
+        "frontend/src/social/social.css",
+        "frontend/src/app.tsx",
+        "frontend/src/style.css",
+        "frontend/src/tokens.css",
+        "frontend/src/base.css",
+        "frontend/src/theme.tsx"
+      ],
+      "nodeId": "1:4088",
+      "frontendScreenshot": "/mnt/data/Code/mxh/docs/superpowers/verification/2026-12-07-frontend-to-figma/plan04-search-mobile-frontend.png",
+      "figmaScreenshot": "/mnt/data/Code/mxh/docs/superpowers/verification/2026-12-07-frontend-to-figma/plan04-figma/1-4088.png",
+      "status": "verified",
+      "limitations": [
+        "Figma/Chromium có khác biệt raster hóa và cân dòng; giữ cỡ font, text tiếng Việt và token gốc.",
+        "Figma Starter dùng cặp collection sáng/tối; chuyển theme bằng rebinding hoặc chọn component, không có native mode tự động."
+      ],
+      "computedCSS": "/mnt/data/Code/mxh/docs/superpowers/verification/2026-12-07-frontend-to-figma/plan04-search-mobile-computed.json",
+      "readback": "/mnt/data/Code/mxh/docs/superpowers/verification/2026-12-07-frontend-to-figma/plan04-readback/1-4088.json",
+      "verification": {
+        "fixtureSlug": "search-mobile",
+        "nodeId": "1:4088",
+        "kind": "view",
+        "fontFamilies": ["Noto Sans"],
+        "fontStyles": ["Regular", "SemiBold"],
+        "editableTextCount": 24,
+        "instanceCount": 23,
+        "vectorCount": 23,
+        "boundSolidPaints": 69,
+        "unboundArtworkPaints": [],
+        "wrongThemeBindings": [],
+        "geometry": [
+          {
+            "sourceClass": "social-heading",
+            "nodeId": "1:4160",
+            "deltaPx": {
+              "x": 0,
+              "y": 0,
+              "width": 0,
+              "height": 0.0
+            }
+          },
+          {
+            "sourceClass": "social-discovery-tools",
+            "nodeId": "1:4164",
+            "deltaPx": {
+              "x": 0,
+              "y": 0.0,
+              "width": 0,
+              "height": 0.0
+            }
+          },
+          {
+            "sourceClass": "social-results",
+            "nodeId": "1:4188",
+            "deltaPx": {
+              "x": 0,
+              "y": 0.0,
+              "width": 0,
+              "height": 0.0
+            }
+          },
+          {
+            "sourceClass": "social-post",
+            "nodeId": "1:4423",
+            "deltaPx": {
+              "x": 0,
+              "y": 0.0,
+              "width": 0,
+              "height": 0.0
+            }
+          }
+        ],
+        "imageDifference": {
+          "meanAbsoluteRGB": 4.915,
+          "pixelsAbove24": 0.0496,
+          "size": [390, 844]
+        },
+        "status": "passed"
+      },
+      "plan": 4
+    }
+  ],
+  "findings": [
+    {
+      "plan": 5,
+      "missingResult": "/mnt/data/Code/mxh/docs/superpowers/verification/2026-12-07-frontend-to-figma/plan-05-result.json"
+    },
+    {
+      "plan": 6,
+      "missingResult": "/mnt/data/Code/mxh/docs/superpowers/verification/2026-12-07-frontend-to-figma/plan-06-result.json"
+    },
+    {
+      "plan": 7,
+      "missingResult": "/mnt/data/Code/mxh/docs/superpowers/verification/2026-12-07-frontend-to-figma/plan-07-result.json"
+    },
+    {
+      "plan": 8,
+      "missingResult": "/mnt/data/Code/mxh/docs/superpowers/verification/2026-12-07-frontend-to-figma/plan-08-result.json"
+    },
+    {
+      "expectedRoots": 44,
+      "actualRoots": 17
+    }
+  ],
+  "tokenMap": "/mnt/data/Code/mxh/docs/superpowers/verification/2026-12-07-frontend-to-figma/tokens.json",
+  "componentMap": "/mnt/data/Code/mxh/docs/superpowers/verification/2026-12-07-frontend-to-figma/components.json",
+  "baseline": "/mnt/data/Code/mxh/docs/superpowers/verification/2026-12-07-frontend-to-figma/baseline.json",
+  "organization": {
+    "date": "2026-12-07",
+    "status": "verified",
+    "report": "docs/superpowers/verification/2026-12-07-figma-organization.md",
+    "mapping": "docs/superpowers/verification/2026-12-07-figma-organization.json",
+    "sections": 17,
+    "note": "Node IDs and original pages are preserved. Canvas-band coordinates in earlier plans are superseded by the organization mapping."
+  }
+}
