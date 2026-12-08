@@ -1,5 +1,6 @@
 import type { FormEvent } from "react";
 import { useEffect, useRef, useState } from "react";
+import { AppearanceSettings } from "../appearance";
 import type { User } from "../session";
 import type { createPeopleClient, ImageFolder, ImageReference, PrivateProfile } from "./contracts";
 import { passwordProblem, profileHref, profilePatch, updatedViewer } from "./contracts";
@@ -386,6 +387,7 @@ export function Settings({
           Xem hồ sơ của bạn
         </a>
       </header>
+      <AppearanceSettings />
       <section className="people-setting-section" aria-labelledby="people-edit-title">
         <h2 id="people-edit-title">Hồ sơ công khai</h2>
         <p className="people-handle">Tên, tiểu sử và ảnh hiển thị trên hồ sơ của bạn.</p>

@@ -463,6 +463,7 @@ test("a bare username remains a working public link, but private routes require 
   assert.equal(safeReturn("//untrusted.test"), "/");
   assert.equal(safeReturn("/\\untrusted.test"), "/");
   assert.equal(safeReturn("/bookmarks?q=mot"), "/bookmarks?q=mot");
+  assert.equal(safeReturn("/settings#appearance"), "/settings#appearance");
 });
 
 test("an authenticated response from an expired session cannot republish private state", async () => {

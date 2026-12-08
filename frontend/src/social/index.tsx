@@ -1,20 +1,14 @@
 import type { FormEvent, ReactNode } from "react";
 import { useEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { InfiniteScrollSentinel } from "../infinite-scroll";
 import type { User } from "../session";
 import { Composer } from "./composer";
 import type { Post, PostChange, SocialRoute, Toggle } from "./model";
-import {
-  composePath,
-  isActive,
-  mergePostChange,
-  postPath,
-  resolveSocial,
-  timelinePath,
-} from "./model";
+import { isActive, mergePostChange, postPath, resolveSocial, timelinePath } from "./model";
 import { PostCard } from "./post";
 import { usePostPages, useQuery } from "./requests";
-import { Icon, Loading, Message } from "./ui";
+import { Avatar, Icon, Loading, Message } from "./ui";
 import "./social.css";
 
 const listing = {
@@ -283,6 +277,8 @@ function PostListing({
   const pages = usePostPages(endpoint, Boolean(user), false, collection);
   const { empty, hint } = listing[view];
   const [latest, setLatest] = useState(false);
+  const [composing, setComposing] = useState(false);
+  const composer = useRef<HTMLDivElement>(null);
   const seenVersion = useRef(0);
   useEffect(() => {
     if (view !== "home" || !user) return;
@@ -299,7 +295,24 @@ function PostListing({
     <>
       {view === "home" &&
         (user ? (
-          <Composer inline user={user} onCreated={pages.prepend} />
+          <div
+            ref={composer}
+            className={composing ? "social-feed-composer is-open" : "social-feed-composer"}
+          >
+            <button
+              type="button"
+              className="social-compact-composer"
+              onClick={() => {
+                flushSync(() => setComposing(true));
+                composer.current?.querySelector("textarea")?.focus();
+              }}
+            >
+              <Avatar user={user} />
+              <span>Bạn đang nghĩ gì?</span>
+              <Icon name="plus" />
+            </button>
+            <Composer inline user={user} onCreated={pages.prepend} />
+          </div>
         ) : (
           <div className="social-guest-note">
             <span>Đăng nhập để xem bài từ người bạn theo dõi.</span>
@@ -513,17 +526,7 @@ export function Social({ path, user }: { path: string; user: User | null }) {
   const { title, description } = listing[view];
   return (
     <div className="social-slice" key={key}>
-      <Heading
-        title={title}
-        text={view === "home" && !user ? "Bài viết công khai mới từ cộng đồng." : description}
-        actions={
-          view === "home" && user ? (
-            <a href={composePath({})} className="button">
-              <Icon name="pen" /> Viết bài mới
-            </a>
-          ) : undefined
-        }
-      />
+      {view !== "home" && <Heading title={title} text={description} />}
       {(view === "search" || view === "explore") && <SearchForm route={route} />}
       {view === "search" && route.endpoint && (
         <h2 className="social-results">Kết quả cho “{route.q}”</h2>
