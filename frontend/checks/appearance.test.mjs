@@ -40,6 +40,11 @@ const context = await browser.newContext({
   colorScheme: "light",
   viewport: { width: 1440, height: 900 },
 });
+// Exercise the light variant explicitly; Page 4 opens in dark glass by default.
+await context.addInitScript(() => {
+  if (location.origin === "null") return;
+  if (!localStorage.getItem("mxh:theme")) localStorage.setItem("mxh:theme", "light");
+});
 const failures = [];
 context.on("page", (page) => page.on("pageerror", (error) => failures.push(error.message)));
 await context.route("**/socket.io/**", (route) => route.fulfill({ status: 503 }));
@@ -74,21 +79,30 @@ async function capture(name) {
 }
 async function assertContrast() {
   const results = await page.evaluate(() => {
-    function rgb(value) {
+    function rgba(value) {
       const probe = document.createElement("span");
       probe.style.color = value;
       document.body.append(probe);
-      const numbers = getComputedStyle(probe)
-        .color.match(/[\d.]+/g)
-        .slice(0, 3)
-        .map(Number);
+      const color = getComputedStyle(probe).color;
       probe.remove();
-      return numbers
-        .map((v) => {
-          const c = v / 255;
-          return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
-        })
-        .reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i], 0);
+      const canvas = document.createElement("canvas");
+      canvas.width = canvas.height = 1;
+      const painter = canvas.getContext("2d");
+      painter.fillStyle = color;
+      painter.fillRect(0, 0, 1, 1);
+      return [...painter.getImageData(0, 0, 1, 1).data].map((channel) => channel / 255);
+    }
+    function over(foreground, background) {
+      return foreground
+        .slice(0, 3)
+        .map((channel, i) => channel * foreground[3] + background[i] * (1 - foreground[3]));
+    }
+    function luminance(color) {
+      return color
+        .map((channel) =>
+          channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4,
+        )
+        .reduce((sum, channel, i) => sum + channel * [0.2126, 0.7152, 0.0722][i], 0);
     }
     const style = getComputedStyle(document.documentElement);
     const value = (token) => style.getPropertyValue(token);
@@ -100,8 +114,10 @@ async function assertContrast() {
       ["--color-error", "--color-danger-soft"],
     ];
     return pairs.map(([foreground, background]) => {
-      const a = rgb(value(foreground));
-      const b = rgb(value(background));
+      // Glass fields and labels are translucent: composite both on the theme canvas.
+      const backing = over(rgba(value(background)), rgba(value("--color-paper")));
+      const a = luminance(over(rgba(value(foreground)), backing));
+      const b = luminance(backing);
       return {
         pair: `${foreground}/${background}`,
         ratio: (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05),
@@ -128,9 +144,9 @@ try {
     selector: ".social-post-copy",
   });
   const { fonts } = await cdp.send("CSS.getPlatformFontsForNode", { nodeId: node.nodeId });
-  assert.ok(fonts.some((font) => font.familyName === "Noto Sans" && font.isCustomFont));
+  assert.ok(fonts.some((font) => font.familyName === "Inter Variable" && font.isCustomFont));
   assert.ok(
-    fonts.every((font) => font.familyName === "Noto Sans"),
+    fonts.every((font) => font.familyName === "Inter Variable"),
     JSON.stringify(fonts),
   );
   assert.equal(
@@ -234,8 +250,9 @@ try {
     }
   }
 
-  // With no explicit choice, appearance follows system changes without reloading.
+  // The device option follows system changes without reloading.
   const systemContext = await browser.newContext({ colorScheme: "dark" });
+  await systemContext.addInitScript(() => localStorage.setItem("mxh:theme", "system"));
   await systemContext.route("**/api/v1/**", (route) => route.fulfill({ status: 401, json: {} }));
   const systemPage = await systemContext.newPage();
   await systemPage.goto(`${origin}/login`);

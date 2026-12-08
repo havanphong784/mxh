@@ -25,6 +25,7 @@ test-results/
 /.docs/superpowers/
 
 # Local Figma captures and raw snapshots; retain documentation and compact results.
+/.figwright/snapshots/
 /docs/superpowers/verification/2026-12-07-*-before.json
 /docs/superpowers/verification/2026-12-07-figma-organization/
 /docs/superpowers/verification/2026-12-07-ios-ipados-redesign/
@@ -37,3 +38,7 @@ test-results/
 !/docs/superpowers/verification/2026-12-07-ios-icons/manifest.json
 !/docs/superpowers/verification/2026-12-07-ios-icons/geometry.json
 !/docs/superpowers/verification/2026-12-07-ios-icons/screens.json
+
+# Local Figma exports and browser captures; keep reports in docs/ and reports/.
+/output/
+/frontend/output/liquid-glass/

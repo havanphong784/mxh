@@ -2,6 +2,7 @@ import type { FormEvent, MouseEvent, ReactNode } from "react";
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { io } from "socket.io-client";
 import { api, apiOrigin, sessionClient } from "./api";
+import { AppearanceCard } from "./appearance";
 import { Auth } from "./auth";
 import { bindTypingSocket, createSocketRecovery } from "./realtime";
 import { resolveRoute, safeReturn } from "./routes";
@@ -12,7 +13,19 @@ import { Avatar, Icon, Logo } from "./ui";
 const Social = lazy(() => import("./social/index").then((m) => ({ default: m.Social })));
 const People = lazy(() => import("./people/index").then((m) => ({ default: m.People })));
 const Inbox = lazy(() => import("./inbox/index").then((m) => ({ default: m.Inbox })));
-const here = () => window.location.pathname + window.location.search;
+const here = () => window.location.pathname + window.location.search + window.location.hash;
+function scrollToHash(hash: string): boolean {
+  if (!hash) return false;
+  let id: string;
+  try {
+    id = decodeURIComponent(hash.slice(1));
+  } catch {
+    return false;
+  }
+  const target = document.getElementById(id);
+  target?.scrollIntoView();
+  return Boolean(target);
+}
 const topLinks = [
   ["/", "Bảng tin", "home"],
   ["/explore", "Khám phá", "compass"],
@@ -60,8 +73,13 @@ export function App() {
   const [ending, setEnding] = useState(false);
   const user = session.user;
   const route = resolveRoute(location);
+  const hash = new URL(location, window.location.origin).hash;
   const navigate = useCallback((to: string, replace = false) => {
-    if (!to.startsWith("/") || to.startsWith("//") || to.includes("\\") || here() === to) return;
+    if (!to.startsWith("/") || to.startsWith("//") || to.includes("\\")) return;
+    if (here() === to) {
+      scrollToHash(window.location.hash);
+      return;
+    }
     if (replace) history.replaceState(null, "", to);
     else history.pushState(null, "", to);
     setLocation(here());
@@ -70,8 +88,26 @@ export function App() {
   useEffect(() => {
     const onPop = () => setLocation(here());
     window.addEventListener("popstate", onPop);
-    return () => window.removeEventListener("popstate", onPop);
+    window.addEventListener("hashchange", onPop);
+    return () => {
+      window.removeEventListener("popstate", onPop);
+      window.removeEventListener("hashchange", onPop);
+    };
   }, []);
+  useEffect(() => {
+    if (session.phase === "loading") return;
+    const targetHash = new URL(location, window.location.origin).hash;
+    if (!targetHash || scrollToHash(targetHash)) return;
+    // Session startup and lazy pages can render the anchor after navigation commits.
+    const observer = new MutationObserver(() => {
+      if (scrollToHash(targetHash)) observer.disconnect();
+    });
+    observer.observe(document.getElementById("root") ?? document.body, {
+      childList: true,
+      subtree: true,
+    });
+    return () => observer.disconnect();
+  }, [location, session.phase]);
   // biome-ignore lint/correctness/useExhaustiveDependencies: startup explicitly retries session initialization after a connection failure.
   useEffect(() => {
     let active = true;
@@ -130,10 +166,10 @@ export function App() {
   useEffect(() => {
     if (session.phase !== "ready") return;
     if (route.private && !user)
-      navigate(`/login?${new URLSearchParams({ next: route.path })}`, true);
+      navigate(`/login?${new URLSearchParams({ next: route.path + hash })}`, true);
     if (route.area === "auth" && user)
       navigate(safeReturn(new URLSearchParams(route.path.split("?")[1]).get("next")), true);
-  }, [route.private, route.area, route.path, navigate, session.phase, user]);
+  }, [route.private, route.area, route.path, hash, navigate, session.phase, user]);
   useEffect(() => {
     const pathname = route.path.split("?")[0];
     const title =
@@ -171,7 +207,7 @@ export function App() {
     const url = new URL(anchor.href);
     if (url.origin !== window.location.origin) return;
     event.preventDefault();
-    navigate(url.pathname + url.search, anchor.dataset.replace === "true");
+    navigate(url.pathname + url.search + url.hash, anchor.dataset.replace === "true");
   }
   function setUser(next: User | null) {
     authEpoch.current += 1;
@@ -365,6 +401,7 @@ function Shell({
   const links = user ? topLinks : topLinks.slice(0, 2);
   const profile = user ? `/profile/${encodeURIComponent(user.username)}` : "/login";
   const wide = pathname.startsWith("/messages");
+  const home = pathname === "/";
   function navLink([url, label, icon]: string[]) {
     const active = pathname === url || (url !== "/" && pathname.startsWith(`${url}/`));
     const count = counts[icon as keyof typeof counts];
@@ -391,9 +428,16 @@ function Shell({
     <div className={wide ? "workspace workspace-wide" : "workspace"}>
       <aside className="rail">
         <Logo />
+        <p className="rail-caption">Không gian của kết nối</p>
         <nav aria-label="Điều hướng chính" className="rail-nav">
           {links.map(navLink)}
-          {user && <div className="rail-personal">{personalLinks.map(navLink)}</div>}
+          {user && (
+            <div className="rail-personal">
+              {personalLinks.slice(0, 2).map(navLink)}
+              {navLink(["/people", "Thành viên", "person"])}
+              {personalLinks.slice(2).map(navLink)}
+            </div>
+          )}
         </nav>
         {user ? (
           <>
@@ -428,29 +472,42 @@ function Shell({
         )}
       </aside>
       <div className="workspace-body">
-        <header className="workspace-top">
-          <div className="mobile-brand">
-            <Logo />
+        <header className={home ? "workspace-top feed-header" : "workspace-top"}>
+          <div className="workspace-toolbar">
+            <div className="mobile-brand">
+              <Logo />
+            </div>
+            {/* biome-ignore lint/a11y/useSemanticElements: The search landmark is a native form with submit behavior. */}
+            <form onSubmit={submitSearch} className="workspace-search" role="search">
+              <button type="submit" aria-label="Tìm kiếm">
+                <Icon name="search" size={18} />
+              </button>
+              <input
+                aria-label="Tìm bài viết và tài khoản"
+                type="search"
+                placeholder="Tìm bài viết, tài khoản…"
+                value={term}
+                onChange={(e) => setTerm(e.target.value)}
+                maxLength={100}
+              />
+            </form>
+            <ThemeToggle />
+            <a className="top-profile" href={profile}>
+              {user ? <Avatar user={user} /> : "Đăng nhập"}
+              <span className="sr-only">{user ? "Hồ sơ của bạn" : ""}</span>
+            </a>
           </div>
-          {/* biome-ignore lint/a11y/useSemanticElements: The search landmark is a native form with submit behavior. */}
-          <form onSubmit={submitSearch} className="workspace-search" role="search">
-            <button type="submit" aria-label="Tìm kiếm">
-              <Icon name="search" size={18} />
-            </button>
-            <input
-              aria-label="Tìm bài viết và tài khoản"
-              type="search"
-              placeholder="Tìm bài viết, tài khoản…"
-              value={term}
-              onChange={(e) => setTerm(e.target.value)}
-              maxLength={100}
-            />
-          </form>
-          <ThemeToggle />
-          <a className="top-profile" href={profile}>
-            {user ? <Avatar user={user} /> : "Đăng nhập"}
-            <span className="sr-only">{user ? "Hồ sơ của bạn" : ""}</span>
-          </a>
+          {home && (
+            <>
+              <h1>Câu chuyện hôm nay</h1>
+              <nav className="feed-segments" aria-label="Chọn bảng tin">
+                <a href="/explore">Dành cho bạn</a>
+                <a href="/" aria-current="page">
+                  Đang theo dõi
+                </a>
+              </nav>
+            </>
+          )}
         </header>
         <div className="workspace-grid">
           <main id="noi-dung" className="workspace-content" tabIndex={-1}>
@@ -467,21 +524,23 @@ function Shell({
                 <span className="side-symbol">
                   <Icon name="compass" size={23} />
                 </span>
-                <h2>Tìm người để theo dõi</h2>
-                <p>Bảng tin sẽ có bài mới khi những người bạn theo dõi đăng bài.</p>
+                <h2>Tìm thêm câu chuyện</h2>
+                <p>Theo dõi những người có cùng điều bạn quan tâm.</p>
                 <a href="/people">
                   Tìm tài khoản <Icon name="arrow" size={16} />
                 </a>
               </section>
               {user && (
                 <section className="side-block side-saved">
-                  <h2>Đọc lại lúc rảnh</h2>
+                  <Icon name="bookmark" />
+                  <h2>Giữ lại điều hay</h2>
                   <p>Lưu một bài viết để mở lại bất cứ lúc nào.</p>
                   <a href="/bookmarks">
                     Mở bài viết đã lưu <Icon name="arrow" size={16} />
                   </a>
                 </section>
               )}
+              <AppearanceCard />
               <p className="side-footer">
                 MXH <span>·</span> Tiếng Việt
               </p>
