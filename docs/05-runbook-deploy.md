@@ -89,6 +89,8 @@ npm run build
 
 `npm run lint` fail khi Biome/ESLint có warning. `npm test` chạy default unit/transport tests, không chạy DB integration hoặc browser/live suites. `npm run build` chạy contract generation + backend TypeScript check và frontend TypeScript/Vite build. CI không deploy, không chạy migration/seed, không kết nối database hay SMTP/Cloudinary; `DATABASE_URL` chỉ là giá trị fixture để Prisma config có thể sinh contract.
 
+Turbo chạy ở chế độ môi trường `strict`. Các biến cấu hình backend được khai báo trong `globalEnv` tại `turbo.json` để truyền từ môi trường CI xuống các task và tham gia tính cache key. Khi thêm biến cấu hình backend, cập nhật danh sách này; chỉ khai báo `env` trong workflow chưa đủ để task nhận được biến. Nếu gặp `DATABASE_URL is required` dù workflow đã khai báo biến, kiểm tra `globalEnv` trước.
+
 Repository không có `backend/Dockerfile` hoặc deployment manifest được kiểm chứng. Container/static-host recipe cần được viết và xác minh riêng trước khi coi là quy trình có thể triển khai.
 
 ---

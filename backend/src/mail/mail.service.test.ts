@@ -1,9 +1,10 @@
 import "reflect-metadata";
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { ConfigService } from "@nestjs/config";
+import type { ConfigService } from "@nestjs/config";
 import type SMTPTransport from "nodemailer/lib/smtp-transport/index.js";
 import type { EnvironmentVariables } from "../config/env.validation.js";
+import { stub } from "../testing/stub.js";
 import { MailService } from "./mail.service.js";
 
 function transportFor(service: MailService) {
@@ -26,7 +27,10 @@ function mockConfigService(
     EMAIL_FROM: "no-reply@mxh.local",
     ...overrides,
   };
-  return new ConfigService<EnvironmentVariables, true>(env);
+  // Keep missing fixture values undefined instead of falling back to CI's process.env.
+  return stub<ConfigService<EnvironmentVariables, true>>({
+    get: (key: keyof EnvironmentVariables) => env[key],
+  });
 }
 
 test("SMTP port 465 defaults to a secure transport when SMTP_SECURE is unset", () => {
