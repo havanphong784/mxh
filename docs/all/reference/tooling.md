@@ -2,6 +2,8 @@
 
 Đọc ba manifest ngày **05/12/2026**. Giữ nguyên lệnh và version/range khai báo, không đồng nghĩa phiên bản đã cài hoặc đã audit. [package-lock.json](../../../package-lock.json) khóa cây npm. Đọc [11](../11-cai-dat-va-cau-hinh.md), [12](../12-kiem-thu-va-chat-luong.md), [13](../13-trien-khai-va-van-hanh.md) trước lệnh có tác dụng dữ liệu.
 
+Script frontend test:glass được bổ sung đối chiếu ngày **10/12/2026** từ manifest hiện hành; ngày ở phần đầu giữ mốc kiểm kê ban đầu.
+
 ## package.json
 
 Nguồn: [package.json](../../../package.json). Name `mxh`, version `1.0.0`; type `không khai báo`, private `True`.
@@ -172,6 +174,7 @@ Nguồn: [frontend/package.json](../../../frontend/package.json). Name `frontend
 | `test`            | `node --test checks/*.test.ts`                      |
 | `test:browser`    | `node checks/browser.test.mjs`                      |
 | `test:appearance` | `node checks/appearance.test.mjs`                   |
+| `test:glass`      | `node checks/liquid-glass.test.mjs`                 |
 | `test:live`       | `node checks/live.test.mjs`                         |
 
 ### dependencies

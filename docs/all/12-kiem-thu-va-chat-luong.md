@@ -4,6 +4,8 @@
 
 ## Các tầng kiểm thử
 
+Bổ sung phạm vi Liquid Glass ngày **10/12/2026**: chạy riêng [test:glass](../../frontend/checks/liquid-glass.test.mjs) bằng `npm run test:glass -w frontend` khi có Vite và Playwright Chromium. Suite dùng API fixture để kiểm picker, lưu/đồng bộ nền riêng, opacity, video/poster, giảm chuyển động, anchor cài đặt, focus ô soạn và viewport 320–1920px. Lượt cập nhật tài liệu này không chạy lại browser suite; test:glass không thuộc npm test mặc định.
+
 | Tầng                     | Lệnh từ thư mục gốc                                                 | Điều kiện và phạm vi                                                                                                                                    |
 | ------------------------ | ------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Gate mặc định            | `npm run format:check`, `npm run lint`, `npm test`, `npm run build` | Cài dependency; backend có cấu hình fixture cần thiết. Không mặc định chạy DB/browser/live                                                              |

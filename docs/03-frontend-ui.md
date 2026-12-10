@@ -1,6 +1,6 @@
 # Frontend MXH
 
-Frontend là SPA React + TypeScript, build bằng Vite. Xem [hướng dẫn chạy và triển khai](../frontend/README.md).
+Frontend là SPA React + TypeScript, build bằng Vite. Xem [hướng dẫn chạy và triển khai](../frontend/README.md) và [design hiện hành](../design.md) (Liquid Glass, đối chiếu source ngày 10/12/2026).
 
 - `frontend/src/app.tsx`: điều hướng, vòng đời phiên, khung giao diện và chuyển tiếp sự kiện Socket.IO.
 - `frontend/src/api.ts`: REST tại `/api/v1`, gửi cookie refresh, giữ access token trong bộ nhớ và dùng chung một lần refresh cho các yêu cầu đồng thời.

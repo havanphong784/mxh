@@ -27,6 +27,8 @@ npm run test:glass -w frontend
 
 ### Giao diện Page 4
 
+[Design hiện hành](../design.md) mô tả token, font, theme, vật liệu kính và bố cục đang được source áp dụng.
+
 Shell, bảng tin, dock mobile và phần cá nhân hóa lấy từ Figma `04 · MXH / Liquid Glass · Motion`. Mặc định dùng nền Thung lũng và chế độ tối; trong Cài đặt có lựa chọn sáng/tối/theo thiết bị, Pearl, Ember, ảnh hoặc video riêng, giảm chuyển động và độ rõ bề mặt kính. Nền riêng lưu bằng IndexedDB trên trình duyệt, không gửi lên backend; thiết lập lưu qua localStorage và đồng bộ giữa các tab. Giảm chuyển động của hệ điều hành luôn được ưu tiên.
 
 Ảnh và media động được xuất từ Figma rồi chuyển thành WebP/MP4; font Inter được phục vụ cục bộ kèm giấy phép OFL. `test:appearance` kiểm tra font tiếng Việt, token tương phản sáng/tối, focus và chuyển chế độ. `test:glass` kiểm tra bố cục 320–1920px, focus ô soạn bài mobile, nền động/dừng, lưu nền riêng và đồng bộ lựa chọn. Hai bộ kiểm tra dùng API fixture; không thay cho nghiệm thu backend thật.

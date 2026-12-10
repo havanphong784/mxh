@@ -1,6 +1,6 @@
 # 10. Frontend, trạng thái và thiết kế giao diện
 
-Đối chiếu **05/12/2026**. React SPA + TypeScript + Vite; frontend không import backend source và không dùng Next.js router, TanStack Query, Zustand hay Axios. Request/response được định nghĩa cục bộ, backend là nguồn sự thật.
+Đối chiếu nền tảng **05/12/2026**; cập nhật entry, theme, bố cục và cá nhân hóa theo source ngày **10/12/2026**. React SPA + TypeScript + Vite; frontend không import backend source và không dùng Next.js router, TanStack Query, Zustand hay Axios. Request/response được định nghĩa cục bộ, backend là nguồn sự thật.
 
 ## 1. Entry và cấu trúc
 
@@ -38,7 +38,7 @@ Các file còn lại được truy vết trong [kiểm kê](reference/files.md).
 | /people?q=...                                                     | people  | Không    | Tìm và gợi ý thành viên                          |
 | /profile/{username}                                               | people  | Không    | Hồ sơ và timeline                                |
 | /profile/{username}/followers, /following                         | people  | Không    | Danh sách quan hệ                                |
-| /settings                                                         | people  | Có       | Profile/password                                 |
+| /settings                                                         | people  | Có       | Profile/password và cá nhân hóa giao diện        |
 | /notifications                                                    | inbox   | Có       | Notification center                              |
 | /messages, /messages/{id}                                         | inbox   | Có       | Danh sách/direct thread; ?to={userId} mở compose |
 | URL không khớp                                                    | missing | Không    | Không tìm thấy trang                             |
@@ -51,7 +51,7 @@ safeReturn chỉ cho đường dẫn nội bộ phù hợp, loại //, backslash
 
 ```mermaid
 flowchart LR
-  HTML["index.html: theme và root"] --> Main["main.tsx: createRoot, style.css"]
+  HTML["index.html: theme và root"] --> Main["main.tsx: AppearanceProvider, style.css, appearance.css"]
   Main --> App["App: phiên và History API"]
   App --> Route["resolveRoute / safeReturn"]
   Route --> Auth["Auth: form tài khoản"]
@@ -139,42 +139,36 @@ Key draft tách tài khoản/ngữ cảnh nhưng logout không quét xóa toàn 
 
 ## 5. Theme, typography và CSS
 
-| Nguồn                                                 | Quy tắc                                                                             |
-| ----------------------------------------------------- | ----------------------------------------------------------------------------------- |
-| tokens.css                                            | Spacing, type scale, palette light-dark(), radius, duration/easing, z-index và font |
-| base.css                                              | Nền tảng controls/typography/state dùng chung                                       |
-| style.css                                             | Shell, auth, responsive, global controls; có nhiều rule override phía sau           |
-| social/social.css, people/people.css, inbox/inbox.css | Các miền dùng token chung                                                           |
-| theme.tsx + script head                               | Default theo hệ thống; explicit light/dark lưu mxh:theme, sync storage/system       |
-| public/fonts                                          | Noto Sans WOFF2 400/500/600, font-display swap; license OFL                         |
-| icons.tsx                                             | SVG 24px, stroke 1.75, variants outline/solid theo state                            |
+Phần này đối chiếu ngày **10/12/2026** với giao diện Liquid Glass. [Design hiện hành](../../design.md) ghi chi tiết token, font, responsive và cách kiểm chứng. Palette trung tính/Noto Sans trong CSS nền vẫn có trong source nhưng được lớp appearance ghi đè.
 
-Palette: nền #f5f5f3 / #161819, chữ #252a29 / #e6e9e7, accent #286f65 / #83c5b5. Đây là token source, không có nghĩa từng cặp màu đã được chứng nhận contrast.
+[main.tsx](../../frontend/src/main.tsx) nạp [style.css](../../frontend/src/style.css) rồi [appearance.css](../../frontend/src/appearance.css). Style import [tokens.css](../../frontend/src/tokens.css) và [base.css](../../frontend/src/base.css); feature có CSS riêng. Appearance áp vật liệu kính, font Inter và layout bằng token/selector ưu tiên hơn; cần đọc cascade cuối cùng để xác định giá trị thực tế. Alias --paper, --green, --accent và --display tiếp tục dùng vai trò chung.
 
-CSS được nạp từ `main.tsx` → `style.css` → `tokens.css`, `base.css`; mỗi feature import CSS riêng. Token có alias tương thích như `--paper`, `--green`, `--display`; màu thực tế cần theo biến được dùng và cascade, không suy từ comment thiết kế cũ. Ví dụ `style.css` khai báo `color-scheme: light` rồi override thành `light dark`; social pressed cuối file dùng `--color-paper-3`/`--color-ink`; inbox focus cuối cùng là outline 2px, people là 3px. Mobile `.gate-story` còn override background thành `--color-ink`, nên ý định trong design không chứng minh mọi vùng auth đều dùng secondary surface.
+Giao diện có nền ảnh/video toàn màn hình và card kính mờ. Content blur 17.2px; rail, thẻ cá nhân hóa và dock mobile blur 38.7px, kèm viền gradient/mask và bóng đổ. Khi thiếu backdrop-filter, content/chrome dùng nền đặc. Token nền sáng/tối là #e7eef5 / #09121f, chữ #132a37 / #ffffff, accent #006e65 / #00dac3. Font chính Inter variable được preload và phục vụ cục bộ, Noto Sans là fallback; giấy phép nằm tại [Inter-OFL.txt](../../frontend/public/fonts/Inter-OFL.txt) và [OFL.txt](../../frontend/public/fonts/OFL.txt).
 
-[Script head](../../frontend/index.html) phục hồi theme trước mount; [theme.tsx](../../frontend/src/theme.tsx) dùng `useSyncExternalStore`, lắng nghe system/storage và cập nhật meta theme-color theo background computed. Có preference explicit thì system change không thay lựa chọn; bỏ preference cho phép theo hệ thống. Font Noto Sans có ba weight 400/500/600, preload weight 500, `font-display: swap` và [OFL](../../frontend/public/fonts/OFL.txt).
+[Script head](../../frontend/index.html) và [theme.tsx](../../frontend/src/theme.tsx) mặc định tối khi thiếu lựa chọn hợp lệ hoặc storage bị chặn. Ba lựa chọn Tối/Sáng/Theo thiết bị lưu dưới mxh:theme trong localStorage; chỉ Theo thiết bị mới theo color scheme hệ điều hành. Nút theme chuyển sáng/tối; useSyncExternalStore và storage event đồng bộ lựa chọn. Meta theme-color dùng #09121f hoặc #e7eef5 theo theme.
 
-| Điều kiện CSS                  | Hành vi trong source                                                                                                                  |
-| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------- |
-| Desktop shell                  | Workspace tối đa 1360px, rail 208px, stream linh hoạt, discovery 280px; các token container tổng quát không thay kích thước shell này |
-| `max-width: 1179px`            | Ẩn discovery, search lên trên nội dung                                                                                                |
-| `731px`–`960px`                | Rail 72px, phần chữ ẩn thị giác nhưng giữ accessible label                                                                            |
-| `max-width: 730px`             | Ẩn rail, navigation dưới và disclosure “Thêm”; padding tính safe-area                                                                 |
-| `max-width: 58rem` của inbox   | Một cột, khi mở detail ẩn conversation list; không cùng breakpoint với shell                                                          |
-| `max-width: 35rem` của inbox   | Thu gọn vùng history/padding, text input 1rem                                                                                         |
-| `max-width: 520px` của feature | Tiêu đề trang 22px; social giảm padding                                                                                               |
-| `max-width: 480px` của people  | Bộ chọn avatar/banner xếp một cột, search được wrap                                                                                   |
+[AppearanceProvider](../../frontend/src/appearance.tsx) bao quanh App, áp cả trang auth. Thung lũng là ảnh tĩnh mặc định; Pearl/Ember có WebP và MP4. /settings#appearance có lựa chọn nền, theme, ảnh/video riêng, chuyển động, giảm chuyển động và slider độ rõ 52–90% (mặc định 64%). Thẻ sidebar cho đổi nhanh nền sẵn và mở phần cài đặt này.
 
-Shell chỉ dùng layout rộng không discovery cho pathname bắt đầu `/messages`; `/notifications` vẫn dùng shell thường. Nguồn: [Shell](../../frontend/src/app.tsx), [style](../../frontend/src/style.css), [social CSS](../../frontend/src/social/social.css), [people CSS](../../frontend/src/people/people.css), [inbox CSS](../../frontend/src/inbox/inbox.css), [base](../../frontend/src/base.css).
+Preference lưu dưới mxh:appearance trong localStorage và đồng bộ giữa tab. File nền riêng tối đa 80 MiB, lưu trong IndexedDB mxh-appearance/store media; không gửi lên backend. Chấp nhận JPG/PNG/WebP/AVIF hoặc MP4/WebM/MOV; video tạo poster WebP cục bộ. Khi nền riêng chưa sẵn sàng, dùng ảnh Thung lũng. --glass-opacity bằng slider chia 100; alpha content tối dùng trực tiếp giá trị này, alpha sáng bằng 0.8 + giá trị × 0.2.
 
-Type: body bài 16px/1.65; UI nền tảng 15px; phụ 14px; metadata token 13px; title 24px (feature <=520px: 22px); auth title 32px. Đây là các vai trò chính, từng selector có thể dùng kích thước riêng. Design gốc tại [design.md](../../design.md); tokens/CSS là thực thi hiện tại.
+Video dừng khi tab ẩn, tắt chuyển động hoặc giảm chuyển động; prefers-reduced-motion của hệ điều hành được ưu tiên. Root data-reduced-motion còn rút ngắn transition/animation và tắt cuộn mượt. Nền riêng và các preference dùng theo trình duyệt/origin, không có đồng bộ tài khoản qua server.
+
+Bố cục áp dụng trong appearance.css:
+
+- Desktop: workspace tối đa 1440px, rail 232px, stream linh hoạt và sidebar gợi ý 288px, gap cột 24px. Header tìm kiếm/theme/profile nằm trên stream; feed thêm tiêu đề và liên kết Dành cho bạn/Đang theo dõi.
+- Dưới 1180px: ẩn sidebar gợi ý, body một cột, padding workspace 32px 24px.
+- Từ 731 đến 960px: rail 88px với chữ điều hướng ẩn thị giác theo CSS nền.
+- Tối đa 730px: ẩn rail, padding ngang 16px, dock nổi 72px có menu Thêm và safe-area. Ô soạn feed thu gọn, mở textarea có focus khi bấm.
+- /messages bỏ sidebar gợi ý, body một cột rộng; /notifications vẫn dùng shell thường. Inbox giữ breakpoint riêng ở 58rem và 35rem.
+- Đăng nhập dùng card kính giữa trang tối đa 460px; các form auth còn lại giữ vùng câu chuyện. Mobile gate-story dùng glass-chrome.
+
+Typography chính: feed heading 34px/41px ở desktop, 28px/34px mobile; social heading 28px/34px, mobile 24px; nội dung bài social 17px/22px; tiêu đề đăng nhập 28px; nhãn dock 11px/13px. Radius token card/stock/input là 26/20/16px; từng selector có thể chọn riêng, như bài viết 20px và dock 38px. Giá trị CSS có thể khác token nền, nên không dùng bảng typography cũ làm hiện trạng.
 
 ## 6. Khả năng tiếp cận và trạng thái
 
 Có skip link, label form, aria-pressed cho toggle, vùng aria-live/status/alert, focus-visible, nhãn icon, disabled khi bận và reduced-motion trong source. Viewer ảnh dùng native dialog, trái/phải để chuyển ảnh, Escape/Đóng để đóng và trả focus về nút mở. Các màn hình có trạng thái empty/loading/error và thao tác thử lại theo từng luồng; shell unread có ngoại lệ bỏ qua lỗi như mục 3. Ảnh social có ưu tiên/lazy theo vị trí, message media giữ width/height và lazy load. Alt dạng “Ảnh 1” là nhãn thứ tự, không phải mô tả nội dung ảnh đầy đủ.
 
-Các kiểm tra dưới đây **có trong source**, chưa chạy trong lượt thực hiện plan 6:
+Các kiểm tra dưới đây **có trong source**. Lượt cập nhật tài liệu ngày 10/12/2026 không chạy lại browser suite; kết quả trong plan 6 là bằng chứng lịch sử:
 
 | Lệnh / nguồn                                                                                                                                                                                                                                                                | Phạm vi bằng chứng nếu chạy đạt                                                                                                                                                                    |
 | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -183,6 +177,8 @@ Các kiểm tra dưới đây **có trong source**, chưa chạy trong lượt t
 | `npm run test:browser -w frontend` — [browser](../../frontend/checks/browser.test.mjs), [auth helper](../../frontend/checks/auth-browser.mjs), [inbox helper](../../frontend/checks/inbox-browser.mjs), [inbox browser tests](../../frontend/checks/inbox-browser.test.mjs) | Chromium với REST/socket/cloud fixtures; navigation/session/race, forms, inbox/media/retry/viewer/typing theo kịch bản; không chứng minh cloud thật                                                |
 | `npm run test:appearance -w frontend` — [appearance](../../frontend/checks/appearance.test.mjs)                                                                                                                                                                             | Fixture feed, font glyph tiếng Việt qua CDP, icon toggle, theme persistence/cross-tab/system, focus/reduced motion; viewport 1920/1440/960/390/320 theo kịch bản, heading people/messages 1440/390 |
 | `npm run test:live -w frontend` — [live](../../frontend/checks/live.test.mjs)                                                                                                                                                                                               | Backend/database thật, có ghi dữ liệu; cloud thật là chế độ opt-in riêng trong [README](../../frontend/README.md), không chạy để biên soạn                                                         |
+
+Bộ [Liquid Glass](../../frontend/checks/liquid-glass.test.mjs) chạy riêng bằng npm run test:glass -w frontend khi có Vite/Chromium; kiểm picker, reload/cross-tab, nền riêng, video/poster, giảm chuyển động, anchor cài đặt, slider và bố cục 320–1920px bằng API fixture.
 
 Appearance kiểm năm cặp token chữ/nền với ngưỡng 4.5; không phải mọi tổ hợp CSS, mọi màn hình/trạng thái hoặc chứng nhận WCAG. Không có nghiệm thu thị giác mới trong lượt này. `light-dark()`, `:has()`, native dialog và các API coordination cần trình duyệt phù hợp; thiếu BroadcastChannel/Web Locks có thể phải login lại. Xem [12](12-kiem-thu-va-chat-luong.md) và [16](16-gioi-han-va-huong-phat-trien.md).
 

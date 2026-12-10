@@ -56,7 +56,7 @@ Khóa và counters cần kiểm tra ở cả mutation, mapper và reconciliation
 
 ## Giao diện, nội dung và khả năng tiếp cận
 
-Theo [design.md](../../design.md) và hệ tokens/theme hiện có: Noto Sans local, teal, light/dark, responsive shell. Kiểm tra CSS rule cuối vì file có override lặp. Dùng nhãn tiếng Việt rõ nghĩa, button/link đúng mục đích, focus nhìn được, dialog có cách đóng, trạng thái lỗi không chỉ dựa màu. Sửa CSS/markup phải quan sát browser khi có môi trường; lint/typecheck không chứng minh hình thức.
+Cập nhật hướng dẫn giao diện ngày **10/12/2026**: theo [design.md](../../design.md), giao diện Liquid Glass dùng Inter local, nền ảnh/video, màu accent teal/mint, mặc định tối và có sáng/tối/theo thiết bị. main.tsx nạp style.css rồi appearance.css; tokens.css/base.css là nền tảng, appearance.css áp font, vật liệu và bố cục hiện hành. Đọc selector của feature cùng lớp appearance để xác định cascade. Dùng nhãn tiếng Việt rõ nghĩa, button/link đúng mục đích, focus nhìn được, dialog có cách đóng, trạng thái lỗi không chỉ dựa màu. Sửa CSS/markup phải quan sát browser khi có môi trường; lint/typecheck không chứng minh hình thức.
 
 URL dùng resolver/history của [routes.ts](../../frontend/src/routes.ts), không thêm phụ thuộc router theo giả định. Component riêng tư phải dọn state khi danh tính thay đổi; draft sessionStorage có khóa theo user/hội thoại nhưng vẫn tồn tại sau logout. Không mô tả token RAM như lưu trữ offline; không ghi secret hoặc nội dung riêng vào log/ảnh kiểm thử công khai.
 
@@ -64,7 +64,7 @@ URL dùng resolver/history của [routes.ts](../../frontend/src/routes.ts), khô
 
 - Thêm dependency phải sửa đúng workspace, cập nhật lock qua npm, xem vai trò runtime/dev và tương thích Node/Prisma RC. Version range ở manifest khác version đã khóa/cài; dùng lockfile khi tái hiện.
 - Root có overrides dưới `@prisma/dev`; giữ phạm vi thay vì giả định toàn bộ cây đã sạch lỗ hổng. Audit cần chạy riêng và đọc kết quả theo ngày; tài liệu này không công bố kết quả audit mới.
-- Backend package khai báo ISC; chưa thấy LICENSE gốc để suy ra toàn repository cùng giấy phép. Font Noto Sans có [OFL.txt](../../frontend/public/fonts/OFL.txt). Kiểm tra quyền trước phân phối asset/dependency ngoài phạm vi nội bộ.
+- Backend package khai báo ISC; chưa thấy LICENSE gốc để suy ra toàn repository cùng giấy phép. Font Inter có [Inter-OFL.txt](../../frontend/public/fonts/Inter-OFL.txt); Noto Sans fallback có [OFL.txt](../../frontend/public/fonts/OFL.txt). Kiểm tra quyền trước phân phối asset/dependency ngoài phạm vi nội bộ.
 - Thêm biến môi trường phải cập nhật validation, .env.example, nơi sử dụng, CI fixture nếu cần và bảng [11](11-cai-dat-va-cau-hinh.md). VITE_* được đưa vào client bundle; không dùng cho secret.
 
 ## Bảo trì bộ tài liệu

@@ -1,60 +1,68 @@
-# Design: MXH
+# Design: MXH · Liquid Glass
 
-The shared design system for every MXH frontend route. Change deliberately rather than overriding a page in isolation.
+Đối chiếu mã nguồn ngày **10/12/2026**. Tài liệu mô tả giao diện hiện đang được frontend React + Vite áp dụng, gồm shell, auth, social, people, inbox và cá nhân hóa. Tham chiếu thiết kế trong source là Figma Page 4, “04 · MXH / Liquid Glass · Motion”. Đây là đối chiếu implementation, không phải kết quả nghiệm thu thị giác mới.
 
-## System
+## Nguồn thiết kế và thứ tự CSS
 
-- Genre: modern-minimal, adapted for app screens.
-- Shape: post stream within the existing navigation shell; dedicated inbox, profile, settings and authentication screens.
-- Theme: restrained teal accents on soft off-white/charcoal canvases, requested by the user; preserve the existing layout.
-- Axes: light and dark / Vietnamese sans / neutral surfaces with teal interaction states.
-- Surfaces: soft off-white canvas and subtly lighter panels in light mode; charcoal canvas and gently raised panels in dark mode. Avoid pure white/black backgrounds and overly bright accents. Teal identifies actions and selected states; restrained red is reserved for errors.
-- Preserve Vietnamese copy, routes, forms, handlers and API contracts.
+[main.tsx](frontend/src/main.tsx) nạp [style.css](frontend/src/style.css), sau đó [appearance.css](frontend/src/appearance.css). Style nền import [tokens.css](frontend/src/tokens.css) và [base.css](frontend/src/base.css); mỗi feature còn có CSS riêng. Appearance là lớp áp dụng vật liệu, font và bố cục Liquid Glass, ghi đè các giá trị nền theo cascade và độ ưu tiên selector.
 
-## Tokens
+Khi sửa giao diện, đọc cả selector của feature và appearance; không lấy riêng palette hoặc kích thước trong tokens.css làm giá trị cuối cùng. Các alias như --paper, --green, --accent và --display vẫn trỏ đến vai trò theme dùng chung. Mapping Figma được lưu tại [token map](docs/figma-token-map.md) và [component map](docs/figma-component-map.md).
 
-`frontend/src/tokens.css` is the source of truth. Existing names (`--paper`, `--green`, `--display`, etc.) are compatibility aliases to theme roles.
+## Vật liệu, màu và chữ
 
-```css
-:root {
-  color-scheme: light dark;
-  --color-paper: light-dark(#f5f5f3, #161819);
-  --color-paper-2: light-dark(#eeefec, #242728);
-  --color-ink: light-dark(#252a29, #e6e9e7);
-  --color-muted: light-dark(#626b67, #a4afaa);
-  --color-rule: light-dark(#dcdfda, #333a37);
-  --color-accent: light-dark(#286f65, #83c5b5);
-  --color-accent-deep: light-dark(#205c53, #a3d6c9);
-  --color-accent-ink: light-dark(#ffffff, #16352e);
-  --color-accent-soft: light-dark(#e3efea, #233b33);
-  --color-focus: var(--color-accent);
-  --font-display: "Noto Sans", "Segoe UI", Arial, sans-serif;
-  --font-body: var(--font-display);
-  --radius-card: 24px;
-  --radius-stock: 16px;
-  --radius-input: 14px;
-}
+Giao diện dùng nền ảnh/video toàn màn hình, các khối kính mờ, viền sáng dạng gradient và bóng đổ. Màu sáng/tối dùng light-dark() kết hợp color-scheme. Các token đang áp dụng trong appearance.css:
+
+- Nền --color-paper: sáng #e7eef5, tối #09121f; chữ --color-ink: sáng #132a37, tối #ffffff.
+- Chữ phụ --color-muted: sáng #3a5363, tối #e5f2ffd1; accent --color-accent: sáng #006e65, tối #00dac3.
+- Chữ trên accent --color-accent-ink: sáng #ffffff, tối #042124; màu lỗi --color-error: sáng #a5142c, tối #ffb4bd.
+- --glass-content dùng RGB 245/249/255 ở chế độ sáng, RGB 9/18/31 ở chế độ tối. Alpha tối bằng --glass-opacity; alpha sáng bằng 0.8 + --glass-opacity × 0.2.
+- --glass-chrome: sáng RGB 245/249/255 với alpha 0.92, tối #09121f85. --glass-field: sáng trắng alpha 0.45, tối #ffffff12.
+
+Bề mặt nội dung dùng backdrop blur 17.2px; rail, thẻ cá nhân hóa và dock mobile dùng blur 38.7px. Viền gradient được vẽ bằng lớp mask riêng. Khi trình duyệt thiếu backdrop-filter, content/chrome chuyển sang nền đặc #e7eef5 hoặc #152536.
+
+Font chính là **Inter variable**, phục vụ cục bộ từ [inter-variable.woff2](frontend/public/fonts/inter-variable.woff2), khai báo weight 100–900, font-display swap và preload trong index.html. Noto Sans và sans-serif là fallback. Giấy phép Inter nằm tại [Inter-OFL.txt](frontend/public/fonts/Inter-OFL.txt); bộ Noto Sans còn giữ [OFL.txt](frontend/public/fonts/OFL.txt).
+
+Typography theo selector: tiêu đề feed 34px/41px ở desktop, 28px/34px trên điện thoại; tiêu đề social 28px/34px, xuống 24px trên điện thoại. Nội dung bài social là 17px/22px; nút và nhãn rail thường 17px. Tiêu đề đăng nhập 28px; nhãn dock mobile 11px/13px. Không áp một cỡ chữ duy nhất cho mọi màn hình.
+
+Token radius card/stock/input lần lượt là 26/20/16px. Card bài viết dùng 20px, header và rail dùng 26px, nút và ô tìm kiếm dạng pill; dock mobile dùng 38px.
+
+## Theme và cá nhân hóa
+
+[theme.tsx](frontend/src/theme.tsx) và script đầu [index.html](frontend/index.html) mặc định **tối** khi chưa có lựa chọn hợp lệ hoặc không đọc được storage. Cài đặt cung cấp Tối, Sáng và Theo thiết bị; chỉ lựa chọn Theo thiết bị mới theo thay đổi color scheme của hệ điều hành. Nút sun/moon chuyển giữa sáng và tối.
+
+Theme lưu trong localStorage với khóa mxh:theme, đồng bộ giữa các tab cùng origin và cập nhật meta theme-color thành #09121f hoặc #e7eef5. Khi storage bị chặn, lựa chọn mới vẫn dùng được trong lượt truy cập hiện tại.
+
+[AppearanceProvider](frontend/src/appearance.tsx) bao quanh App và hiển thị nền cả ở trang auth. Mặc định là **Thung lũng**, bật chuyển động, tắt tùy chọn giảm chuyển động riêng và độ rõ kính 64%. Có ba nền sẵn: Thung lũng là ảnh tĩnh, Pearl và Ember có ảnh WebP kèm video MP4. Thẻ “Không gian của bạn” ở sidebar cho đổi nền nhanh và dẫn đến /settings#appearance.
+
+Cài đặt cho chọn ảnh JPG/PNG/WebP/AVIF hoặc video MP4/WebM/MOV riêng, dung lượng tối đa 80 MiB. File được giữ trong IndexedDB mxh-appearance, store media; không gửi qua backend. Video riêng được tạo poster WebP trên trình duyệt. Khi chưa đọc được nền riêng, giao diện dùng ảnh Thung lũng dự phòng.
+
+Lựa chọn nền, chuyển động, giảm chuyển động, độ rõ và phiên bản nền riêng lưu dưới mxh:appearance trong localStorage và đồng bộ qua storage event. Slider độ rõ giới hạn 52–90%, cập nhật --glass-opacity. Alpha chế độ sáng được tính theo công thức ở trên, không bằng trực tiếp giá trị slider.
+
+Video tắt tiếng, lặp, phát inline và dừng khi tab bị ẩn, tắt chuyển động hoặc bật giảm chuyển động. Prefers-reduced-motion của hệ điều hành luôn được ưu tiên. Poster/ảnh nền vẫn được dùng khi video lỗi hoặc không phát được. Tùy chọn giảm chuyển động còn rút ngắn animation/transition và bỏ cuộn mượt bằng data-reduced-motion trên root.
+
+## Bố cục và responsive
+
+Desktop có workspace tối đa 1440px, padding trên/ngang/dưới 64/48/48px. Rail rộng 232px, sticky cách đỉnh 24px; phần body chia stream linh hoạt và sidebar gợi ý rộng 288px. Khoảng cách cột là 24px. Header có tìm kiếm, theme và profile ở phía trên stream; feed thêm tiêu đề “Câu chuyện hôm nay” và các liên kết Dành cho bạn/Đang theo dõi.
+
+- Từ 961 đến 1179px: ẩn sidebar gợi ý, body một cột; workspace padding 32px 24px.
+- Từ 731 đến 960px: rail thu còn 88px, phần chữ điều hướng được ẩn theo CSS nền, giữ nhãn tiếp cận.
+- Tối đa 730px: ẩn rail, workspace dạng block, padding 24px 16px và chừa 116px cộng safe-area ở dưới. Dock nổi cố định cách cạnh 16px, cao tối thiểu 72px; menu Thêm mở phía trên dock. Ô soạn feed thu gọn thành nút và mở textarea có focus khi được kích hoạt.
+
+/messages dùng body một cột rộng và bỏ sidebar gợi ý; /notifications dùng shell thường. Inbox còn có breakpoint riêng ở 58rem và 35rem trong CSS feature. Trang đăng nhập là card kính giữa trang, rộng tối đa 460px, có logo và nút theme; các form auth còn lại giữ vùng câu chuyện và form trong khung kính.
+
+## Điều khiển và khả năng tiếp cận
+
+Nút chung cao tối thiểu 50px; một số điều khiển như nút theme có kích thước riêng. Primary dùng accent và màu chữ tương ứng; secondary dùng glass-field và glass-edge. Icon dùng [icons.tsx](frontend/src/icons.tsx), viewBox 24px, stroke 1.75 và biến thể outline/solid cho trạng thái chọn.
+
+Giữ nhãn tiếng Việt, aria-current/aria-pressed, switch có aria-checked, label form, vùng status/alert, skip link và focus-visible. Viewer ảnh dùng native dialog, hỗ trợ bàn phím và trả focus khi đóng. Màu focus lấy vai trò theme; trạng thái lỗi/disabled không chỉ dựa vào màu.
+
+## Kiểm chứng và cập nhật
+
+[Appearance checks](frontend/checks/appearance.test.mjs) có kiểm font Inter với chữ tiếng Việt, cặp token tương phản, focus, theme persistence/cross-tab/system và responsive. [Liquid Glass checks](frontend/checks/liquid-glass.test.mjs) có kiểm các viewport 320/390/960/1440/1920px, focus ô soạn mobile, anchor cài đặt, nền riêng/persistence, đồng bộ tab, chuyển động/poster và opacity. Chạy các suite khi Vite đang hoạt động và Playwright Chromium đã sẵn sàng:
+
+```sh
+npm run test:appearance -w frontend
+npm run test:glass -w frontend
 ```
 
-The fixed app type scale, spacing, durations and easing live in `tokens.css`. Typography uses 400 for body, 500 for medium and 600 for emphasis. Noto Sans is hosted locally as WOFF2 in `frontend/public/fonts/`, with Vietnamese glyphs and combining marks in every weight. The font license is included as `OFL.txt`; font-display is swap. No external font service is required.
-
-Typography roles: page titles are 24px (22px on phones), section titles 18px, post copy 16px with 1.65 line height, general interface text 15px, supporting text 14px, metadata 13px and phone navigation labels 12px. Authentication headings are 32px, with the story heading at 40px (32px on phones). Mobile text inputs stay at 16px. Use the same post-copy size for feed and detail views.
-
-Colors use `light-dark()` with native `color-scheme` and require a browser that supports these CSS features. Default appearance follows the system, including live changes. A sun/moon button in the existing top bar and authentication header saves an explicit light/dark choice under `mxh:theme` in localStorage. An early head script restores that preference before rendering; blocked storage falls back to the system while still allowing a session-only choice.
-
-## Controls
-
-- Primary: deep teal with white text in light mode, pale teal with deep teal text in dark mode; 40px minimum visual height, 44px or greater in touch contexts.
-- Secondary: neutral panel surface with a defined edge; same input radius.
-- Focus: immediate high-contrast teal outline. Selected, unread, pressed and disabled states must remain distinct.
-- Authentication story panels follow the active theme's secondary surface and text colors.
-- Form edges use muted ink for contrast; rules between content may be softer.
-- Icons: one 24px SVG family in `frontend/src/icons.tsx`, with consistent 1.75px strokes. Navigation and like/save controls use matched outline/solid variants; repost switches between plain arrows and arrows with a central check. Save uses a wider ribbon silhouette shared exactly by its outline and solid states. Quote uses curved, filled quotation marks that remain recognizable at 20px. Preserve button labels and aria-pressed semantics. Icons are decorative to assistive technology; the control supplies its accessible name.
-
-## Motion
-
-Brief state feedback only. No page entrance choreography. Reduced motion removes transforms/transitions and stops loaders.
-
-## Exports
-
-`frontend/src/tokens.css` and `frontend/src/base.css`. Screen-specific CSS consumes shared tokens. Desktop uses a centred three-column workspace capped at 1360px: a 208px sticky navigation rail, a flexible post stream, and a 280px discovery column with search above it. Search and discovery share the right-hand track; the content starts at the top of the workspace. Below 1180px, discovery is hidden and search moves above the content. From 731px to 960px, the rail uses icons with accessible labels. Phones retain the bottom navigation and disclosure. Messaging keeps a wide content area without the discovery column. Social page headings are compact, separated by a rule rather than a large filled panel.
+Các suite dùng API fixture; chỉ ghi đạt khi đã chạy và đọc kết quả. Lượt cập nhật tài liệu này đối chiếu source, không chạy lại browser suite và không chứng nhận mọi route/state đạt WCAG hoặc khớp Figma từng pixel. Khi đổi giao diện, cập nhật tài liệu này, [frontend overview](docs/03-frontend-ui.md), [chi tiết frontend](docs/all/10-frontend-va-giao-dien.md) và mapping liên quan theo CSS/theme/appearance thực tế.

@@ -10,7 +10,7 @@
 | [docs/03](../03-frontend-ui.md)                                | Chỉ dẫn frontend React/Vite, nguồn giúp giải nghĩa sơ đồ cũ                                                                 |
 | [docs/04](../04-conventions.md), [05](../05-runbook-deploy.md) | Quy ước và hướng dẫn vận hành; một số ví dụ/chính sách chưa được cấu hình thực                                              |
 | [docs/06](../06-phan-tich-thiet-ke-he-thong.md)                | Phân tích nghiệp vụ và thiết kế logic: actor/use case/class/activity/sequence/communication; không thay contract vật lý/API |
-| [design.md](../../design.md)                                   | Ý đồ màu sắc, chữ, spacing, light/dark và responsive; CSS source là kết quả hiện tại                                        |
+| [design.md](../../design.md)                                   | Design hiện hành được cập nhật ngày 10/12/2026 theo Liquid Glass; CSS source quyết định giao diện                           |
 | docs/superpowers/specs và plans                                | Phạm vi/lựa chọn/quy trình dự định; checkbox không tự là bằng chứng runtime                                                 |
 | docs/superpowers/verification                                  | Báo cáo có ngày, lệnh, môi trường và giới hạn; có cả probe xác nhận lỗi cũ                                                  |
 | [docs/all](README.md)                                          | Bộ tổng hợp có truy vết hiện trạng, tám kế hoạch nội dung và kiểm chứng ngày05/12                                           |

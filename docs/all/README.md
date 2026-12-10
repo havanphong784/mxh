@@ -2,6 +2,8 @@
 
 Ngày đối chiếu mã nguồn: **05/12/2026**. Phạm vi: repository MXH, gồm sản phẩm, frontend, backend, dữ liệu, giao tiếp, kiểm thử và công cụ vận hành.
 
+Cập nhật giao diện ngày **10/12/2026**: [design hiện hành](../../design.md), mục theme/CSS của [10](10-frontend-va-giao-dien.md), hướng dẫn giao diện trong [14](14-quy-uoc-va-phat-trien.md) và phạm vi kiểm tra trong [12](12-kiem-thu-va-chat-luong.md) đã được đối chiếu với source Liquid Glass. Các báo cáo kiểm chứng có ngày cũ vẫn là bằng chứng lịch sử.
+
 Nội dung mô tả những gì tìm thấy trong source; kiến trúc đề xuất, kết quả kiểm thử lịch sử và hạ tầng chưa triển khai được ghi riêng. Xem [phương pháp và mức bằng chứng](00-pham-vi-va-phuong-phap.md).
 
 ## Đọc theo nhu cầu

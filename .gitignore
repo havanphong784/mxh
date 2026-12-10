@@ -5,14 +5,27 @@ build/
 .idea/
 .vscode/
 .env
-.env.local
-.env.*.local
+.env.*
+!.env.example
+!.env.*.example
 *.log
 *.tsbuildinfo
 .DS_Store
 coverage/
 test-results/
+playwright-report/
+blob-report/
 .turbo/
+.cache/
+.vite/
+.eslintcache
+__pycache__/
+*.py[cod]
+*.swp
+*.swo
+*~
+Thumbs.db
+/frontend/next-env.d.ts
 /docs/mxh_posts_api.postman_collection.json
 /docs/posts.http
 /.superpowers/
@@ -24,21 +37,11 @@ test-results/
 /.hallmark/
 /.docs/superpowers/
 
-# Local Figma captures and raw snapshots; retain documentation and compact results.
-/.figwright/snapshots/
-/docs/superpowers/verification/2026-12-07-*-before.json
-/docs/superpowers/verification/2026-12-07-figma-organization/
-/docs/superpowers/verification/2026-12-07-ios-ipados-redesign/
-/docs/superpowers/verification/2026-12-07-frontend-to-figma/*
-!/docs/superpowers/verification/2026-12-07-frontend-to-figma/*.md
-!/docs/superpowers/verification/2026-12-07-frontend-to-figma/plan-*-result.json
-/docs/superpowers/verification/2026-12-07-ios-background/*
-!/docs/superpowers/verification/2026-12-07-ios-background/validation.json
-/docs/superpowers/verification/2026-12-07-ios-icons/*
-!/docs/superpowers/verification/2026-12-07-ios-icons/manifest.json
-!/docs/superpowers/verification/2026-12-07-ios-icons/geometry.json
-!/docs/superpowers/verification/2026-12-07-ios-icons/screens.json
+# Local Figma captures and generated results; retain Markdown reports.
+/.figwright/
+/docs/superpowers/*
 
 # Local Figma exports and browser captures; keep reports in docs/ and reports/.
 /output/
-/frontend/output/liquid-glass/
+/frontend/output/
+/reports/
