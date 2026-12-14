@@ -1,6 +1,6 @@
 # MXH
 
-Ứng dụng mạng xã hội tiếng Việt với bài viết, hồ sơ cá nhân, nhắn tin và thông báo realtime. Frontend React + Vite sử dụng giao diện **Liquid Glass**, hỗ trợ desktop/mobile, sáng/tối và tùy chỉnh nền. Backend NestJS cung cấp REST API và Socket.IO, lưu dữ liệu trong PostgreSQL.
+Ứng dụng mạng xã hội tiếng Việt với bài viết, hồ sơ cá nhân, nhắn tin và thông báo realtime. Frontend React + Vite dùng Noto Sans và tông xanh ngọc, hỗ trợ chế độ sáng và tối trên máy tính lẫn điện thoại. Backend NestJS cung cấp REST API và Socket.IO, lưu dữ liệu trong PostgreSQL.
 
 ## Tính năng
 
@@ -9,11 +9,11 @@
 - **Khám phá:** bảng tin theo dõi, tìm bài viết/tài khoản, lọc bài có ảnh/video và tải thêm theo con trỏ.
 - **Hồ sơ:** thông tin cá nhân, avatar/banner, danh sách người theo dõi và đang theo dõi.
 - **Nhắn tin:** hội thoại trực tiếp, ảnh đính kèm, trạng thái đang nhập, số tin chưa đọc và cập nhật qua Socket.IO.
-- **Cá nhân hóa:** mặc định chế độ tối và nền Thung lũng; chọn Pearl/Ember, ảnh/video riêng, chuyển động, giảm chuyển động và độ rõ kính. Nền riêng lưu trên trình duyệt bằng IndexedDB.
+- **Giao diện** theo chế độ màu của thiết bị khi chưa có lựa chọn. Người dùng có thể đổi sáng/tối và lưu lựa chọn trên trình duyệt.
 
 ## Công nghệ
 
-- **Frontend:** React 19, TypeScript, Vite, Socket.IO Client, CSS và font Inter phục vụ cục bộ.
+- **Frontend:** React 19, TypeScript, Vite, Socket.IO Client, CSS và font Noto Sans phục vụ cục bộ.
 - **Backend:** NestJS 12, Fastify 5, PostgreSQL, Prisma 8 RC, JWT, cookie ký và Argon2.
 - **Tích hợp:** Cloudinary cho media, SMTP qua Nodemailer cho email.
 - **Công cụ:** npm workspaces, Turborepo, Biome, ESLint, Husky, Commitlint và Playwright.
@@ -131,21 +131,20 @@ Khi Vite đang chạy và Playwright Chromium đã được cài:
 ```sh
 npm run test:browser -w frontend
 npm run test:appearance -w frontend
-npm run test:glass -w frontend
 ```
 
-Các suite trên dùng fixture để kiểm tra hành vi trình duyệt, theme, font, bố cục, nền và chuyển động. Kiểm thử DB cần database riêng; live tests có thể tạo dữ liệu và gọi dịch vụ thật. Xem [phạm vi kiểm thử](docs/all/12-kiem-thu-va-chat-luong.md), [frontend](frontend/README.md) và [backend](backend/README.md) để chọn đúng suite và cấu hình.
+Các suite trên dùng fixture để kiểm tra hành vi trình duyệt, theme, font, bố cục và điều hướng bàn phím. Kiểm thử DB cần database riêng; live tests có thể tạo dữ liệu và gọi dịch vụ thật. Xem [phạm vi kiểm thử](docs/all/12-kiem-thu-va-chat-luong.md), [frontend](frontend/README.md) và [backend](backend/README.md) để chọn đúng suite và cấu hình.
 
 ## Cấu trúc repository
 
-- **frontend/src/**: app shell, auth, social, people, inbox, theme và appearance.
+- **frontend/src/**: điều hướng, xác thực, bài viết, hồ sơ, hộp thư và chế độ màu.
 - **frontend/checks/**: unit tests và các kịch bản Playwright.
-- **frontend/public/**: font, icon và nền ảnh/video được phục vụ cùng ứng dụng.
+- **frontend/public/**: phông chữ và biểu tượng được phục vụ cùng ứng dụng.
 - **backend/src/**: các module nghiệp vụ, gateway, cấu hình, Prisma contract và script vận hành.
 - **backend/migrations/**: migration, metadata và contract snapshots.
 - **backend/e2e/**: kiểm thử HTTP với backend đang chạy.
 - **docs/**: kiến trúc, API, dữ liệu, hướng dẫn cài đặt, kiểm thử và vận hành.
-- **design.md**: mô tả thiết kế Liquid Glass hiện hành theo mã nguồn.
+- **design.md**: quy tắc màu sắc, chữ và bố cục theo kích thước màn hình.
 
 ## Build và triển khai
 
@@ -164,4 +163,4 @@ Phục vụ frontend/dist bằng static host; chuyển tiếp **/api/v1/** và *
 - [Thiết kế giao diện](design.md) và [chi tiết frontend](docs/all/10-frontend-va-giao-dien.md).
 - [Quy ước phát triển](docs/all/14-quy-uoc-va-phat-trien.md).
 
-Nội dung README được đối chiếu với mã nguồn ngày **10/12/2026**.
+Đã đối chiếu phần giao diện với mã nguồn ngày **14/12/2026**.

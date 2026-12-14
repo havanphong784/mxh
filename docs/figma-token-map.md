@@ -1,15 +1,10 @@
-# Token Figma đã đối chiếu
+# Đối chiếu màu giao diện với CSS
 
-Page 4 `6:5681`; các biến nằm trong `frontend/src/appearance.css`. Giá trị tối bám thiết kế; biến sáng là bản thích nghi để duy trì chế độ sáng của ứng dụng.
+Khi đối chiếu bản vẽ, dùng vai trò của thành phần để tra biến trong [tokens.css](../frontend/src/tokens.css). [Bảng màu hiện hành](../design.md) ghi giá trị ở cả hai chế độ. Tên lớp trong bản vẽ có thể khác tên biến trong mã nguồn.
 
-| FigmaName         | ref                     |
-| ----------------- | ----------------------- |
-| Surface/Content   | var(--glass-content)    |
-| Surface/Chrome    | var(--glass-chrome)     |
-| Surface/Field     | var(--glass-field)      |
-| Text/Secondary    | var(--color-muted)      |
-| Text/On Accent    | var(--color-accent-ink) |
-| Edge/Hairline     | var(--glass-edge)       |
-| Dark/Accents/Mint | var(--color-accent)     |
-
-Content/Chrome dùng blur 17.2px/38.7px tương ứng radius Figma 40/90; viền sáng là gradient riêng trên lớp mask để giữ độ trong. Thanh độ rõ có giá trị 52–90%, mặc định 64%: alpha Content tối bằng giá trị chia 100, alpha Content sáng bằng 0.8 cộng giá trị đó nhân 0.2. Chrome có alpha riêng, không đổi theo slider. Xem [design hiện hành](../design.md) để biết font, theme và responsive áp dụng trong source.
+| Thành phần cần đối chiếu        | Biến CSS                               |
+| ------------------------------- | -------------------------------------- |
+| Nền trang và thẻ                | `--color-paper`, `--color-card`        |
+| Nội dung chính và thông tin phụ | `--color-ink`, `--color-muted`         |
+| Nút chính và chữ trên nút       | `--color-accent`, `--color-accent-ink` |
+| Viền phân cách và viền lấy nét  | `--color-rule`, `--color-focus`        |

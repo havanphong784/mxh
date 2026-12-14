@@ -1,8 +1,8 @@
 # 10. Frontend, trạng thái và thiết kế giao diện
 
-Đối chiếu nền tảng **05/12/2026**; cập nhật entry, theme, bố cục và cá nhân hóa theo source ngày **10/12/2026**. React SPA + TypeScript + Vite; frontend không import backend source và không dùng Next.js router, TanStack Query, Zustand hay Axios. Request/response được định nghĩa cục bộ, backend là nguồn sự thật.
+Bản kiểm kê ban đầu được lập ngày **05/12/2026**. Phần giao diện được đối chiếu lại ngày **14/12/2026**. Ứng dụng React và TypeScript chạy trên Vite. Mỗi nhóm màn hình khai báo kiểu dữ liệu nhận từ API. Máy chủ xác định quyền truy cập và kết quả lưu. Xem [hướng dẫn chạy](../../frontend/README.md) và [bố cục theo kích thước màn hình](../../design.md).
 
-## 1. Entry và cấu trúc
+## 1. Điểm khởi tạo và cấu trúc mã nguồn
 
 | File / vùng                                             | Trách nhiệm                                                               |
 | ------------------------------------------------------- | ------------------------------------------------------------------------- |
@@ -24,7 +24,7 @@
 
 Các file còn lại được truy vết trong [kiểm kê](reference/files.md).
 
-## 2. Toàn bộ nhóm route giao diện
+## 2. Đường dẫn và quyền truy cập
 
 | URL chuẩn                                                         | Nhóm    | Riêng tư | Nội dung                                         |
 | ----------------------------------------------------------------- | ------- | -------- | ------------------------------------------------ |
@@ -38,7 +38,7 @@ Các file còn lại được truy vết trong [kiểm kê](reference/files.md).
 | /people?q=...                                                     | people  | Không    | Tìm và gợi ý thành viên                          |
 | /profile/{username}                                               | people  | Không    | Hồ sơ và timeline                                |
 | /profile/{username}/followers, /following                         | people  | Không    | Danh sách quan hệ                                |
-| /settings                                                         | people  | Có       | Profile/password và cá nhân hóa giao diện        |
+| /settings                                                         | people  | Có       | Profile/password                                 |
 | /notifications                                                    | inbox   | Có       | Notification center                              |
 | /messages, /messages/{id}                                         | inbox   | Có       | Danh sách/direct thread; ?to={userId} mở compose |
 | URL không khớp                                                    | missing | Không    | Không tìm thấy trang                             |
@@ -51,7 +51,7 @@ safeReturn chỉ cho đường dẫn nội bộ phù hợp, loại //, backslash
 
 ```mermaid
 flowchart LR
-  HTML["index.html: theme và root"] --> Main["main.tsx: AppearanceProvider, style.css, appearance.css"]
+  HTML["index.html: theme và root"] --> Main["main.tsx: createRoot, style.css"]
   Main --> App["App: phiên và History API"]
   App --> Route["resolveRoute / safeReturn"]
   Route --> Auth["Auth: form tài khoản"]
@@ -137,38 +137,31 @@ Message draft so sánh body đã trim và JSON của **toàn bộ mảng metadat
 
 Key draft tách tài khoản/ngữ cảnh nhưng logout không quét xóa toàn bộ text trong sessionStorage. Tránh hiểu việc dựng lại shell là xóa storage. Nguồn: [Composer](../../frontend/src/social/composer.tsx), [PostCard](../../frontend/src/social/post.tsx), [people](../../frontend/src/people/index.tsx), [messageDraft](../../frontend/src/inbox/model.ts), [Thread](../../frontend/src/inbox/thread.tsx), [useMessageMedia](../../frontend/src/inbox/use-message-media.ts). Xem [09](09-nhan-tin-va-media.md) cho giới hạn media và ranh giới server xác minh; giới hạn privacy tại [16](16-gioi-han-va-huong-phat-trien.md).
 
-## 5. Theme, typography và CSS
+## 5. Màu sắc, chữ và bố cục
 
-Phần này đối chiếu ngày **10/12/2026** với giao diện Liquid Glass. [Design hiện hành](../../design.md) ghi chi tiết token, font, responsive và cách kiểm chứng. Palette trung tính/Noto Sans trong CSS nền vẫn có trong source nhưng được lớp appearance ghi đè.
+[Trang HTML](../../frontend/index.html) đọc `mxh:theme` trước khi React hiển thị nội dung. Nếu người dùng chưa chọn sáng hoặc tối, trang theo thiết bị. [ThemeToggle](../../frontend/src/theme.tsx) lưu lựa chọn trong `localStorage`. Khi một thẻ khác thay đổi giá trị, `syncTheme` cập nhật cả màu nền trang và màu thanh trình duyệt. Nếu trình duyệt chặn lưu trữ, nút chuyển chế độ vẫn hoạt động trong trang đang mở.
 
-[main.tsx](../../frontend/src/main.tsx) nạp [style.css](../../frontend/src/style.css) rồi [appearance.css](../../frontend/src/appearance.css). Style import [tokens.css](../../frontend/src/tokens.css) và [base.css](../../frontend/src/base.css); feature có CSS riêng. Appearance áp vật liệu kính, font Inter và layout bằng token/selector ưu tiên hơn; cần đọc cascade cuối cùng để xác định giá trị thực tế. Alias --paper, --green, --accent và --display tiếp tục dùng vai trò chung.
+[main.tsx](../../frontend/src/main.tsx) nạp [style.css](../../frontend/src/style.css). Tệp này dùng các biến trong [tokens.css](../../frontend/src/tokens.css) và quy tắc chung ở [base.css](../../frontend/src/base.css). Mỗi nhóm màn hình nạp thêm CSS riêng. Khi kiểm tra một thành phần, xem giá trị cuối cùng trên trình duyệt vì quy tắc ở từng màn hình có thể thay đổi kích thước và viền lấy nét.
 
-Giao diện có nền ảnh/video toàn màn hình và card kính mờ. Content blur 17.2px; rail, thẻ cá nhân hóa và dock mobile blur 38.7px, kèm viền gradient/mask và bóng đổ. Khi thiếu backdrop-filter, content/chrome dùng nền đặc. Token nền sáng/tối là #e7eef5 / #09121f, chữ #132a37 / #ffffff, accent #006e65 / #00dac3. Font chính Inter variable được preload và phục vụ cục bộ, Noto Sans là fallback; giấy phép nằm tại [Inter-OFL.txt](../../frontend/public/fonts/Inter-OFL.txt) và [OFL.txt](../../frontend/public/fonts/OFL.txt).
+Phông Noto Sans có ba độ đậm 400, 500 và 600, được phục vụ từ [thư mục phông chữ](../../frontend/public/fonts/) theo [giấy phép OFL](../../frontend/public/fonts/OFL.txt). Trang tải trước bản 500. Nội dung bài viết dùng cỡ 16 px với chiều cao dòng 1,65. Tiêu đề trang thường dùng 24 px, tiêu đề biểu mẫu xác thực dùng 32 px. Xem [bảng màu sáng và tối](../../design.md) và [ảnh chụp các màn hình](../03-frontend-ui.md).
 
-[Script head](../../frontend/index.html) và [theme.tsx](../../frontend/src/theme.tsx) mặc định tối khi thiếu lựa chọn hợp lệ hoặc storage bị chặn. Ba lựa chọn Tối/Sáng/Theo thiết bị lưu dưới mxh:theme trong localStorage; chỉ Theo thiết bị mới theo color scheme hệ điều hành. Nút theme chuyển sáng/tối; useSyncExternalStore và storage event đồng bộ lựa chọn. Meta theme-color dùng #09121f hoặc #e7eef5 theo theme.
+| Vùng giao diện                                   | Điều kiện     | Thay đổi                                                                                                              |
+| ------------------------------------------------ | ------------- | --------------------------------------------------------------------------------------------------------------------- |
+| [Khung trang](../../frontend/src/app.tsx)        | Từ 1.180 px   | Trong khung tối đa 1.360 px, thanh bên chiếm 208 px, cột gợi ý chiếm 280 px và nội dung dùng phần còn lại.            |
+| Trang chính                                      | 961–1.179 px  | Ẩn gợi ý, đưa ô tìm kiếm lên trên nội dung.                                                                           |
+| Thanh điều hướng                                 | 731–960 px    | Thu thanh bên còn 72 px. Biểu tượng vẫn có nhãn dành cho trình đọc màn hình.                                          |
+| Thanh điều hướng                                 | Tối đa 730 px | Chuyển xuống đáy, gom thao tác phụ vào mục Thêm và chừa vùng an toàn cho thiết bị.                                    |
+| [Tin nhắn](../../frontend/src/inbox/inbox.css)   | Tối đa 58 rem | Mở hội thoại thì ẩn danh sách. Khi chiều rộng còn 35 rem trở xuống, vùng lịch sử thu gọn và ô nhập dùng cỡ chữ 1 rem. |
+| [Bài viết](../../frontend/src/social/social.css) | Tối đa 520 px | Giảm khoảng đệm và thu nhỏ tiêu đề còn 22 px.                                                                         |
+| [Hồ sơ](../../frontend/src/people/people.css)    | Tối đa 480 px | Xếp bộ chọn ảnh đại diện và ảnh bìa thành một cột.                                                                    |
 
-[AppearanceProvider](../../frontend/src/appearance.tsx) bao quanh App, áp cả trang auth. Thung lũng là ảnh tĩnh mặc định; Pearl/Ember có WebP và MP4. /settings#appearance có lựa chọn nền, theme, ảnh/video riêng, chuyển động, giảm chuyển động và slider độ rõ 52–90% (mặc định 64%). Thẻ sidebar cho đổi nhanh nền sẵn và mở phần cài đặt này.
+Trang `/messages` dùng khung rộng dành cho hộp thư, kể cả khi mở một hội thoại cụ thể. Trang `/notifications` vẫn dùng khung thông thường. Khi kiểm tra màn hình trung bình, cần thử riêng ngưỡng đổi bố cục hộp thư và ngưỡng đổi thanh điều hướng.
 
-Preference lưu dưới mxh:appearance trong localStorage và đồng bộ giữa tab. File nền riêng tối đa 80 MiB, lưu trong IndexedDB mxh-appearance/store media; không gửi lên backend. Chấp nhận JPG/PNG/WebP/AVIF hoặc MP4/WebM/MOV; video tạo poster WebP cục bộ. Khi nền riêng chưa sẵn sàng, dùng ảnh Thung lũng. --glass-opacity bằng slider chia 100; alpha content tối dùng trực tiếp giá trị này, alpha sáng bằng 0.8 + giá trị × 0.2.
+## 6. Khả năng tiếp cận và kiểm thử
 
-Video dừng khi tab ẩn, tắt chuyển động hoặc giảm chuyển động; prefers-reduced-motion của hệ điều hành được ưu tiên. Root data-reduced-motion còn rút ngắn transition/animation và tắt cuộn mượt. Nền riêng và các preference dùng theo trình duyệt/origin, không có đồng bộ tài khoản qua server.
+Dùng phím Tab để kiểm tra liên kết bỏ qua điều hướng, viền lấy nét, nhãn biểu mẫu và các nút chỉ có biểu tượng. Trong trình xem ảnh tin nhắn, phím mũi tên chuyển ảnh, Escape đóng hộp thoại và trả tiêu điểm về nút đã mở. Kiểm tra thông báo tải, trạng thái trống và nút thử lại khi mất kết nối. Một số lỗi tải số lượng chưa đọc được xử lý riêng trong khung trang như mô tả ở mục 3.
 
-Bố cục áp dụng trong appearance.css:
-
-- Desktop: workspace tối đa 1440px, rail 232px, stream linh hoạt và sidebar gợi ý 288px, gap cột 24px. Header tìm kiếm/theme/profile nằm trên stream; feed thêm tiêu đề và liên kết Dành cho bạn/Đang theo dõi.
-- Dưới 1180px: ẩn sidebar gợi ý, body một cột, padding workspace 32px 24px.
-- Từ 731 đến 960px: rail 88px với chữ điều hướng ẩn thị giác theo CSS nền.
-- Tối đa 730px: ẩn rail, padding ngang 16px, dock nổi 72px có menu Thêm và safe-area. Ô soạn feed thu gọn, mở textarea có focus khi bấm.
-- /messages bỏ sidebar gợi ý, body một cột rộng; /notifications vẫn dùng shell thường. Inbox giữ breakpoint riêng ở 58rem và 35rem.
-- Đăng nhập dùng card kính giữa trang tối đa 460px; các form auth còn lại giữ vùng câu chuyện. Mobile gate-story dùng glass-chrome.
-
-Typography chính: feed heading 34px/41px ở desktop, 28px/34px mobile; social heading 28px/34px, mobile 24px; nội dung bài social 17px/22px; tiêu đề đăng nhập 28px; nhãn dock 11px/13px. Radius token card/stock/input là 26/20/16px; từng selector có thể chọn riêng, như bài viết 20px và dock 38px. Giá trị CSS có thể khác token nền, nên không dùng bảng typography cũ làm hiện trạng.
-
-## 6. Khả năng tiếp cận và trạng thái
-
-Có skip link, label form, aria-pressed cho toggle, vùng aria-live/status/alert, focus-visible, nhãn icon, disabled khi bận và reduced-motion trong source. Viewer ảnh dùng native dialog, trái/phải để chuyển ảnh, Escape/Đóng để đóng và trả focus về nút mở. Các màn hình có trạng thái empty/loading/error và thao tác thử lại theo từng luồng; shell unread có ngoại lệ bỏ qua lỗi như mục 3. Ảnh social có ưu tiên/lazy theo vị trí, message media giữ width/height và lazy load. Alt dạng “Ảnh 1” là nhãn thứ tự, không phải mô tả nội dung ảnh đầy đủ.
-
-Các kiểm tra dưới đây **có trong source**. Lượt cập nhật tài liệu ngày 10/12/2026 không chạy lại browser suite; kết quả trong plan 6 là bằng chứng lịch sử:
+Ngày 14/12/2026, 66 kiểm thử frontend và các bộ `test:browser`, `test:appearance`, `test:live` đều đạt trên bản giao diện khôi phục. Kịch bản hai tài khoản dùng PostgreSQL cục bộ với dữ liệu mẫu. Lần chạy này không gửi ảnh lên Cloudinary thật.
 
 | Lệnh / nguồn                                                                                                                                                                                                                                                                | Phạm vi bằng chứng nếu chạy đạt                                                                                                                                                                    |
 | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -176,11 +169,9 @@ Các kiểm tra dưới đây **có trong source**. Lượt cập nhật tài li
 | Cùng unit command — [inbox](../../frontend/checks/inbox.test.ts), [media](../../frontend/checks/inbox-media.test.ts), [typing](../../frontend/checks/typing.test.ts), [realtime](../../frontend/checks/realtime.test.ts)                                                    | Pagination/reload window, ordered media intent, typing heartbeat/TTL/multi-stream và recovery/dispose; không render toàn bộ UI                                                                     |
 | `npm run test:browser -w frontend` — [browser](../../frontend/checks/browser.test.mjs), [auth helper](../../frontend/checks/auth-browser.mjs), [inbox helper](../../frontend/checks/inbox-browser.mjs), [inbox browser tests](../../frontend/checks/inbox-browser.test.mjs) | Chromium với REST/socket/cloud fixtures; navigation/session/race, forms, inbox/media/retry/viewer/typing theo kịch bản; không chứng minh cloud thật                                                |
 | `npm run test:appearance -w frontend` — [appearance](../../frontend/checks/appearance.test.mjs)                                                                                                                                                                             | Fixture feed, font glyph tiếng Việt qua CDP, icon toggle, theme persistence/cross-tab/system, focus/reduced motion; viewport 1920/1440/960/390/320 theo kịch bản, heading people/messages 1440/390 |
-| `npm run test:live -w frontend` — [live](../../frontend/checks/live.test.mjs)                                                                                                                                                                                               | Backend/database thật, có ghi dữ liệu; cloud thật là chế độ opt-in riêng trong [README](../../frontend/README.md), không chạy để biên soạn                                                         |
+| `npm run test:live -w frontend` — [live](../../frontend/checks/live.test.mjs)                                                                                                                                                                                               | Hai tài khoản trên máy chủ cục bộ có ghi dữ liệu. Xem [cách bật kiểm thử ảnh](../../frontend/README.md).                                                                                           |
 
-Bộ [Liquid Glass](../../frontend/checks/liquid-glass.test.mjs) chạy riêng bằng npm run test:glass -w frontend khi có Vite/Chromium; kiểm picker, reload/cross-tab, nền riêng, video/poster, giảm chuyển động, anchor cài đặt, slider và bố cục 320–1920px bằng API fixture.
-
-Appearance kiểm năm cặp token chữ/nền với ngưỡng 4.5; không phải mọi tổ hợp CSS, mọi màn hình/trạng thái hoặc chứng nhận WCAG. Không có nghiệm thu thị giác mới trong lượt này. `light-dark()`, `:has()`, native dialog và các API coordination cần trình duyệt phù hợp; thiếu BroadcastChannel/Web Locks có thể phải login lại. Xem [12](12-kiem-thu-va-chat-luong.md) và [16](16-gioi-han-va-huong-phat-trien.md).
+Bộ `test:appearance` kiểm tra năm cặp màu chữ và nền theo ngưỡng tương phản 4,5. Kết quả chỉ bao phủ các cặp màu và trạng thái đã thử. Khi đánh giá khả năng tiếp cận, cần kiểm tra thêm nội dung ảnh, vì nhãn theo thứ tự như “Ảnh 1” chưa mô tả nội dung. Xem [phạm vi kiểm thử](12-kiem-thu-va-chat-luong.md) và [các giới hạn](16-gioi-han-va-huong-phat-trien.md).
 
 ## 7. Nguồn và cập nhật
 

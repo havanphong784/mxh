@@ -96,42 +96,31 @@ export function Auth({
   }
 
   return (
-    <div className={login ? "gate-page gate-login" : "gate-page"}>
-      {!login && (
-        <header className="gate-head">
-          <Logo />
-          <div className="gate-head-actions">
-            <ThemeToggle />
-            <a className="text-link" href="/explore">
-              Khám phá bài viết <Icon name="arrow" size={17} />
-            </a>
-          </div>
-        </header>
-      )}
+    <div className="gate-page">
+      <header className="gate-head">
+        <Logo />
+        <div className="gate-head-actions">
+          <ThemeToggle />
+          <a className="text-link" href="/explore">
+            Khám phá bài viết <Icon name="arrow" size={17} />
+          </a>
+        </div>
+      </header>
       <main id="noi-dung" className="gate-main" tabIndex={-1}>
-        {!login && (
-          <aside className="gate-story">
-            <div>
-              <p className="story-title">
-                Một chỗ để <br />
-                trò chuyện<span>.</span>
-              </p>
-              <p>
-                Đọc điều bạn quan tâm. Viết điều bạn muốn chia sẻ. Nối tiếp câu chuyện trong tin
-                nhắn.
-              </p>
-            </div>
-          </aside>
-        )}
+        <aside className="gate-story">
+          <div>
+            <p className="story-title">
+              Một chỗ để <br />
+              trò chuyện<span>.</span>
+            </p>
+            <p>
+              Đọc điều bạn quan tâm. Viết điều bạn muốn chia sẻ. Nối tiếp câu chuyện trong tin nhắn.
+            </p>
+          </div>
+        </aside>
         <section className="gate-form">
-          {login && (
-            <div className="gate-login-brand">
-              <Logo />
-              <ThemeToggle />
-            </div>
-          )}
           <h1>{title}</h1>
-          {!login && <p className="gate-helper">{subtitle}</p>}
+          <p className="gate-helper">{subtitle}</p>
           {(message || params.get("reset") === "1") && (
             <p className="notice" role="status">
               {message || "Mật khẩu đã được cập nhật."}
@@ -257,12 +246,10 @@ export function Auth({
           </div>
         </section>
       </main>
-      {!login && (
-        <footer className="gate-caption">
-          <span>MXH</span>
-          <span>Mạng xã hội · Tiếng Việt</span>
-        </footer>
-      )}
+      <footer className="gate-caption">
+        <span>MXH</span>
+        <span>Mạng xã hội · Tiếng Việt</span>
+      </footer>
     </div>
   );
 }
