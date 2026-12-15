@@ -36,6 +36,9 @@ Thumbs.db
 /.worktrees/
 /.hallmark/
 /.docs/superpowers/
+/docs/analysis-design/
+/docs/analysis-source-first/
+/docs/superpowers/
 
 # Local Figma captures and generated results; retain Markdown reports.
 /.figwright/
@@ -45,3 +48,4 @@ Thumbs.db
 /output/
 /frontend/output/
 /reports/
+/.archify/
