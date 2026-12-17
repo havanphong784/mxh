@@ -109,6 +109,10 @@ Chỉ draft text được lưu sessionStorage theo mxh:draft:message:USER_ID:CON
 
 [MessageMedia viewer](../../frontend/src/inbox/message-media.tsx) hiển thị nhóm ảnh theo thứ tự; mở ảnh lớn, chuyển bằng trái/phải, đóng bằng Escape và trả focus về ảnh đã mở. [Danh sách hội thoại](../../frontend/src/inbox/index.tsx) ưu tiên body; tin chỉ ảnh dùng mô tả số ảnh và tiền tố người gửi phù hợp. Đây là hành vi từ source, không phải kết quả kiểm tra thị giác trong lượt này.
 
+## Liên kết web trong tin nhắn — bổ sung 17/12/2026
+
+[Thread](../../frontend/src/inbox/thread.tsx) dùng [LinkedText/LinkPreview](../../frontend/src/links/preview.tsx) cho nội dung tin và ô soạn. Link đầu có thẻ metadata; tin đã xóa không giữ thẻ cũ. Gửi tin vẫn dùng `body/clientMessageId/media` hiện có; không thêm loại tin hoặc ghi thumbnail vào MessageMedia. Lịch sử được dựng thẻ khi đọc lại, không cần event realtime metadata riêng. ResizeObserver theo kích thước danh sách chỉ cuộn theo khi người đọc đang ở cuối. Xem [API/cache và giới hạn](link-previews.md).
+
 ## Cleanup ảnh chưa gắn: khóa, reservation và retry
 
 [Script](../../backend/src/scripts/purge-message-media.ts) được khai báo bởi [backend/package.json](../../backend/package.json) dưới tên purge:message-media. Mặc định dry-run; --apply mới xóa. **Ngay cả dry-run cũng khởi tạo app/DB và liệt kê Cloudinary**, nên không chạy để viết tài liệu này. Ví dụ lệnh cho vận hành trong môi trường đã chuẩn bị, không phải lệnh đã thực thi ở đây:

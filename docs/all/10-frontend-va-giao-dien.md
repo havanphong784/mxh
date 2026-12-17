@@ -137,6 +137,12 @@ Message draft so sánh body đã trim và JSON của **toàn bộ mảng metadat
 
 Key draft tách tài khoản/ngữ cảnh nhưng logout không quét xóa toàn bộ text trong sessionStorage. Tránh hiểu việc dựng lại shell là xóa storage. Nguồn: [Composer](../../frontend/src/social/composer.tsx), [PostCard](../../frontend/src/social/post.tsx), [people](../../frontend/src/people/index.tsx), [messageDraft](../../frontend/src/inbox/model.ts), [Thread](../../frontend/src/inbox/thread.tsx), [useMessageMedia](../../frontend/src/inbox/use-message-media.ts). Xem [09](09-nhan-tin-va-media.md) cho giới hạn media và ranh giới server xác minh; giới hạn privacy tại [16](16-gioi-han-va-huong-phat-trien.md).
 
+### Thẻ liên kết dùng chung — bổ sung 17/12/2026
+
+[links/model.ts](../../frontend/src/links/model.ts) tách URL/dấu câu, chuẩn hóa `www.` và chọn link đầu. [links/preview.tsx](../../frontend/src/links/preview.tsx) cung cấp LinkedText/LinkPreview cho PostCard, bài quote, Composer, EditPost và Thread. [preview.css](../../frontend/src/links/preview.css) dùng token giao diện hiện có, có kích thước riêng cho bong bóng chat.
+
+Component chờ 450 ms, chỉ tải khi gần viewport qua IntersectionObserver (đệm 200 px), dùng Promise cache tối đa 200 mục/1 phút. Cleanup bỏ timer và kết quả cũ; request đã bắt đầu có thể tiếp tục để dùng chung. API lỗi hoặc preview null hiện tên miền; ảnh lỗi được ẩn. Thẻ giữ href URL gốc, mở tab mới với `noopener noreferrer`; ảnh dùng `referrerPolicy="no-referrer"`. Thread theo dõi thay đổi chiều cao để giữ cuối hội thoại khi người đọc đang ở cuối. [Luồng đầy đủ](link-previews.md).
+
 ## 5. Màu sắc, chữ và bố cục
 
 [Trang HTML](../../frontend/index.html) đọc `mxh:theme` trước khi React hiển thị nội dung. Nếu người dùng chưa chọn sáng hoặc tối, trang theo thiết bị. [ThemeToggle](../../frontend/src/theme.tsx) lưu lựa chọn trong `localStorage`. Khi một thẻ khác thay đổi giá trị, `syncTheme` cập nhật cả màu nền trang và màu thanh trình duyệt. Nếu trình duyệt chặn lưu trữ, nút chuyển chế độ vẫn hoạt động trong trang đang mở.

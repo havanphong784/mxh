@@ -4,7 +4,7 @@ Ngày đối chiếu source: **05/12/2026**. Đây là mô tả tĩnh của chec
 
 ## Quy ước chung
 
-[Bootstrap](../../backend/src/index.ts) đặt prefix /api/v1 cho toàn bộ **53 route**, kể cả health. Request/response dùng JSON; response thành công trả trực tiếp DTO, không có envelope chung. DELETE 204 không có body. POST không có HttpCode trả 201 theo mặc định Nest; điều này áp dụng cả mở lại hội thoại trực tiếp và xin chữ ký ảnh hội thoại.
+[Bootstrap](../../backend/src/index.ts) đặt prefix /api/v1 cho toàn bộ **54 route**, kể cả health. Request/response dùng JSON; response thành công trả trực tiếp DTO, không có envelope chung. DELETE 204 không có body. POST không có HttpCode trả 201 theo mặc định Nest; điều này áp dụng cả mở lại hội thoại trực tiếp và xin chữ ký ảnh hội thoại.
 
 ValidationPipe bật transform, whitelist và forbidNonWhitelisted: thuộc tính không khai báo bị từ chối 400; query số được chuyển bằng Type(Number) tại DTO. Param id/username chỉ nhận string, không có pipe CUID/UUID. Trường tùy chọn theo IsOptional có thể bỏ qua kiểm tra khi null; quy tắc service vẫn quyết định có chấp nhận nghiệp vụ hay không. Không xem interface TypeScript output là bộ kiểm tra response runtime.
 
@@ -104,6 +104,18 @@ Nguồn: [MessagingController](../../backend/src/messaging/messaging.controller.
 | GET    | /api/v1/media/upload-signature                   | 200               | J     | 25   | UploadQuery → UploadSignature                                    |
 
 POST direct tạo hoặc trả lại cùng hội thoại cho cặp user nhưng đều 201. Gửi lại clientMessageId đã tồn tại cũng trả Message với 201. Chữ ký ảnh hội thoại chỉ được cấp sau kiểm tra membership. API chữ ký chung không nhận folder=messages. Không có route HTTP sửa/xóa message, tạo nhóm, xóa hội thoại hoặc danh sách phiên trong các controller hiện tại.
+
+### Xem trước liên kết web
+
+Cập nhật **17/12/2026**. Nguồn: [LinksController và query DTO](../../backend/src/links/links.controller.ts), [LinksService](../../backend/src/links/links.service.ts), [bộ tải/parser](../../backend/src/links/link-preview.ts).
+
+| Method | Path chính xác        | Status thành công | Guard | Rate | Input → output                                      |
+| ------ | --------------------- | ----------------- | ----- | ---- | --------------------------------------------------- |
+| GET    | /api/v1/links/preview | 200               | —     | 120  | LinkPreviewQuery → {preview: LinkPreview hoặc null} |
+
+`LinkPreviewQuery.url` bắt buộc là string tối đa 2.048 ký tự, URL HTTP(S) đầy đủ; frontend đổi `www.` thành HTTPS. Query thiếu/sai kiểu/quá dài hoặc thuộc tính không khai báo trả 400. URL bị chính sách mạng từ chối, lỗi tải/parse, timeout hoặc hết suất tải đồng thời trả 200 với `preview=null`; throttle trả 429. Endpoint công khai phục vụ cả khách đọc bài công khai, không cấp quyền truy cập bài/tin.
+
+`LinkPreview` gồm `url`, `title`, `description`, `image`, `siteName`; `description`/`image` nullable. `url` là đích sau chuyển hướng, bỏ fragment. Frontend giữ URL gốc để mở thẻ. Không thêm trường metadata vào response Post/Message hoặc payload Socket.IO. Ví dụ gọi, cache và giới hạn tại [chuyên đề liên kết web](link-previews.md).
 
 ## Input DTO
 
@@ -260,6 +272,6 @@ Ví dụ một trang notification rỗng là {"data":[],"nextCursor":null,"hasMo
 
 ## Nguồn và cách cập nhật
 
-Bảng route được đối chiếu cả bảy controller; input theo class DTO, output theo mapper/service, lỗi theo filter và quyền theo service/repository. [Báo cáo kiểm chứng](verification/api-realtime-review.md) ghi phạm vi lệnh đã chạy. Tài liệu cũ [quy ước](../04-conventions.md) và [backend](../02-backend-db.md) chỉ dùng làm bối cảnh nếu khác source.
+Bảng route được đối chiếu cả tám controller (bổ sung LinksController ngày 17/12/2026); input theo class DTO, output theo mapper/service, lỗi theo filter và quyền theo service/repository. [Báo cáo kiểm chứng](verification/api-realtime-review.md) ghi phạm vi lệnh đã chạy. Tài liệu cũ [quy ước](../04-conventions.md) và [backend](../02-backend-db.md) chỉ dùng làm bối cảnh nếu khác source.
 
 Khi thêm/sửa route: cập nhật hàng method/path/status (phân biệt HttpCode với mặc định POST), guard cấp lớp/phương thức, throttle, DTO/query và schema trả về; so service/repository cho quyền/transaction/nhánh lỗi, client cho tên trường; so lại số route với controller và kiểm tra liên kết. Không sửa ngày đối chiếu thành ngày nghiệm thu khi chưa gọi API/kiểm thử. Bổ sung kiểm thử phù hợp theo quy trình chất lượng của repo trước khi tuyên bố hành vi runtime đã đạt.

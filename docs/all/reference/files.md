@@ -4,7 +4,7 @@ Kiểm kê đường dẫn ngày **05/12/2026**; mỗi dòng có vai trò và t�
 
 Bộ docs/all có [mục lục](../README.md), [plans](../plans/README.md) và [báo cáo](../verification/2026-12-05-documentation-review.md); không đưa các đầu ra này vào kiểm kê nguồn để tránh vòng lặp khi sinh lại.
 
-Tổng **276 file nguồn/tài sản**. Bao gồm untracked có sẵn; không khẳng định mọi file đã commit.
+Kiểm kê ban đầu ngày 05/12/2026 gồm **276 file nguồn/tài sản**; phần bổ sung có ngày ở cuối ghi riêng file mới, không phải tái kiểm kê toàn repository. Bao gồm untracked có sẵn; không khẳng định mọi file đã commit.
 
 | Nhóm     | Số file |
 | -------- | ------- |
@@ -330,3 +330,20 @@ Tổng **276 file nguồn/tài sản**. Bao gồm untracked có sẵn; không kh
 ## Cập nhật
 
 Sinh lại khi thêm/xóa/đổi tên file. Vai trò nhóm theo vị trí/tên; đọc source khi file đổi trách nhiệm, không dùng phân loại tự động thay review. Không mở .env thật để hoàn thiện kiểm kê. [15](../15-kiem-ke-va-truy-vet.md) ánh xạ tính năng, hợp đồng và kiểm thử.
+
+## Bổ sung chức năng liên kết web — 17/12/2026
+
+Bổ sung **10 file** của chức năng. Phần kiểm kê ban đầu ở trên giữ mốc 05/12/2026; các file/tài sản khác chưa được tái kiểm kê trong lần này. [Chuyên đề](../link-previews.md).
+
+| File                                                                                    | Vai trò                                          | Tài liệu sở hữu                     |
+| --------------------------------------------------------------------------------------- | ------------------------------------------------ | ----------------------------------- |
+| [backend/src/links/link-preview.ts](../../../backend/src/links/link-preview.ts)         | API/service/bộ tải metadata                      | [Liên kết web](../link-previews.md) |
+| [backend/src/links/links.controller.ts](../../../backend/src/links/links.controller.ts) | API/service/bộ tải metadata                      | [Liên kết web](../link-previews.md) |
+| [backend/src/links/links.module.ts](../../../backend/src/links/links.module.ts)         | API/service/bộ tải metadata                      | [Liên kết web](../link-previews.md) |
+| [backend/src/links/links.service.ts](../../../backend/src/links/links.service.ts)       | API/service/bộ tải metadata                      | [Liên kết web](../link-previews.md) |
+| [backend/src/links/links.test.ts](../../../backend/src/links/links.test.ts)             | Kiểm thử URL/metadata/cache hoặc browser fixture | [Liên kết web](../link-previews.md) |
+| [frontend/checks/links-browser.mjs](../../../frontend/checks/links-browser.mjs)         | Kiểm thử URL/metadata/cache hoặc browser fixture | [Liên kết web](../link-previews.md) |
+| [frontend/checks/links.test.ts](../../../frontend/checks/links.test.ts)                 | Kiểm thử URL/metadata/cache hoặc browser fixture | [Liên kết web](../link-previews.md) |
+| [frontend/src/links/model.ts](../../../frontend/src/links/model.ts)                     | Tách URL, thẻ dùng chung và CSS                  | [Liên kết web](../link-previews.md) |
+| [frontend/src/links/preview.css](../../../frontend/src/links/preview.css)               | Tách URL, thẻ dùng chung và CSS                  | [Liên kết web](../link-previews.md) |
+| [frontend/src/links/preview.tsx](../../../frontend/src/links/preview.tsx)               | Tách URL, thẻ dùng chung và CSS                  | [Liên kết web](../link-previews.md) |

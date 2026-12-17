@@ -4,6 +4,8 @@ Ngày đối chiếu mã nguồn: **05/12/2026**. Phạm vi: repository MXH, g�
 
 Nội dung mô tả những gì tìm thấy trong source; kiến trúc đề xuất, kết quả kiểm thử lịch sử và hạ tầng chưa triển khai được ghi riêng. Xem [phương pháp và mức bằng chứng](00-pham-vi-va-phuong-phap.md).
 
+Cập nhật ngày **17/12/2026**: thêm [xem trước liên kết web](link-previews.md) cho bài viết/tin nhắn; đồng bộ API, bảo mật, frontend, kiểm thử và phụ lục công cụ. Ngày đối chiếu ban đầu ở trên vẫn áp dụng cho các phần không thuộc lần cập nhật này. [Phạm vi và kiểm chứng](verification/2026-12-17-link-previews.md).
+
 ## Đọc theo nhu cầu
 
 | Công việc                | Thứ tự gợi ý                                                                                            |
@@ -41,6 +43,8 @@ Nội dung mô tả những gì tìm thấy trong source; kiến trúc đề xu�
 | 17  | [Lịch sử thiết kế và quyết định](17-lich-su-thiet-ke-va-quyet-dinh.md) | Spec/plan/review cũ và phương án chưa thực hiện     |
 
 ## Tham chiếu và kế hoạch
+
+- [Xem trước liên kết web](link-previews.md): hành vi, metadata, API, cache, giới hạn mạng và xử lý lỗi YouTube.
 
 - [8 plan nội dung và quy trình thu thập](plans/README.md), chia thành các đầu ra kiểm chứng riêng.
 - [Từ điển schema đầy đủ](reference/schema.md): mọi model, enum, trường, quan hệ và chỉ mục khai báo.

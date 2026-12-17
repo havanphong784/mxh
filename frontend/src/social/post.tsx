@@ -1,6 +1,7 @@
 import type { FormEvent, ReactNode } from "react";
 import { useEffect, useRef, useState } from "react";
 import { api } from "../api";
+import { LinkedText, LinkPreview } from "../links/preview";
 import type { User } from "../session";
 import type { ActivePost, Post, PostChange, Toggle, Visibility } from "./model";
 import {
@@ -75,6 +76,7 @@ function EditPost({
           onChange={(event) => setText(event.currentTarget.value)}
         />
       </label>
+      <LinkPreview text={text} />
       <div className="social-compose-tools">
         <VisibilityPicker value={visibility} onChange={setVisibility} disabled={busy} />
         <span className="social-count" data-over={length > MAX_CONTENT}>
@@ -398,7 +400,12 @@ export function PostCard({ post, user, change, featured, threaded, priority }: C
                   <Icon name="reply" /> Đang trả lời một bài viết
                 </a>
               )}
-              {target.content && <p className="social-post-copy">{target.content}</p>}
+              {target.content && (
+                <p className="social-post-copy">
+                  <LinkedText text={target.content} />
+                </p>
+              )}
+              <LinkPreview text={target.content ?? ""} />
               <MediaView media={target.media} priority={priority} />
               {target.quotedPostId && (
                 <div className="social-quote">
@@ -410,7 +417,12 @@ export function PostCard({ post, user, change, featured, threaded, priority }: C
                           ? `${target.quotedPost.author.displayName} · @${target.quotedPost.author.username}`
                           : "Xem bài được trích dẫn"}
                       </a>
-                      {target.quotedPost.content && <p>{target.quotedPost.content}</p>}
+                      {target.quotedPost.content && (
+                        <p>
+                          <LinkedText text={target.quotedPost.content} />
+                        </p>
+                      )}
+                      <LinkPreview text={target.quotedPost.content ?? ""} />
                       <MediaView media={target.quotedPost.media} />
                     </>
                   ) : (

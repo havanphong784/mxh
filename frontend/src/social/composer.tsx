@@ -1,6 +1,7 @@
 import type { FormEvent } from "react";
 import { useEffect, useRef, useState } from "react";
 import { api } from "../api";
+import { LinkPreview } from "../links/preview";
 import type { User } from "../session";
 import type {
   CreateRequest,
@@ -264,6 +265,7 @@ export function Composer({
           disabled={Boolean(progress)}
         />
       </div>
+      <LinkPreview text={text} />
       {attachments.length > 0 && (
         <ul className="social-attachments" aria-label="Tệp đính kèm">
           {attachments.map((item) => (

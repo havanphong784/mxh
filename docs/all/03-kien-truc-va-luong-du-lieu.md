@@ -18,7 +18,7 @@ flowchart TB
   WS <-->|/socket.io| Proxy
   subgraph Backend[Một process backend NestJS]
     Fastify[Fastify: HTTP / cookie / CORS]
-    Modules[Auth / Users / Posts / Notifications / Messaging / Media]
+    Modules[Auth / Users / Posts / Notifications / Messaging / Media / Links]
     Bus[EventEmitter2]
     Listener[NotificationsListener]
     Gateway[EventsGateway và MessagingTypingGateway]
@@ -39,6 +39,8 @@ flowchart TB
   HTTP -->|Xin chữ ký qua REST| Proxy
   UI -->|Upload binary trực tiếp| Cloud[Cloudinary API / CDN]
   Modules -->|Metadata ảnh chat và xóa media| Cloud
+  Fastify --> Links[LinksService: kiểm URL/DNS và cache RAM]
+  Links -->|GET phần head HTML| Web[Website bên ngoài]
 ```
 
 - REST có prefix `/api/v1`; Socket.IO dùng namespace `/`, đường dẫn kết nối mặc định `/socket.io`. Gateway thuộc cùng backend, không phải dịch vụ riêng đã provision.
@@ -69,24 +71,28 @@ Nguồn: [manifest gốc](../../package.json), [backend manifest](../../backend/
 
 ## 3. Module, imports/exports và dữ liệu phụ trách
 
-| Module              | Import nghiệp vụ / hạ tầng đáng chú ý                                                                 | Thành phần được export                                       | Trách nhiệm và nguồn                                                                                                                                          |
-| ------------------- | ----------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| AppModule           | Config, EventEmitter, Prisma, Throttler; Auth, Users, Posts, Media, Gateway, Notifications, Messaging | Không khai báo export riêng                                  | Đăng ký global throttle/idempotency và health; [source](../../backend/src/app.module.ts)                                                                      |
-| PrismaModule        | Không import module nghiệp vụ; `@Global()`                                                            | `PrismaService`                                              | Client dùng chung, connect ở init/close ở destroy; [module](../../backend/src/prisma/prisma.module.ts), [service](../../backend/src/prisma/prisma.service.ts) |
-| UsersModule         | Auth, Media, Posts qua `forwardRef`                                                                   | `UsersService`, `UsersAuthService`                           | User/Follow/Session/OtpVerification qua repository nội bộ; [source](../../backend/src/users/users.module.ts)                                                  |
-| AuthModule          | Mail, Jwt, Users qua `forwardRef`                                                                     | AuthService, AccessSessionService, hai auth guard, JwtModule | Điều phối login/OTP/session; lưu dữ liệu qua facade Users; [source](../../backend/src/auth/auth.module.ts)                                                    |
-| PostsModule         | Media, Auth, Users qua `forwardRef`                                                                   | `PostsService`                                               | Post/PostMedia/PostLike/PostBookmark, quyền root và counters; [source](../../backend/src/posts/posts.module.ts)                                               |
-| NotificationsModule | Auth, Gateway, Users, Posts                                                                           | `NotificationsService`                                       | Notification, listener domain event và privacy projection; [source](../../backend/src/notifications/notifications.module.ts)                                  |
-| MessagingModule     | Auth, Gateway, Media                                                                                  | Không khai báo export                                        | Conversation/Participant/Message/MessageMedia/MessageMediaDeletion, typing; [source](../../backend/src/messaging/messaging.module.ts)                         |
-| GatewayModule       | Auth                                                                                                  | `EventsGateway`                                              | Handshake, room user, online map và ngắt socket theo phiên; [source](../../backend/src/gateway/gateway.module.ts)                                             |
-| MediaModule         | Auth qua `forwardRef`                                                                                 | `MediaService`                                               | Adapter Cloudinary, chữ ký/metadata/xóa; [source](../../backend/src/media/media.module.ts)                                                                    |
-| MailModule          | Không import module nghiệp vụ                                                                         | `MailService`                                                | Adapter Nodemailer; [source](../../backend/src/mail/mail.module.ts)                                                                                           |
+| Module              | Import nghiệp vụ / hạ tầng đáng chú ý                                                                        | Thành phần được export                                       | Trách nhiệm và nguồn                                                                                                                                          |
+| ------------------- | ------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| AppModule           | Config, EventEmitter, Prisma, Throttler; Auth, Users, Posts, Media, Gateway, Notifications, Messaging, Links | Không khai báo export riêng                                  | Đăng ký global throttle/idempotency và health; [source](../../backend/src/app.module.ts)                                                                      |
+| PrismaModule        | Không import module nghiệp vụ; `@Global()`                                                                   | `PrismaService`                                              | Client dùng chung, connect ở init/close ở destroy; [module](../../backend/src/prisma/prisma.module.ts), [service](../../backend/src/prisma/prisma.service.ts) |
+| UsersModule         | Auth, Media, Posts qua `forwardRef`                                                                          | `UsersService`, `UsersAuthService`                           | User/Follow/Session/OtpVerification qua repository nội bộ; [source](../../backend/src/users/users.module.ts)                                                  |
+| AuthModule          | Mail, Jwt, Users qua `forwardRef`                                                                            | AuthService, AccessSessionService, hai auth guard, JwtModule | Điều phối login/OTP/session; lưu dữ liệu qua facade Users; [source](../../backend/src/auth/auth.module.ts)                                                    |
+| PostsModule         | Media, Auth, Users qua `forwardRef`                                                                          | `PostsService`                                               | Post/PostMedia/PostLike/PostBookmark, quyền root và counters; [source](../../backend/src/posts/posts.module.ts)                                               |
+| NotificationsModule | Auth, Gateway, Users, Posts                                                                                  | `NotificationsService`                                       | Notification, listener domain event và privacy projection; [source](../../backend/src/notifications/notifications.module.ts)                                  |
+| MessagingModule     | Auth, Gateway, Media                                                                                         | Không khai báo export                                        | Conversation/Participant/Message/MessageMedia/MessageMediaDeletion, typing; [source](../../backend/src/messaging/messaging.module.ts)                         |
+| GatewayModule       | Auth                                                                                                         | `EventsGateway`                                              | Handshake, room user, online map và ngắt socket theo phiên; [source](../../backend/src/gateway/gateway.module.ts)                                             |
+| MediaModule         | Auth qua `forwardRef`                                                                                        | `MediaService`                                               | Adapter Cloudinary, chữ ký/metadata/xóa; [source](../../backend/src/media/media.module.ts)                                                                    |
+| MailModule          | Không import module nghiệp vụ                                                                                | `MailService`                                                | Adapter Nodemailer; [source](../../backend/src/mail/mail.module.ts)                                                                                           |
 
 Controller → service → repository → PrismaService là chiều truy cập chính. Repository không được export từ module. Ví dụ PostsService gọi UsersService để kiểm tài khoản/follow; Notifications gọi PostsService để kiểm quyền nội dung. UsersController gọi PostsService cho timeline; AuthService dùng UsersAuthService để không nhận passwordHash từ lookup facade. Mapper/projection trả ra thuộc từng miền, không có global success mapper.
 
 Bảng là phân trách nhiệm, không phải cơ chế cô lập DB bắt buộc: PrismaModule global cấp cùng client; repository có thể include quan hệ sang User và [MessagingRepository.findActiveUser](../../backend/src/messaging/messaging.repository.ts) đọc User trực tiếp. Vì thế không khẳng định “không có query chéo bảng”. `forwardRef` giải quyết các vòng DI thực có trong graph; chưa có bằng chứng module có thể tách thành microservice mà không đổi hợp đồng.
 
 Nguồn truy vết: [UsersAuthService](../../backend/src/users/users-auth.service.ts), [UsersController](../../backend/src/users/users.controller.ts), [PostsService](../../backend/src/posts/posts.service.ts), [test graph DI](../../backend/src/app.module.test.ts). Test graph dùng fixture và thay lifecycle DB; đọc test không chứng minh DB/cloud chạy được.
+
+### Bổ sung LinksModule — 17/12/2026
+
+[LinksModule](../../backend/src/links/links.module.ts) được AppModule import, cung cấp LinksController và LinksService nội bộ, không export provider và không truy cập Prisma. Frontend gọi API xem trước riêng khi thẻ gần vùng nhìn; backend kiểm URL/DNS, ghim IP rồi đọc HTML đến hết phần head. Luồng này độc lập transaction tạo/sửa bài và gửi tin; metadata lưu cache RAM, không thay schema. Dữ liệu lịch sử có link được dựng thẻ lúc đọc lại. Chi tiết [luồng và độ bền cache](link-previews.md).
 
 ## 4. Bootstrap và vòng đời HTTP
 

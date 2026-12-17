@@ -243,6 +243,10 @@ SMTP và Cloudinary không tham gia transaction PostgreSQL. Register hiện gử
 
 Nguồn: [AuthService](../../backend/src/auth/auth.service.ts), [UsersRepository](../../backend/src/users/users.repository.ts), [PostsRepository](../../backend/src/posts/posts.repository.ts), [MessagingService](../../backend/src/messaging/messaging.service.ts), [MessagingRepository](../../backend/src/messaging/messaging.repository.ts), [giới hạn](16-gioi-han-va-huong-phat-trien.md).
 
+## Xem trước liên kết web — bổ sung 17/12/2026
+
+[LinksController](../../backend/src/links/links.controller.ts) nhận URL, [LinksService](../../backend/src/links/links.service.ts) gộp lượt tải và cache, [fetchPreview/parsePreview](../../backend/src/links/link-preview.ts) xử lý mạng/HTML. Không có repository vì metadata chỉ nằm trong RAM. Post/Message vẫn lưu nội dung và media như trước, không gọi mạng để lấy metadata trong transaction. Cache thành công 1 giờ, thất bại 1 phút, tối đa 500 mục/8 URL đang tải trong mỗi process; khi hết suất mới, trả preview null. Xem [chuyên đề](link-previews.md) và [API](06-api-http.md).
+
 ## 11. Bằng chứng kiểm tra và cách cập nhật
 
 | Quy tắc cần giữ                                                                     | Test/source đã đọc để truy vết                                                                                                                                                                                                 | Mức bằng chứng lượt này                                         |

@@ -44,6 +44,10 @@ Không có role quản trị, OAuth, nhóm chat, cuộc gọi hoặc mã hóa đ
 
 Trải nghiệm chung có tiếng Việt, bố cục responsive, sáng/tối, bản nháp và viewer ảnh chat: [App](../../frontend/src/app.tsx), [ThemeToggle](../../frontend/src/theme.tsx), [Thread](../../frontend/src/inbox/thread.tsx), [10](10-frontend-va-giao-dien.md). Công cụ vận hành có health, request ID/log, lint/test/build/CI, seed/reconcile/purge; backup, metrics và lịch chạy cần chuẩn bị riêng theo [13](13-trien-khai-va-van-hanh.md).
 
+### Bổ sung chức năng ngày 17/12/2026: xem trước liên kết
+
+Bài viết/tin nhắn chứa HTTP(S) hoặc `www.` có thẻ cho link đầu tiên, cả khi soạn/sửa và khi đọc; các URL trong phần chữ mở được. Thẻ có tiêu đề, mô tả, ảnh và tên website khi metadata khả dụng; lỗi chỉ hiện tên miền và không chặn gửi. Chức năng mở rộng luồng bài viết/nhắn tin hiện có, không tự cấp thêm mã FR/UC cho bản thiết kế lịch sử. Nguồn: [LinkPreview](../../frontend/src/links/preview.tsx), [LinksController](../../backend/src/links/links.controller.ts); [chi tiết và tiêu chí kiểm thử](link-previews.md).
+
 ## 3. Bất biến nghiệp vụ
 
 - Danh tính thao tác lấy từ token đã kiểm tra session, không lấy userId tùy ý trong body.

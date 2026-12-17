@@ -126,6 +126,12 @@ Throttle mặc định 100/phút; auth write 3–5/phút, refresh 60; read thư�
 
 Nguồn: [MediaService](../../backend/src/media/media.service.ts), [MessageMediaService](../../backend/src/messaging/message-media.service.ts). Upload ký folder/timestamp; chữ ký cấp upload và chữ ký phản hồi public_id/version là hai thời điểm khác nhau. Không đưa CLOUDINARY_API_SECRET/JWT secret/COOKIE_SECRET vào VITE_* hoặc tài liệu. Cấu hình yêu cầu ở [env.validation.ts](../../backend/src/config/env.validation.ts); bootstrap kiểm tra COOKIE_SECRET ít nhất 32 ký tự. Lượt này không đọc .env thật và không xác nhận secret đang triển khai.
 
+## Xem trước URL bên ngoài — bổ sung 17/12/2026
+
+Endpoint `GET /api/v1/links/preview` công khai và chịu throttle 120 request/phút theo tracker hiện có. Bộ tải chỉ nhận HTTP(S), cổng 80/443, không có user/password; chặn IP nội bộ/đặc biệt, kiểm tất cả địa chỉ DNS và ghim địa chỉ kết nối. Mọi chuyển hướng kiểm lại đích, tối đa 3 lần trong hạn tổng 6 giây. Chỉ đọc tối đa 1 MiB đến hết head HTML; không chạy JavaScript hay chuyển cookie/token MXH tới website.
+
+Ảnh được browser tải trực tiếp với `no-referrer`, không được backend proxy hoặc xác minh DNS như trang HTML; máy chủ ảnh có thể biết IP người xem. Metadata không chứng minh quyền truy cập trang đích. Nguồn: [bộ tải](../../backend/src/links/link-preview.ts), [component](../../frontend/src/links/preview.tsx), [chi tiết ranh giới tin cậy](link-previews.md).
+
 ## Kiểm chứng và cách cập nhật
 
 Đã đọc controller/service/repository/guards, DTO, bootstrap, client và các ca trong [auth tests](../../backend/src/auth/auth.service.test.ts), [access-session tests](../../backend/src/auth/access-session.service.test.ts), [controller tests](../../backend/src/auth/auth.controller.test.ts), [privacy tests](../../backend/src/notifications/notifications.privacy.test.ts), [media tests](../../backend/src/media/media.service.test.ts). Việc có test trong source không đồng nghĩa đã chạy lại; xem [báo cáo](verification/api-realtime-review.md).

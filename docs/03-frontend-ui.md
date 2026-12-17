@@ -21,6 +21,20 @@ Trình soạn cho phép nhập tối đa 2.000 ký tự. Thành viên chọn Cô
 
 Trình duyệt lưu phần chữ trong `sessionStorage` theo tài khoản và ngữ cảnh. Bản nháp trả lời tách theo bài cha, bản nháp tin nhắn tách theo hội thoại. Sau khi tải lại trang, người dùng chọn lại tệp đính kèm. Khi gửi lại cùng tin sau khi mất phản hồi, ứng dụng dùng lại mã gửi để máy chủ nhận ra tin đã lưu.
 
+## Xem trước liên kết web
+
+Khi nội dung có `http://`, `https://` hoặc `www.`, bài viết và tin nhắn tự hiển thị một thẻ xem trước cho liên kết đầu tiên. Thẻ có tiêu đề, mô tả, ảnh và tên website nếu trang cung cấp; bấm thẻ mở website trong tab mới. Các liên kết trong phần chữ cũng bấm được. Tính năng dùng chung trong ô soạn, sửa bài, bài trích dẫn, bảng tin và lịch sử hội thoại.
+
+[LinkPreview](../frontend/src/links/preview.tsx) đợi 450 ms trước khi gọi API, chỉ tải thẻ gần vùng đang xem và bỏ kết quả cũ khi người dùng thay hoặc xóa link. Nếu không lấy được metadata, thẻ vẫn hiện tên miền và mở được liên kết. Lỗi xem trước không chặn đăng bài hoặc gửi tin; nội dung gốc được giữ nguyên.
+
+Backend cung cấp `GET /api/v1/links/preview?url=...`, trả `{ preview: { url, title, description, image, siteName } | null }`. Endpoint công khai để phục vụ cả bài công khai khi chưa đăng nhập, giới hạn 120 yêu cầu/phút theo tracker hiện có. [LinksService](../backend/src/links/links.service.ts) dùng bộ đệm trong bộ nhớ: kết quả thành công 1 giờ, thất bại 1 phút, tối đa 500 mục và 8 lượt tải đồng thời; không cần migration database. Metadata được đọc theo thứ tự Open Graph, Twitter Card, rồi HTML title/description; không thực thi JavaScript của website.
+
+Bộ tải chỉ nhận HTTP(S), cổng 80/443, không gửi cookie hay token của người dùng tới website. Mỗi lượt tải có hạn 6 giây và tối đa 3 chuyển hướng; đọc tối đa 1 MiB tới hết head rồi dừng, không tải toàn bộ body. Vì vậy trang có body lớn như YouTube vẫn lấy được ảnh nếu metadata nằm trong phần head được phép đọc. Từng URL và câu trả lời DNS được kiểm tra để chặn IP nội bộ/đặc biệt; kết nối ghim vào IP đã kiểm tra, kể cả sau chuyển hướng. Ảnh được trình duyệt tải trực tiếp với `referrerPolicy="no-referrer"`.
+
+Chi tiết API, cache, bảo mật, vận hành và lỗi YouTube tại [chuyên đề liên kết web](all/link-previews.md).
+
+Kiểm thử: `npm run test:links -w backend`, `npm test -w frontend` và `npm run test:browser -w frontend` (cần frontend đang chạy và Chromium của Playwright).
+
 ## Hình ảnh từ bản chạy cục bộ
 
 Hai ảnh dưới đây ghi lại cùng một bài viết trước và sau khi đăng. Ô soạn hiển thị phạm vi người xem bên dưới nội dung. Sau khi đăng, bài mới nằm đầu bảng tin. Người dùng có thể chuyển sang chế độ tối bằng nút cạnh ô tìm kiếm.

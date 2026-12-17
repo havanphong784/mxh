@@ -4,26 +4,34 @@
 
 ## Các tầng kiểm thử
 
-| Tầng                     | Lệnh từ thư mục gốc                                                 | Điều kiện và phạm vi                                                                                                                                    |
-| ------------------------ | ------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Gate mặc định            | `npm run format:check`, `npm run lint`, `npm test`, `npm run build` | Cài dependency; backend có cấu hình fixture cần thiết. Không mặc định chạy DB/browser/live                                                              |
-| Backend nghiệp vụ        | `npm run test --workspace=backend`                                  | Tổng hợp posts, auth, notifications, messaging, media, mail, users, gateway, search, retention, idempotency, module và fixture; `seed:check` chạy riêng |
-| Frontend thuần           | `npm run test --workspace=frontend`                                 | `node --test checks/*.test.ts`; helpers/model/route/platform/typing/media/realtime, không khởi chạy Chromium                                            |
-| Auth với PostgreSQL      | `npm run test:auth:integration --workspace=backend`                 | `AUTH_TEST_DATABASE_URL`; DB test loopback đã migrate                                                                                                   |
-| Retention với PostgreSQL | `npm run test:posts:retention:integration --workspace=backend`      | `POSTS_TEST_DATABASE_URL`; DB dùng một lần, kiểm tra khóa và quan hệ thread                                                                             |
-| Messaging với PostgreSQL | `npm run test:messaging:integration --workspace=backend`            | `MESSAGING_TEST_DATABASE_URL`; DB test loopback đã migrate; media metadata vẫn có fixture                                                               |
-| Trình duyệt với fixture  | `npm run test:browser --workspace=frontend`                         | Vite đang chạy, Playwright Chromium; REST/cloud được mô phỏng, có luồng nhiều tab và Socket.IO fixture                                                  |
-| Giao diện                | `npm run test:appearance --workspace=frontend`                      | Vite + Chromium; theme, viewport, font, contrast/focus/reduced motion theo ca có trong file                                                             |
-| Nghiệm thu local thật    | `npm run test:live --workspace=frontend`                            | Deployment loopback, dữ liệu demo riêng, `MXH_LIVE_TEST_URL` bắt buộc; tạo dữ liệu thật                                                                 |
-| Kiểm tra dataset seed    | `npm run seed:check --workspace=backend`                            | Chạy `src/scripts/seed-data.test.ts` kiểm tra dataset thuần; không nằm trong `npm test` backend và không chạy script ghi seed                           |
-| Inbox browser độc lập    | `cd frontend` rồi `node checks/inbox-browser.test.mjs`              | Tự mở Vite tại `127.0.0.1:4317` với `--strictPort`, cần Chromium và cổng trống; API/upload/CDN là fixture                                               |
-| HTTP black-box           | Chạy lệnh bên dưới trong `backend`                                  | Backend test đã chạy; credentials/token/cookie riêng; không import implementation                                                                       |
+| Tầng                     | Lệnh từ thư mục gốc                                                 | Điều kiện và phạm vi                                                                                                                                           |
+| ------------------------ | ------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Gate mặc định            | `npm run format:check`, `npm run lint`, `npm test`, `npm run build` | Cài dependency; backend có cấu hình fixture cần thiết. Không mặc định chạy DB/browser/live                                                                     |
+| Backend nghiệp vụ        | `npm run test --workspace=backend`                                  | Tổng hợp links, posts, auth, notifications, messaging, media, mail, users, gateway, search, retention, idempotency, module và fixture; `seed:check` chạy riêng |
+| Frontend thuần           | `npm run test --workspace=frontend`                                 | `node --test checks/*.test.ts`; helpers/model/route/platform/typing/media/realtime, không khởi chạy Chromium                                                   |
+| Auth với PostgreSQL      | `npm run test:auth:integration --workspace=backend`                 | `AUTH_TEST_DATABASE_URL`; DB test loopback đã migrate                                                                                                          |
+| Retention với PostgreSQL | `npm run test:posts:retention:integration --workspace=backend`      | `POSTS_TEST_DATABASE_URL`; DB dùng một lần, kiểm tra khóa và quan hệ thread                                                                                    |
+| Messaging với PostgreSQL | `npm run test:messaging:integration --workspace=backend`            | `MESSAGING_TEST_DATABASE_URL`; DB test loopback đã migrate; media metadata vẫn có fixture                                                                      |
+| Trình duyệt với fixture  | `npm run test:browser --workspace=frontend`                         | Vite đang chạy, Playwright Chromium; REST/cloud được mô phỏng, có luồng nhiều tab và Socket.IO fixture                                                         |
+| Giao diện                | `npm run test:appearance --workspace=frontend`                      | Vite + Chromium; theme, viewport, font, contrast/focus/reduced motion theo ca có trong file                                                                    |
+| Nghiệm thu local thật    | `npm run test:live --workspace=frontend`                            | Deployment loopback, dữ liệu demo riêng, `MXH_LIVE_TEST_URL` bắt buộc; tạo dữ liệu thật                                                                        |
+| Kiểm tra dataset seed    | `npm run seed:check --workspace=backend`                            | Chạy `src/scripts/seed-data.test.ts` kiểm tra dataset thuần; không nằm trong `npm test` backend và không chạy script ghi seed                                  |
+| Inbox browser độc lập    | `cd frontend` rồi `node checks/inbox-browser.test.mjs`              | Tự mở Vite tại `127.0.0.1:4317` với `--strictPort`, cần Chromium và cổng trống; API/upload/CDN là fixture                                                      |
+| HTTP black-box           | Chạy lệnh bên dưới trong `backend`                                  | Backend test đã chạy; credentials/token/cookie riêng; không import implementation                                                                              |
 
 ```bash
 node --import @swc-node/register/esm-register --test e2e/backend.contract.test.ts
 ```
 
 Integration DB từ chối NODE_ENV=production và URL ngoài loopback. Auth và retention gán `DATABASE_URL` từ biến test trước khi import ORM, thay secrets JWT trong auth nhưng không tự ép `NODE_ENV=test`; messaging ép `NODE_ENV=test`, thay secrets JWT/cookie và cấu hình cloud fixture trước khi import AppModule. Cả ba có import `dotenv/config`: khi chạy riêng cần chủ động cấp môi trường test phù hợp, không coi file môi trường local là fixture mặc định. Đây là guard của test, không chứng minh database được chọn có thể xóa an toàn. Đặc biệt retention gọi purge toàn cục: phải dùng database có thể bỏ hoàn toàn, không dùng DB chia sẻ chỉ vì tài khoản fixture có tên riêng. Các suite cần schema đã migrate; không tự thay thế quy trình migration.
+
+## Kiểm thử liên kết web — bổ sung 17/12/2026
+
+- `npm run test:links -w backend` nằm trong default backend test: [fixture](../../backend/src/links/links.test.ts) kiểm parser, URL/IP/DNS, cache/gộp request, redirect, MIME, giới hạn và metadata của trang có body lớn. Có ca head bị chia chunk UTF-8, chuỗi `</head>` trong script/comment và head quá lớn.
+- `npm test -w frontend` gồm [links.test.ts](../../frontend/checks/links.test.ts): HTTP(S)/www, dấu câu, dấu ngoặc và link đầu.
+- `npm run test:browser -w frontend` gọi [links-browser.mjs](../../frontend/checks/links-browser.mjs): feed, composer, xóa/đổi link, response cũ, fallback, gửi bài/tin và viewport 390 px. Cần Vite đang chạy và Chromium; dùng `MXH_TEST_URL` khi đổi cổng. Ảnh/API là fixture, không chứng minh khả năng lấy metadata mọi website thật.
+
+Kết quả đã chạy và kiểm tra YouTube thực tế được ghi riêng tại [báo cáo](verification/2026-12-17-link-previews.md); [chuyên đề](link-previews.md) mô tả giới hạn.
 
 ## Bản đồ kiểm thử backend
 

@@ -657,3 +657,7 @@ graph TD
 | **Trả dữ liệu API bài viết**         | `return this.prisma.post.findFirst(...)` (Lộ `isDeleted`, raw structure)                           | `return PostResponseDto.fromEntity(post)`                                               |
 | **Tác vụ gửi mail trong đăng ký**    | Bọc `this.mailService.sendOtp()` bên trong `prisma.transaction()` (Giữ DB connection)              | Commit transaction tạo User + OTP trước, sau đó mới gọi gửi Mail ở ngoài                |
 | **Kiểm tra quyền sửa/xóa**           | Nhận `userId` từ `req.body.userId` của client (Lỗ hổng IDOR)                                       | Bắt buộc lấy `userId` từ token `@CurrentUser('sub')` và so khớp với `authorId` trong DB |
+
+## 8. Metadata liên kết web — cập nhật 17/12/2026
+
+[LinksModule](../backend/src/links/links.module.ts) cung cấp endpoint công khai `GET /api/v1/links/preview?url=...`, throttle 120/phút. Service không dùng repository/Prisma: metadata lưu RAM tối đa 500 mục, thành công 1 giờ, lỗi 1 phút và tối đa 8 URL tải đồng thời. Không thêm bảng/cột/migration; Post/Message và DTO lưu nội dung giữ nguyên. Bộ tải đọc head thay vì toàn body, kiểm URL/DNS/IP ở mỗi đích và giới hạn 6 giây/3 chuyển hướng/1 MiB. [API, response, parser và bảo mật](all/link-previews.md).

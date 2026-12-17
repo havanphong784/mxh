@@ -94,6 +94,12 @@ Menu bài của mình có “Sửa bài / quyền xem” và “Xóa bài viết
 
 Chọn “Xóa bài viết” mở bước xác nhận; “Giữ bài viết” hủy thao tác, còn nút xóa xác nhận việc xóa. Bài có con có thể giữ dấu bài đã xóa để bảo toàn thread, không còn nội dung cũ; UI không có hoàn tác xóa.
 
+### Chia sẻ liên kết web trong bài viết hoặc tin nhắn
+
+Bổ sung **17/12/2026**. Dán link bắt đầu bằng `http://`, `https://` hoặc `www.` vào ô soạn bài hoặc ô Tin nhắn. Thẻ xem trước tự tải cho link đầu tiên, hiện ảnh/tiêu đề/mô tả khi website cung cấp. Bạn có thể đăng hoặc gửi ngay mà không chờ thẻ. Đổi/xóa link thì thẻ cập nhật; bấm thẻ mở website ở tab mới. Các link còn lại vẫn bấm được trong phần chữ.
+
+Nếu trang chặn truy cập, không có ảnh hoặc tải lỗi, thẻ có thể chỉ hiện tên miền; điều này không làm mất nội dung gửi. Với kết quả lỗi đang cache, thử tải lại MXH và đợi cache backend hết hạn khoảng 1 phút. Metadata không phải tệp upload và không chiếm giới hạn 10 tệp/bài hoặc 5 ảnh/tin. Xem [giới hạn và cách kiểm tra](link-previews.md).
+
 ### Bản nháp và lỗi gửi
 
 | Dữ liệu                                                      | Trong màn hình hiện tại          | Sau rời màn hình / reload                                                                              |

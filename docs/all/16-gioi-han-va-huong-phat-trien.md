@@ -57,6 +57,10 @@ Nguồn: [gateway](../../backend/src/gateway/events.gateway.ts), [listener](../.
 
 Nguồn sở hữu chi tiết: [04](04-backend-va-nghiep-vu.md), [08](08-realtime-va-thong-bao.md), [09](09-nhan-tin-va-media.md). Các điểm này được đọc từ source; lượt tài liệu không chạy tái hiện concurrency/DB/cloud.
 
+## Xem trước liên kết web — giới hạn ngày 17/12/2026
+
+Chức năng đã có, không còn là hạng mục dự kiến. Mỗi nội dung chỉ dựng một thẻ cho link đầu; không nhúng iframe, không render JavaScript và chưa có oEmbed/fallback theo nhà cung cấp. Backend đọc phần head tối đa 1 MiB rồi dừng, nên body lớn như YouTube không tự làm mất ảnh, nhưng head vượt mức hoặc trang chống bot/đăng nhập vẫn có thể chỉ hiện tên miền. Chỉ giải mã UTF-8 và nhận nội dung identity. Metadata không lưu DB, cache tách theo process và có thể đổi sau khi hết hạn; không có nút refresh riêng. Ảnh do browser tải trực tiếp, có thể bị máy chủ ảnh chặn. [Chi tiết](link-previews.md).
+
 ## Vận hành và khả năng quan sát
 
 [Health](../../backend/src/app.service.ts) chỉ liveness. Chưa có DB readiness/dependency probes, distributed tracing, metrics/alert/log retention/backup schedule/CD. Dockerfile có nhưng chưa nghiệm thu container trong lượt này; source runtime cần SWC devDependency. Node image22-alpine không pin cùng patch CI.

@@ -389,3 +389,9 @@ Trước khi công bố dịch vụ cho người dùng chính thức (Go-Live):
 - [ ] **Healthcheck**: Endpoint `/api/v1/health` được kết nối với hệ thống Uptime Monitoring (BetterStack / UptimeKuma).
 - [ ] **Scripts Kiểm Toán**: Script `npm run reconcile:counters` chạy trơn tru không phát sinh lỗi cú pháp.
 - [ ] **Tài Liệu Hóa**: Bộ 5 file Playdoc (`01-architecture.md` $\rightarrow$ `05-runbook-deploy.md`) đã được cập nhật đầy đủ và đồng bộ vào repo.
+
+## 8. Vận hành thẻ xem trước liên kết — cập nhật 17/12/2026
+
+Chức năng không yêu cầu biến môi trường/API key mới hoặc migration. Backend cần DNS và HTTP(S) outbound tới website public; ảnh được browser tải trực tiếp, không qua Cloudinary. Nếu thẻ chỉ hiện tên miền, kiểm `GET /api/v1/links/preview` với query URL đã encode, rồi phân biệt preview null, ảnh null và browser tải ảnh lỗi. Cache backend lỗi 1 phút/thành công 1 giờ; frontend cache 1 phút, reload tạo cache mới. Restart backend xóa cache process, không làm mới cache process khác.
+
+Bộ tải dừng ở hết head nên không loại trang chỉ vì body lớn. Head quá 1 MiB, timeout 6 giây, hơn 3 chuyển hướng, đích nội bộ, MIME sai, nội dung nén hoặc trang chống bot vẫn có thể trả preview null. Không tắt kiểm URL/DNS để xử lý lỗi. [Hướng dẫn/giới hạn](all/link-previews.md), [kiểm thử hồi quy](all/12-kiem-thu-va-chat-luong.md).

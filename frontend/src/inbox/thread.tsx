@@ -1,5 +1,6 @@
 import type { FormEvent } from "react";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { LinkedText, LinkPreview } from "../links/preview";
 import { markThreadRead, readConversation, readThread, sendMessage } from "./data";
 import type { MessageMediaInput } from "./media";
 import { MessageMedia } from "./message-media";
@@ -119,6 +120,26 @@ export function Thread({
     } else if (atEnd) {
       element.scrollTop = element.scrollHeight;
     }
+  }, [messages, atEnd]);
+
+  // Metadata and preview images can grow a message after history has rendered.
+  // Follow that growth only while the reader is already at the newest message.
+  useEffect(() => {
+    const element = log.current;
+    const content = element?.querySelector(".mx-inbox-bubbles");
+    if (
+      !messages?.length ||
+      !atEnd ||
+      !element ||
+      !content ||
+      typeof ResizeObserver === "undefined"
+    )
+      return;
+    const observer = new ResizeObserver(() => {
+      if (!offset.current) element.scrollTop = element.scrollHeight;
+    });
+    observer.observe(content);
+    return () => observer.disconnect();
   }, [messages, atEnd]);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -243,9 +264,10 @@ export function Thread({
                   {message.deletedAt || message.body === null ? (
                     <em>Tin nhắn đã xóa</em>
                   ) : (
-                    message.body
+                    <LinkedText text={message.body} />
                   )}
                 </p>
+                {!message.deletedAt && <LinkPreview text={message.body ?? ""} />}
                 {!message.deletedAt && <MessageMedia items={message.media ?? []} />}
                 <Time value={message.createdAt} />
               </li>
@@ -325,6 +347,7 @@ export function Thread({
               {attachments.error}
             </p>
           )}
+          <LinkPreview text={draft} />
           <label htmlFor="mx-inbox-draft">Tin nhắn</label>
           <textarea
             id="mx-inbox-draft"

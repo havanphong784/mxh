@@ -11,6 +11,7 @@ import { IdempotencyInterceptor } from "./common/idempotency/idempotency.interce
 import { IdempotencyService } from "./common/idempotency/idempotency.service.js";
 import { envValidationSchema } from "./config/env.validation.js";
 import { GatewayModule } from "./gateway/gateway.module.js";
+import { LinksModule } from "./links/links.module.js";
 import { MediaModule } from "./media/media.module.js";
 import { MessagingModule } from "./messaging/messaging.module.js";
 import { NotificationsModule } from "./notifications/notifications.module.js";
@@ -28,6 +29,7 @@ import { UsersModule } from "./users/users.module.js";
     PrismaModule,
     AuthModule,
     MediaModule,
+    LinksModule,
     UsersModule,
     GatewayModule,
     ThrottlerModule.forRoot([
