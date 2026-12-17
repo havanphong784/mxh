@@ -26,6 +26,7 @@ graph TB
             AuthMod["Auth Module<br/>(Access Session, JWT, Argon2)"]
             PostMod["Posts Module<br/>(Feed, Threads, Counters)"]
             UserMod["Users Module<br/>(Profiles, Follows)"]
+            LinkMod["Links Module<br/>(Web Metadata, DNS/IP Validation, RAM Cache)"]
             MediaMod["Media Module<br/>(Cloudinary Signatures)"]
             NotifMod["Notifications Module<br/>(Deduplication, Feed Alert)"]
         end
@@ -40,6 +41,7 @@ graph TB
 
     subgraph ThirdPartyServices ["Third-Party Services"]
         CloudinaryStorage["Cloudinary CDN / Storage<br/>(Images, Videos, Transformations)"]
+        ExternalWeb["External Websites<br/>(HTML head / Open Graph / Twitter metadata)"]
         SmtpServer["SMTP Mail Gateway<br/>(OTP Verification, Password Reset)"]
     end
 
@@ -61,6 +63,7 @@ graph TB
     NotifMod -->|"Persist Alerts"| PostgresDB
 
     %% External integrations
+    LinkMod -->|"Bounded HTTP(S), validated DNS/IP"| ExternalWeb
     MediaMod -.->|"Generate HMAC SHA-1 Signatures"| CloudinaryStorage
     AuthMod -.->|"Send OTP / Reset Links (Nodemailer)"| SmtpServer
 
@@ -111,6 +114,7 @@ graph TB
 │   │   ├── events/           # Định nghĩa Domain Event Types & Payload contracts
 │   │   ├── gateway/          # Socket.IO Gateway, theo dõi user online, push event
 │   │   ├── mail/             # Nodemailer templates & mail delivery service
+│   │   ├── links/            # URL preview API, safe HTML-head fetch, metadata cache
 │   │   ├── media/            # Sinh Cloudinary signatures & quản lý media lifecycle
 │   │   ├── notifications/    # Xử lý logic thông báo & lắng nghe domain events
 │   │   ├── posts/            # Nghiệp vụ bài viết, thread, quote, repost, like, bookmark
@@ -327,6 +331,10 @@ sequenceDiagram
 ```
 
 ---
+
+### 4.4. Xem trước liên kết web — cập nhật 17/12/2026
+
+Frontend dùng chung LinkPreview trong bài viết và nhắn tin, gọi `GET /api/v1/links/preview` khi thẻ gần vùng xem. LinksModule tải HTML tới hết head qua kết nối HTTP(S) có kiểm URL/DNS/IP và ghim địa chỉ, trích Open Graph/Twitter/HTML bằng parse5, rồi cache RAM. Luồng metadata tách khỏi request lưu nội dung và transaction DB; không đổi schema hay Socket.IO payload. Xem [chuyên đề](all/link-previews.md) và [hợp đồng API](all/06-api-http.md).
 
 ## 5. Quyết Định Kiến Trúc Quan Trọng (Lightweight ADRs)
 

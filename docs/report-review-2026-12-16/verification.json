@@ -1,0 +1,19 @@
+{
+  "date": "2026-12-16",
+  "document_id": "1v0NxaUzWWnGi4EGR-NxlmyaE3gSYmwGG",
+  "text_read": "all",
+  "chapter_2_diagrams_inspected": 16,
+  "full_docx_layout_rendered": false,
+  "notebooklm_live_access": "blocked_expired_auth_refresh_failed",
+  "course_fallback_snapshot": "2026-12-10",
+  "application_suites_rerun": false,
+  "send_key_service_probe": {
+    "method": "actual MessagingService with injected test doubles",
+    "requested_conversation": "conversation-B",
+    "returned_conversation": "conversation-A",
+    "expected": "409 conflict",
+    "postgres_concurrency_reproduced": false
+  },
+  "external_document_modified": false,
+  "application_source_modified": false
+}
