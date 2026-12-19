@@ -1,10 +1,16 @@
-import type { FormEvent, ReactNode } from "react";
+import type { ReactNode } from "react";
 import { useEffect, useRef, useState } from "react";
 import { api } from "../api";
 import { Button } from "../components/ui/button";
-import { Input } from "../components/ui/input";
 import { Icon } from "../icons";
 import { InfiniteScrollSentinel } from "../infinite-scroll";
+import {
+  SearchHeader,
+  SearchPanel,
+  SearchResultsHeading,
+  SearchStateCard,
+  searchPostsHref,
+} from "../search/ui";
 import type { User } from "../session";
 import { UserTimeline } from "../social";
 import type { Connection, PeoplePage, Person, Profile } from "./contracts";
@@ -14,7 +20,6 @@ import {
   createPeopleClient,
   messageHref,
   parsePeoplePath,
-  peopleHref,
   profileHref,
   searchProblem,
   uniquePeople,
@@ -286,12 +291,33 @@ function PersonRows({ people }: { people: Person[] }) {
   );
 }
 
+function PeopleSkeleton() {
+  return (
+    <div className="people-skeleton-list" role="status" aria-label="Đang tải danh sách…">
+      <span className="people-sr-only">Đang tải danh sách…</span>
+      {[0, 1, 2, 3].map((row) => (
+        <div key={row} className="people-skeleton-row" aria-hidden="true">
+          <span className="people-skeleton-sm-avatar" />
+          <div className="people-skeleton-lines">
+            <span className="people-skeleton-line is-name" />
+            <span className="people-skeleton-line is-sub" />
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 function PagedPeople({
   load,
   empty,
+  emptyActions,
+  embedded = false,
 }: {
   load: (cursor: string | null, signal: AbortSignal) => Promise<PeoplePage>;
   empty: string;
+  emptyActions?: ReactNode;
+  embedded?: boolean;
 }) {
   const { value: page, setValue, error, reload } = useResource((signal) => load(null, signal));
   const [moreError, setMoreError] = useState("");
@@ -334,15 +360,20 @@ function PagedPeople({
   }
 
   if (error) return <LoadFailure title="Không tải được danh sách" error={error} retry={reload} />;
-  if (!page)
-    return (
-      <p className="people-state" role="status">
-        Đang tải danh sách…
-      </p>
-    );
+  if (!page) return <PeopleSkeleton />;
   const nextCursor = page.nextCursor;
-  if (page.items.length === 0 && !nextCursor) return <p className="people-state">{empty}</p>;
-  return (
+  if (page.items.length === 0 && !nextCursor)
+    return embedded ? (
+      <p className="people-state">{empty}</p>
+    ) : (
+      <SearchStateCard
+        icon="person"
+        title={empty}
+        description="Thử từ khóa khác hoặc chuyển sang tìm kiếm trong Bài viết."
+        actions={emptyActions}
+      />
+    );
+  const content = (
     <>
       <PersonRows people={page.items} />
       {moreError && (
@@ -369,6 +400,7 @@ function PagedPeople({
       )}
     </>
   );
+  return embedded ? content : <div className="people-panel">{content}</div>;
 }
 
 function Connections({ username, kind }: { username: string; kind: Connection }) {
@@ -399,6 +431,7 @@ function Connections({ username, kind }: { username: string; kind: Connection })
         </nav>
       </header>
       <PagedPeople
+        embedded
         load={(cursor, signal) => client.connections(username, kind, cursor, signal)}
         empty={kind === "followers" ? "Chưa có người theo dõi." : "Chưa theo dõi ai."}
       />
@@ -414,88 +447,73 @@ function Suggestions({ signedIn }: { signedIn: boolean }) {
   if (error) return <LoadFailure title="Không tải được gợi ý" error={error} retry={reload} />;
   if (!value)
     return (
-      <p className="people-state" role="status">
-        Đang tải gợi ý…
-      </p>
+      <div className="people-panel">
+        <PeopleSkeleton />
+      </div>
     );
   return value.items.length ? (
-    <PersonRows people={value.items} />
+    <div className="people-panel">
+      <PersonRows people={value.items} />
+    </div>
   ) : (
-    <p className="people-state">Chưa có gợi ý mới.</p>
+    <SearchStateCard
+      icon="person"
+      title="Chưa có gợi ý mới"
+      description="Hãy nhập tên hoặc @username ở ô tìm kiếm để tìm tài khoản."
+    />
   );
 }
 
 function Directory({ query, user }: { query: string; user: User | null }) {
-  const [draft, setDraft] = useState(() => query);
-  const [formError, setFormError] = useState("");
-  const link = useRef<HTMLAnchorElement>(null);
   const queryProblem = query ? searchProblem(query) : null;
-
-  function search(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const problem = draft.trim() ? searchProblem(draft) : null;
-    setFormError(problem ?? "");
-    // The shell handles internal anchors, including history and back navigation.
-    if (!problem && draft.trim() !== query) link.current?.click();
-  }
 
   let results: ReactNode;
   if (!query) results = <Suggestions signedIn={Boolean(user)} />;
   else if (queryProblem)
     results = (
-      <p className="people-state people-error" role="alert">
-        {queryProblem}
-      </p>
+      <SearchStateCard
+        icon="search"
+        title="Từ khóa chưa hợp lệ"
+        description={queryProblem}
+        error
+        actions={
+          <Button asChild className="button">
+            <a href="/people">Xóa tìm kiếm</a>
+          </Button>
+        }
+      />
     );
   else
     results = (
       <PagedPeople
         load={(cursor, signal) => client.search(query, cursor, signal)}
-        empty="Không tìm thấy người dùng phù hợp."
+        empty="Không tìm thấy tài khoản phù hợp"
+        emptyActions={
+          <Button asChild className="button">
+            <a href={searchPostsHref(query)}>
+              Tìm trong Bài viết <Icon name="arrow" size={16} />
+            </a>
+          </Button>
+        }
       />
     );
 
   return (
-    <section className="people-panel" aria-labelledby="people-directory-title">
-      <header className="people-section-head">
-        <h1 id="people-directory-title">Tìm người dùng</h1>
-        {/* biome-ignore lint/a11y/useSemanticElements: A native form supplies submission and the search landmark. */}
-        <form className="people-search" role="search" action="/people" onSubmit={search}>
-          <div className="people-search-input">
-            <label htmlFor="people-query">Tên hiển thị hoặc tên người dùng</label>
-            <Input
-              id="people-query"
-              type="search"
-              name="q"
-              value={draft}
-              maxLength={200}
-              aria-invalid={Boolean(formError || queryProblem) || undefined}
-              aria-describedby={formError ? "people-query-error" : undefined}
-              onChange={(event) => {
-                setDraft(event.target.value);
-                setFormError("");
-              }}
-            />
-          </div>
-          <Button className="button button-primary" type="submit">
-            Tìm kiếm
-          </Button>
-          <a ref={link} href={peopleHref(draft)} hidden>
-            Tìm kiếm
-          </a>
-        </form>
-        {formError && (
-          <p id="people-query-error" className="people-feedback people-error" role="alert">
-            {formError}
-          </p>
-        )}
-        {query && (
-          <a className="people-back" href="/people">
-            Xóa tìm kiếm
-          </a>
-        )}
-      </header>
-      <h2 className="people-list-title">{query ? `Kết quả cho “${query}”` : "Gợi ý theo dõi"}</h2>
+    <section className="people-directory" aria-labelledby="people-directory-title">
+      <SearchHeader
+        title="Tìm kiếm"
+        description="Tìm bài viết và tài khoản trong cộng đồng."
+        headingId="people-directory-title"
+      />
+      <SearchPanel mode="people" query={query} />
+      <SearchResultsHeading
+        title={query ? `Kết quả cho “${query}”` : "Gợi ý theo dõi"}
+        description={
+          query
+            ? "Đang tìm theo tên hiển thị và @username."
+            : "Một số tài khoản bạn có thể quan tâm."
+        }
+      />
       {results}
     </section>
   );

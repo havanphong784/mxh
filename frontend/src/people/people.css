@@ -857,7 +857,51 @@
 @media (prefers-reduced-motion: reduce) {
   .people-skeleton-avatar,
   .people-skeleton-btn,
-  .people-skeleton-line {
+  .people-skeleton-line,
+  .people-skeleton-sm-avatar {
     animation: none;
   }
+}
+
+/* Unified directory skeleton */
+.people-directory {
+  min-width: 0;
+}
+
+.people-skeleton-list {
+  display: grid;
+  padding: var(--space-xs);
+  gap: 4px;
+}
+
+.people-skeleton-row {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-sm);
+  padding: var(--space-sm);
+}
+
+.people-skeleton-sm-avatar {
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-pill);
+  background: var(--inset-bg);
+  animation: people-pulse 1.4s ease-in-out infinite;
+}
+
+.people-skeleton-lines {
+  display: grid;
+  gap: 6px;
+}
+
+.people-skeleton-line.is-name {
+  width: min(45%, 180px);
+  margin-top: 0;
+}
+
+.people-skeleton-line.is-sub {
+  width: min(72%, 300px);
+  height: 11px;
+  margin-top: 0;
 }

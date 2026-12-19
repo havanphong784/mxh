@@ -1,9 +1,15 @@
-import type { FormEvent, ReactNode } from "react";
+import type { ReactNode } from "react";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "../components/ui/button";
-import { Input } from "../components/ui/input";
 import { InfiniteScrollSentinel } from "../infinite-scroll";
 import { subscribeRealtime } from "../lib/realtime-bus";
+import {
+  SearchHeader,
+  SearchPanel,
+  SearchResultsHeading,
+  SearchStateCard,
+  searchPeopleHref,
+} from "../search/ui";
 import type { User } from "../session";
 import { Composer } from "./composer";
 import type { Post, PostChange, SocialRoute, Toggle } from "./model";
@@ -35,9 +41,9 @@ const listing = {
   },
   search: {
     title: "Tìm kiếm",
-    description: "Tìm bài viết theo từ khóa.",
+    description: "Tìm bài viết và tài khoản trong cộng đồng.",
     empty: "Không tìm thấy bài viết",
-    hint: "Thử một từ khóa khác hoặc bỏ bộ lọc tệp đính kèm.",
+    hint: "Thử một từ khóa khác, bỏ lọc tệp đính kèm hoặc tìm trong Tài khoản.",
   },
   bookmarks: {
     title: "Bài đã lưu",
@@ -101,80 +107,6 @@ function SignIn({
     >
       {description}
     </Message>
-  );
-}
-
-function searchUrl(q: string, mediaOnly: boolean, base = "/search") {
-  const query = new URLSearchParams();
-  if (q) query.set("q", q);
-  if (mediaOnly) query.set("mediaOnly", "true");
-  return query.size ? `${base}?${query}` : base;
-}
-
-function SearchForm({ route }: { route: SocialRoute }) {
-  const { view, mediaOnly, q = "" } = route;
-  const [input, setInput] = useState(q);
-  const [invalid, setInvalid] = useState(false);
-  const submitLink = useRef<HTMLAnchorElement>(null);
-  const base = view === "explore" ? "/explore" : "/search";
-  function submit(event: FormEvent<HTMLFormElement>) {
-    const length = input.trim().length;
-    if (length < 2 || length > 100) {
-      event.preventDefault();
-      setInvalid(true);
-      return;
-    }
-    if (submitLink.current) {
-      event.preventDefault();
-      submitLink.current.click();
-    }
-  }
-  return (
-    <div className="social-discovery-tools">
-      {/* biome-ignore lint/a11y/useSemanticElements: The native form retains submission while exposing a search landmark. */}
-      <form action="/search" role="search" onSubmit={submit}>
-        <label className="social-search-field" htmlFor="social-search-query">
-          <Icon name="search" />
-          <span className="social-sr">Từ khóa tìm bài viết</span>
-          <Input
-            id="social-search-query"
-            name="q"
-            type="search"
-            placeholder="Tìm theo nội dung bài viết"
-            autoComplete="off"
-            value={input}
-            maxLength={100}
-            aria-invalid={invalid}
-            aria-describedby={invalid ? "social-search-error" : undefined}
-            onChange={(event) => {
-              setInput(event.currentTarget.value);
-              setInvalid(false);
-            }}
-          />
-        </label>
-        {mediaOnly && <input type="hidden" name="mediaOnly" value="true" />}
-        <Button type="submit" className="button button-primary">
-          Tìm bài
-        </Button>
-        <a hidden ref={submitLink} href={searchUrl(input.trim(), Boolean(mediaOnly))}>
-          Mở kết quả tìm kiếm
-        </a>
-      </form>
-      {invalid && (
-        <p className="social-error" role="alert" id="social-search-error">
-          Nhập từ 2 đến 100 ký tự để tìm bài viết.
-        </p>
-      )}
-      <nav className="social-filters" aria-label="Lọc theo tệp đính kèm">
-        <a href={searchUrl(q, false, base)} aria-current={!mediaOnly ? "page" : undefined}>
-          Tất cả
-        </a>
-        <a href={searchUrl(q, true, base)} aria-current={mediaOnly ? "page" : undefined}>
-          <Icon name="image" /> Có tệp đính kèm
-        </a>
-        <a href={q ? `/people?${new URLSearchParams({ q })}` : "/people"}>Tìm tài khoản</a>
-      </nav>
-    </div>
   );
 }
 
@@ -362,6 +294,14 @@ function PostListing({
             <Button asChild className="button">
               <a href="/explore">
                 Khám phá cộng đồng <Icon name="arrow" />
+              </a>
+            </Button>
+          ) : view === "search" ? (
+            <Button asChild className="button">
+              <a
+                href={searchPeopleHref(new URLSearchParams(endpoint.split("?")[1]).get("q") ?? "")}
+              >
+                Tìm trong Tài khoản <Icon name="arrow" />
               </a>
             </Button>
           ) : undefined
@@ -554,9 +494,20 @@ function ListingBody({
   if (route.endpoint)
     return <PostListing endpoint={route.endpoint} user={user} view={route.view} />;
   return (
-    <Message title={route.q ? "Từ khóa chưa hợp lệ" : "Tìm bài viết trong cộng đồng"}>
-      {route.q ? "Nhập từ 2 đến 100 ký tự để tìm bài viết." : "Nhập ít nhất 2 ký tự để bắt đầu."}
-    </Message>
+    <SearchStateCard
+      icon="search"
+      title={route.q ? "Từ khóa chưa hợp lệ" : "Tìm bài viết trong cộng đồng"}
+      description={
+        route.q
+          ? "Nhập từ 2 đến 100 ký tự để tìm bài viết."
+          : "Nhập ít nhất 2 ký tự để bắt đầu tìm kiếm bài viết."
+      }
+      actions={
+        <Button asChild className="button">
+          <a href="/people">Tìm tài khoản</a>
+        </Button>
+      }
+    />
   );
 }
 
@@ -580,11 +531,32 @@ function ListingScreen({
       </a>
     </Button>
   );
+  if (view === "search" || view === "explore") {
+    return (
+      <div className="social-slice" key={routeKey}>
+        <SearchHeader
+          title={title}
+          description={description}
+          headingId={view === "search" ? "social-search-title" : "social-explore-title"}
+        />
+        <SearchPanel
+          mode={view === "search" ? "posts" : "explore"}
+          query={route.q ?? ""}
+          mediaOnly={Boolean(route.mediaOnly)}
+        />
+        {view === "search" && endpoint && (
+          <SearchResultsHeading
+            title={`Kết quả cho “${route.q}”`}
+            description={route.mediaOnly ? "Đang lọc bài có tệp đính kèm." : undefined}
+          />
+        )}
+        <ListingBody route={route} user={user} />
+      </div>
+    );
+  }
   return (
     <div className="social-slice" key={routeKey}>
       <Heading title={title} text={heading} actions={headingActions} />
-      {(view === "search" || view === "explore") && <SearchForm route={route} />}
-      {view === "search" && endpoint && <h2 className="social-results">Kết quả cho “{route.q}”</h2>}
       <ListingBody route={route} user={user} />
     </div>
   );
