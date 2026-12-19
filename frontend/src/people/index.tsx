@@ -4,6 +4,7 @@ import { api } from "../api";
 import { Button } from "../components/ui/button";
 import { Icon } from "../icons";
 import { InfiniteScrollSentinel } from "../infinite-scroll";
+import { playSound } from "../lib/feedback";
 import {
   SearchHeader,
   SearchPanel,
@@ -189,6 +190,7 @@ function ProfileView({ username, user }: { username: string; user: User | null }
     setFollowError("");
     try {
       const following = await client.setFollowing(id, follow);
+      playSound(following ? "follow" : "unlike");
       setValue((current) => (current?.id === id ? afterFollow(current, following) : current));
       setTimelineRevision((current) => bumpTimelineForFollow(current, wasFollowing, following));
       setNotice(following ? "Đã theo dõi." : "Đã bỏ theo dõi.");

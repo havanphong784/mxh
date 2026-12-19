@@ -1,6 +1,6 @@
 # Quy tắc giao diện MXH
 
-Giao diện đặt nội dung bài viết và cuộc trò chuyện ở vùng chính. Nền sáng ngà hoặc xám than giúp phân biệt các thẻ với khung trang. Màu xanh ngọc đánh dấu thao tác chính và mục đang chọn. Màu đỏ dành cho lỗi hoặc thao tác có thể làm mất dữ liệu.
+Giao diện đặt nội dung bài viết và cuộc trò chuyện ở vùng chính. Nền sáng ngà ấm hoặc than ấm giúp phân biệt các thẻ với khung trang. Tông màu chủ đạo san hô – hổ phách (Coral Ember) đánh dấu thao tác chính, nút gradient và mục đang chọn. Màu đỏ dành cho lỗi hoặc thao tác có thể làm mất dữ liệu.
 
 ## Chế độ màu và chữ
 
@@ -8,12 +8,14 @@ Giao diện đặt nội dung bài viết và cuộc trò chuyện ở vùng ch�
 
 | Vai trò   | Biến CSS         | Sáng      | Tối       |
 | --------- | ---------------- | --------- | --------- |
-| Nền trang | `--color-paper`  | `#f5f5f3` | `#161819` |
-| Nền thẻ   | `--color-card`   | `#fcfcfa` | `#1d2021` |
-| Chữ chính | `--color-ink`    | `#252a29` | `#e6e9e7` |
-| Chữ phụ   | `--color-muted`  | `#626b67` | `#a4afaa` |
-| Viền      | `--color-rule`   | `#dcdfda` | `#333a37` |
-| Thao tác  | `--color-accent` | `#286f65` | `#83c5b5` |
+| Nền trang | `--color-paper`  | `#faf7f4` | `#151212` |
+| Nền thẻ   | `--color-card`   | `#fffdfa` | `#1c1818` |
+| Chữ chính | `--color-ink`    | `#231c19` | `#f3ede8` |
+| Chữ phụ   | `--color-muted`  | `#63564f` | `#b2a398` |
+| Viền      | `--color-rule`   | `#e5dcd4` | `#352d2b` |
+| Thao tác  | `--color-accent` | `#bd3a28` | `#ff9a76` |
+
+Nút thao tác chính dùng biến `--btn-gradient` (đỏ san hô → cam cháy ở chế độ sáng; san hô đào → hổ phách sáng ở chế độ tối) bảo đảm độ tương phản chữ tối thiểu 4,5:1 trên mọi điểm dừng màu. Hiệu ứng con trỏ trong [pointer-effects.ts](frontend/src/lib/pointer-effects.ts) làm mượt ánh sáng nền, chiếu sáng bề mặt thẻ/viền và tạo ánh phản chiếu + lực hút nhẹ trên nút chính khi thiết bị dùng chuột; tự động tắt khi bật `prefers-reduced-motion`.
 
 Khi trình duyệt chưa lưu lựa chọn, trang theo chế độ màu của thiết bị. [Đoạn khởi tạo](frontend/index.html) đọc `mxh:theme` trước khi React hiển thị nội dung. [Nút đổi màu](frontend/src/theme.tsx) lưu `light` hoặc `dark` trong `localStorage`. Các tab cùng nguồn nhận thay đổi qua sự kiện `storage`. Nếu trình duyệt chặn lưu trữ, lựa chọn vẫn có hiệu lực trong lần mở hiện tại.
 

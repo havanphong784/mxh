@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { api } from "../api";
 import { Button } from "../components/ui/button";
 import { Textarea } from "../components/ui/textarea";
+import { playSound, spawnActionBurst } from "../lib/feedback";
 import { LinkedText, LinkPreview } from "../links/preview";
 import type { User } from "../session";
 import type { ActivePost, Post, PostChange, Toggle, Visibility } from "./model";
@@ -235,7 +236,7 @@ function ActionButton({
   count: number;
   user: User | null;
   busy: boolean;
-  toggle: (action: Toggle) => void;
+  toggle: (action: Toggle, anchor?: HTMLElement | null) => void;
 }) {
   const label = labels[action][Number(active)] ?? labels[action][0];
   if (!user)
@@ -258,7 +259,7 @@ function ActionButton({
       aria-label={`${label}${count ? `: ${count}` : ""}`}
       aria-pressed={active}
       disabled={busy}
-      onClick={() => toggle(action)}
+      onClick={(event) => toggle(action, event.currentTarget)}
     >
       <Icon name={action === "like" ? "heart" : action} active={active} />
       {count > 0 && <span>{countFormat.format(count)}</span>}
@@ -484,7 +485,7 @@ function PostCardView({
   panel: "edit" | "delete" | null;
   menu: ReactNode;
   closePanel: () => void;
-  toggle: (action: Toggle) => void;
+  toggle: (action: Toggle, anchor?: HTMLElement | null) => void;
   removeRepost: () => void;
   save: (content: string, visibility: Visibility) => void;
   confirmDelete: () => void;
@@ -589,7 +590,7 @@ export function PostCard({ post, user, change, featured, threaded, priority }: C
   const viewer = target && (viewerState ?? target.interactions);
   const reposted = Boolean(authoredWrapper || viewer?.isReposted);
 
-  async function toggle(action: Toggle) {
+  async function toggle(action: Toggle, anchor?: HTMLElement | null) {
     if (!target) return;
     await perform(action, async (signal) => {
       // Embedded originals may omit viewer flags. Check the target, not the wrapper, before toggling.
@@ -622,6 +623,18 @@ export function PostCard({ post, user, change, featured, threaded, priority }: C
               ? response?.bookmarked
               : response?.reposted) ?? true)
         : false;
+      playSound(active ? action : "unlike");
+      if (active) {
+        spawnActionBurst(anchor ?? null, action);
+        if (anchor) {
+          anchor.removeAttribute("data-fx");
+          void anchor.offsetWidth;
+          anchor.dataset.fx = action;
+          window.setTimeout(() => {
+            if (anchor.dataset.fx === action) anchor.removeAttribute("data-fx");
+          }, 600);
+        }
+      }
       const countKey =
         action === "like" ? "likeCount" : action === "repost" ? "repostCount" : "bookmarkCount";
       const count =
@@ -687,7 +700,7 @@ export function PostCard({ post, user, change, featured, threaded, priority }: C
       panel={panel}
       menu={ownedMenu}
       closePanel={closePanel}
-      toggle={(action) => void toggle(action)}
+      toggle={(action, anchor) => void toggle(action, anchor)}
       removeRepost={() =>
         void perform("repost", async (signal) => {
           if (!post.repostOfId) return;
@@ -696,7 +709,10 @@ export function PostCard({ post, user, change, featured, threaded, priority }: C
             auth: true,
             signal,
           });
-          if (!signal.aborted) change({ id: post.id, kind: "delete" });
+          if (!signal.aborted) {
+            playSound("unlike");
+            change({ id: post.id, kind: "delete" });
+          }
         })
       }
       save={(content, visibility) => {

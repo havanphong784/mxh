@@ -471,10 +471,12 @@
     box-shadow var(--dur-short) var(--ease-out);
 }
 .social-slice .social-post[data-pointer-active="true"] {
+  border-color: var(--pointer-border-glow);
   background-image: radial-gradient(
     360px circle at var(--px, -999px) var(--py, -999px),
     var(--pointer-card-glow),
-    transparent 62%
+    var(--pointer-card-glow-edge) 42%,
+    transparent 68%
   );
 }
 .social-slice .social-post:hover {
@@ -492,10 +494,12 @@
   -webkit-backdrop-filter: blur(8px) saturate(135%);
 }
 .social-slice .social-composer[data-pointer-active="true"] {
+  border-color: var(--pointer-border-glow);
   background-image: radial-gradient(
     360px circle at var(--px, -999px) var(--py, -999px),
     var(--pointer-card-glow),
-    transparent 62%
+    var(--pointer-card-glow-edge) 42%,
+    transparent 68%
   );
 }
 .social-slice .social-post-action,
@@ -1079,13 +1083,13 @@
 }
 .social-slice .social-lightbox-thumb[aria-selected="true"] {
   opacity: 1;
-  border-color: #83c5b5;
+  border-color: var(--color-accent);
   transform: translateY(-1px);
 }
 .social-slice .social-lightbox-btn:focus-visible,
 .social-slice .social-lightbox-nav:focus-visible,
 .social-slice .social-lightbox-thumb:focus-visible {
-  outline: 3px solid #83c5b5;
+  outline: 3px solid var(--color-accent);
   outline-offset: 2px;
 }
 .social-slice .social-lightbox-thumb :is(img, video) {
@@ -1672,6 +1676,22 @@
 .social-slice .social-post-action[aria-pressed="true"] svg {
   stroke-width: 1.75;
 }
+/* Tactile pop, spin, tuck, and entry animations for social interactions */
+.social-slice .social-post-action[data-fx="like"] svg {
+  color: var(--color-accent-rose);
+  animation: fx-heart-pop 460ms var(--ease-spring);
+}
+.social-slice .social-post-action[data-fx="repost"] svg {
+  color: var(--color-accent-warm);
+  animation: fx-repost-spin 460ms var(--ease-out);
+}
+.social-slice .social-post-action[data-fx="bookmark"] svg {
+  color: var(--color-accent);
+  animation: fx-bookmark-tuck 420ms var(--ease-spring);
+}
+.social-slice .social-post-list > li.fx-post-enter .social-post {
+  animation: fx-post-enter 420ms var(--ease-out);
+}
 
 /* Segmented pill switcher for profile timeline tabs */
 .social-slice.social-embedded > .social-filters {
@@ -1712,4 +1732,63 @@
 }
 .social-slice.social-embedded > .social-filters > button[aria-pressed="true"] svg {
   color: var(--color-accent);
+}
+
+@keyframes fx-heart-pop {
+  0% {
+    transform: scale(1);
+  }
+  30% {
+    transform: scale(1.42) rotate(-8deg);
+  }
+  58% {
+    transform: scale(0.92) rotate(4deg);
+  }
+  80% {
+    transform: scale(1.12);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+@keyframes fx-repost-spin {
+  0% {
+    transform: rotate(0deg) scale(1);
+  }
+  45% {
+    transform: rotate(190deg) scale(1.22);
+  }
+  100% {
+    transform: rotate(360deg) scale(1);
+  }
+}
+@keyframes fx-bookmark-tuck {
+  0% {
+    transform: translateY(0) scale(1);
+  }
+  32% {
+    transform: translateY(-4px) scale(1.18);
+  }
+  65% {
+    transform: translateY(2px) scale(0.94);
+  }
+  100% {
+    transform: translateY(0) scale(1);
+  }
+}
+@keyframes fx-post-enter {
+  0% {
+    opacity: 0;
+    transform: translateY(-10px) scale(0.985);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .social-slice .social-post-action[data-fx] svg,
+  .social-slice .social-post-list > li.fx-post-enter .social-post {
+    animation: none;
+  }
 }

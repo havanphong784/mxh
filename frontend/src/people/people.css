@@ -242,10 +242,12 @@
     box-shadow var(--dur-short) var(--ease-out);
 }
 .people-panel[data-pointer-active="true"] {
+  border-color: var(--pointer-border-glow);
   background-image: radial-gradient(
     360px circle at var(--px, -999px) var(--py, -999px),
     var(--pointer-card-glow),
-    transparent 62%
+    var(--pointer-card-glow-edge) 42%,
+    transparent 68%
   );
 }
 .people-panel:hover {

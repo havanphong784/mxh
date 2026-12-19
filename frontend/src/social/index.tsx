@@ -118,11 +118,13 @@ function PostRowsList({
   user,
   change,
   threaded,
+  freshIds,
 }: {
   page: PostPage;
   user: User | null;
   change: (change: PostChange) => void;
   threaded?: boolean;
+  freshIds?: ReadonlySet<string>;
 }) {
   return (
     <ul
@@ -130,7 +132,7 @@ function PostRowsList({
       aria-label={threaded ? "Danh sách lời trả lời" : "Danh sách bài viết"}
     >
       {page.items.map((post, index) => (
-        <li key={post.id}>
+        <li key={post.id} className={freshIds?.has(post.id) ? "fx-post-enter" : undefined}>
           <PostCard
             post={post}
             user={user}
@@ -191,6 +193,7 @@ function PageRows({
   action,
   change,
   threaded,
+  freshIds,
 }: {
   pages: PostPages;
   user: User | null;
@@ -199,6 +202,7 @@ function PageRows({
   action?: ReactNode;
   change?: (change: PostChange) => void;
   threaded?: boolean;
+  freshIds?: ReadonlySet<string>;
 }) {
   const { page, loadMore } = pages;
   if (page.status === "loading" && !page.items.length) return <Loading />;
@@ -219,7 +223,13 @@ function PageRows({
   return (
     <>
       {page.items.length > 0 && (
-        <PostRowsList page={page} user={user} change={change ?? pages.apply} threaded={threaded} />
+        <PostRowsList
+          page={page}
+          user={user}
+          change={change ?? pages.apply}
+          threaded={threaded}
+          freshIds={freshIds}
+        />
       )}
       {page.items.length === 0 && !page.next && (
         <Message title={empty} action={action}>
@@ -245,6 +255,7 @@ function PostListing({
   const pages = usePostPages(endpoint, Boolean(user), false, collection);
   const { empty, hint } = listing[view];
   const [latest, setLatest] = useState(false);
+  const [freshIds, setFreshIds] = useState<Set<string>>(() => new Set());
   const seenVersion = useRef(0);
   useEffect(() => {
     if (view !== "home" || !user) return;
@@ -259,7 +270,14 @@ function PostListing({
     <>
       {view === "home" &&
         (user ? (
-          <Composer inline user={user} onCreated={pages.prepend} />
+          <Composer
+            inline
+            user={user}
+            onCreated={(created) => {
+              setFreshIds((current) => new Set(current).add(created.id));
+              pages.prepend(created);
+            }}
+          />
         ) : (
           <div className="social-guest-note">
             <span>Đăng nhập để xem bài từ người bạn theo dõi.</span>
@@ -288,6 +306,7 @@ function PostListing({
         pages={pages}
         user={user}
         empty={empty}
+        freshIds={freshIds}
         hint={view === "home" && !user ? "Quay lại sau để xem những bài công khai mới." : hint}
         action={
           view === "home" && user ? (
@@ -323,6 +342,7 @@ function Thread({
   const auth = Boolean(user);
   const endpoint = postPath(post.id);
   const replies = usePostPages(`${endpoint}/replies`, auth, true);
+  const [freshReplyIds, setFreshReplyIds] = useState<Set<string>>(() => new Set());
   const ancestors = useQuery<{ ancestors: Post[] }>(
     isActive(post) && post.parentId ? `${endpoint}/ancestors` : undefined,
     auth,
@@ -376,6 +396,7 @@ function Thread({
               placement={{ parentId: post.id }}
               inline
               onCreated={(reply) => {
+                setFreshReplyIds((current) => new Set(current).add(reply.id));
                 replies.prepend(reply);
                 changePost({ id: post.id, kind: "reply" });
               }}
@@ -397,6 +418,7 @@ function Thread({
           }
           change={change}
           threaded
+          freshIds={freshReplyIds}
         />
       </section>
     </>

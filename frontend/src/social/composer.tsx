@@ -4,6 +4,7 @@ import { api } from "../api";
 import { Button } from "../components/ui/button";
 import { Input } from "../components/ui/input";
 import { Textarea } from "../components/ui/textarea";
+import { playSound } from "../lib/feedback";
 import { LinkPreview } from "../links/preview";
 import type { User } from "../session";
 import type {
@@ -695,6 +696,7 @@ export function Composer({
       setVisibility("PUBLIC");
       uploads.current.clear();
       intent.current = null;
+      playSound(placement.parentId ? "comment" : "post");
       onCreated?.(post);
     } catch (error) {
       if (!signal.aborted)

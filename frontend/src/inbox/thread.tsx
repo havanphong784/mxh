@@ -4,6 +4,7 @@ import { Button } from "../components/ui/button";
 import { Input } from "../components/ui/input";
 import { Textarea } from "../components/ui/textarea";
 import { Icon as SharedIcon } from "../icons";
+import { playSound } from "../lib/feedback";
 import { LinkedText, LinkPreview } from "../links/preview";
 import type { Conversation, Message } from "./data";
 import { markThreadRead, readConversation, readThread, sendMessage } from "./data";
@@ -119,10 +120,12 @@ function ThreadMessages({
   messages,
   userId,
   peer,
+  messageFx,
 }: {
   messages: Message[];
   userId: string;
   peer?: Peer;
+  messageFx: Record<string, "send" | "receive">;
 }) {
   const groups = groupMessagesByDay(messages);
   return (
@@ -144,12 +147,15 @@ function ThreadMessages({
               const isDeleted = Boolean(message.deletedAt || message.body === null);
               const hasMediaOnly =
                 !isDeleted && !message.body?.trim() && Boolean(message.media?.length);
+              const fx = messageFx[message.id];
               const classes = [
                 isMine ? "is-mine" : "is-peer",
                 groupedPrev ? "is-grouped-prev" : "",
                 groupedNext ? "is-grouped-next" : "",
                 isDeleted ? "is-deleted" : "",
                 hasMediaOnly ? "is-media-only" : "",
+                fx === "send" ? "fx-msg-send" : "",
+                fx === "receive" ? "fx-msg-receive" : "",
               ]
                 .filter(Boolean)
                 .join(" ");
@@ -357,9 +363,35 @@ export function Thread({
   const [visible, setVisible] = useState(() => document.visibilityState !== "hidden");
   const [lastRead, setLastRead] = useState<string | null>(null);
   const [readFailed, setReadFailed] = useState(false);
+  const seenIds = useRef<Set<string> | null>(null);
+  const [messageFx, setMessageFx] = useState<Record<string, "send" | "receive">>({});
   const messages = history.page?.items;
   const peer = conversation.value?.participant;
   const typing = useTyping(id, userId, peer?.id);
+
+  useEffect(() => {
+    if (!messages) return;
+    if (!seenIds.current) {
+      seenIds.current = new Set(messages.map((item) => item.id));
+      return;
+    }
+    const newlyReceived: string[] = [];
+    for (const item of messages) {
+      if (seenIds.current.has(item.id)) continue;
+      seenIds.current.add(item.id);
+      if (item.senderId !== userId && !item.deletedAt) {
+        newlyReceived.push(item.id);
+      }
+    }
+    if (newlyReceived.length > 0) {
+      playSound("message-receive");
+      setMessageFx((current) => {
+        const next = { ...current };
+        for (const msgId of newlyReceived) next[msgId] = "receive";
+        return next;
+      });
+    }
+  }, [messages, userId]);
   // The read endpoint marks through server time; only call it when the newest
   // loaded message is visible and the document is not in a background tab.
   const latest = messages?.at(-1);
@@ -487,6 +519,9 @@ export function Thread({
         pendingDraft.current = null;
         offset.current = null;
         setAtEnd(true);
+        seenIds.current?.add(message.id);
+        setMessageFx((current) => ({ ...current, [message.id]: "send" }));
+        playSound("message-send");
         history.update((items) =>
           items.some((item) => item.id === message.id) ? items : mergeById(items, [message]),
         );
@@ -559,7 +594,7 @@ export function Thread({
             </div>
           )}
           {messages && messages.length > 0 && (
-            <ThreadMessages messages={messages} userId={userId} peer={peer} />
+            <ThreadMessages messages={messages} userId={userId} peer={peer} messageFx={messageFx} />
           )}
         </div>
         {!atEnd && (

@@ -2,6 +2,11 @@ import { useEffect } from "react";
 
 const SPOTLIGHT_SELECTOR =
   ".rail, .side-block, .social-post, .social-composer, .notif-panel, .msg-panel, .mx-inbox-panel, .mx-search-card, .people-panel, .gate-main";
+const BUTTON_SELECTOR = '.button, [data-slot="button"]';
+const MAGNETIC_SELECTOR = ".button-primary, .msg-send-btn, .mx-search-submit";
+const MAX_MAGNET_PX = 2.5;
+const LERP_FACTOR = 0.16;
+const SETTLE_EPSILON = 0.4;
 
 export function usePointerEffects(): void {
   useEffect(() => {
@@ -12,8 +17,12 @@ export function usePointerEffects(): void {
     const root = document.documentElement;
     let rafId = 0;
     let activeCard: HTMLElement | null = null;
-    let latestX = 0;
-    let latestY = 0;
+    let activeButton: HTMLElement | null = null;
+    let hasStagePosition = false;
+    let targetX = -999;
+    let targetY = -999;
+    let smoothX = -999;
+    let smoothY = -999;
     let pendingTarget: EventTarget | null = null;
 
     const clearCard = (card: HTMLElement | null) => {
@@ -21,59 +30,139 @@ export function usePointerEffects(): void {
       card.removeAttribute("data-pointer-active");
     };
 
-    const flush = () => {
-      rafId = 0;
-      root.style.setProperty("--mx", `${latestX}px`);
-      root.style.setProperty("--my", `${latestY}px`);
-      root.dataset.pointerStage = "active";
+    const clearButton = (button: HTMLElement | null) => {
+      if (!button) return;
+      button.removeAttribute("data-pointer-btn");
+      button.style.removeProperty("--mag-x");
+      button.style.removeProperty("--mag-y");
+    };
 
-      const nextCard =
-        pendingTarget instanceof Element
-          ? (pendingTarget.closest(SPOTLIGHT_SELECTOR) as HTMLElement | null)
-          : null;
+    const updateTargets = () => {
+      const targetEl = pendingTarget instanceof Element ? pendingTarget : null;
 
-      if (activeCard && activeCard !== nextCard) {
-        clearCard(activeCard);
-      }
+      const nextCard = targetEl
+        ? (targetEl.closest(SPOTLIGHT_SELECTOR) as HTMLElement | null)
+        : null;
+      if (activeCard && activeCard !== nextCard) clearCard(activeCard);
       activeCard = nextCard;
-
       if (activeCard) {
         const rect = activeCard.getBoundingClientRect();
-        activeCard.style.setProperty("--px", `${Math.round(latestX - rect.left)}px`);
-        activeCard.style.setProperty("--py", `${Math.round(latestY - rect.top)}px`);
+        activeCard.style.setProperty("--px", `${Math.round(targetX - rect.left)}px`);
+        activeCard.style.setProperty("--py", `${Math.round(targetY - rect.top)}px`);
         activeCard.dataset.pointerActive = "true";
+      }
+
+      const nextButton = targetEl
+        ? (targetEl.closest(BUTTON_SELECTOR) as HTMLElement | null)
+        : null;
+      if (activeButton && activeButton !== nextButton) clearButton(activeButton);
+      activeButton = nextButton;
+      if (activeButton) {
+        const isDisabled =
+          activeButton.hasAttribute("disabled") ||
+          activeButton.getAttribute("aria-disabled") === "true";
+        if (isDisabled) {
+          clearButton(activeButton);
+        } else {
+          const rect = activeButton.getBoundingClientRect();
+          const localX = targetX - rect.left;
+          const localY = targetY - rect.top;
+          activeButton.style.setProperty("--bx", `${Math.round(localX)}px`);
+          activeButton.style.setProperty("--by", `${Math.round(localY)}px`);
+          activeButton.dataset.pointerBtn = "true";
+
+          if (activeButton.matches(MAGNETIC_SELECTOR) && rect.width > 0 && rect.height > 0) {
+            const normX = Math.max(-1, Math.min(1, (localX / rect.width - 0.5) * 2));
+            const normY = Math.max(-1, Math.min(1, (localY / rect.height - 0.5) * 2));
+            activeButton.style.setProperty("--mag-x", `${(normX * MAX_MAGNET_PX).toFixed(2)}px`);
+            activeButton.style.setProperty("--mag-y", `${(normY * MAX_MAGNET_PX).toFixed(2)}px`);
+          }
+        }
+      }
+    };
+
+    const tick = () => {
+      rafId = 0;
+      if (!hasStagePosition) {
+        smoothX = targetX;
+        smoothY = targetY;
+        hasStagePosition = true;
+      } else {
+        smoothX += (targetX - smoothX) * LERP_FACTOR;
+        smoothY += (targetY - smoothY) * LERP_FACTOR;
+      }
+
+      root.style.setProperty("--mx", `${Math.round(targetX)}px`);
+      root.style.setProperty("--my", `${Math.round(targetY)}px`);
+      root.style.setProperty("--mx-s", `${smoothX.toFixed(1)}px`);
+      root.style.setProperty("--my-s", `${smoothY.toFixed(1)}px`);
+      root.dataset.pointerStage = "active";
+
+      updateTargets();
+
+      const dx = Math.abs(targetX - smoothX);
+      const dy = Math.abs(targetY - smoothY);
+      if (dx > SETTLE_EPSILON || dy > SETTLE_EPSILON) {
+        rafId = window.requestAnimationFrame(tick);
+      } else {
+        smoothX = targetX;
+        smoothY = targetY;
+        root.style.setProperty("--mx-s", `${Math.round(smoothX)}px`);
+        root.style.setProperty("--my-s", `${Math.round(smoothY)}px`);
       }
     };
 
     const onPointerMove = (event: PointerEvent) => {
       if (event.pointerType === "touch") return;
-      latestX = event.clientX;
-      latestY = event.clientY;
+      targetX = event.clientX;
+      targetY = event.clientY;
       pendingTarget = event.target;
-      if (!rafId) rafId = window.requestAnimationFrame(flush);
+      if (!rafId) rafId = window.requestAnimationFrame(tick);
     };
 
-    const onPointerLeave = () => {
+    const onPointerDown = (event: PointerEvent) => {
+      if (event.pointerType === "touch") return;
+      if (activeButton) {
+        activeButton.style.removeProperty("--mag-x");
+        activeButton.style.removeProperty("--mag-y");
+      }
+    };
+
+    const resetAll = () => {
       if (rafId) {
         window.cancelAnimationFrame(rafId);
         rafId = 0;
       }
+      hasStagePosition = false;
+      pendingTarget = null;
       delete root.dataset.pointerStage;
+      root.style.removeProperty("--mx");
+      root.style.removeProperty("--my");
+      root.style.removeProperty("--mx-s");
+      root.style.removeProperty("--my-s");
       clearCard(activeCard);
+      clearButton(activeButton);
       activeCard = null;
+      activeButton = null;
+    };
+
+    const onReducedMotionChange = (event: MediaQueryListEvent) => {
+      if (event.matches) resetAll();
     };
 
     window.addEventListener("pointermove", onPointerMove, { passive: true });
-    document.addEventListener("pointerleave", onPointerLeave);
-    window.addEventListener("blur", onPointerLeave);
+    window.addEventListener("pointerdown", onPointerDown, { passive: true });
+    document.addEventListener("pointerleave", resetAll);
+    window.addEventListener("blur", resetAll);
+    reducedMotion.addEventListener("change", onReducedMotionChange);
 
     return () => {
-      if (rafId) window.cancelAnimationFrame(rafId);
+      resetAll();
       window.removeEventListener("pointermove", onPointerMove);
-      document.removeEventListener("pointerleave", onPointerLeave);
-      window.removeEventListener("blur", onPointerLeave);
-      delete root.dataset.pointerStage;
-      clearCard(activeCard);
+      window.removeEventListener("pointerdown", onPointerDown);
+      document.removeEventListener("pointerleave", resetAll);
+      window.removeEventListener("blur", resetAll);
+      reducedMotion.removeEventListener("change", onReducedMotionChange);
     };
   }, []);
 }

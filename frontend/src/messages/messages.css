@@ -56,10 +56,12 @@
 }
 
 .msg-panel[data-pointer-active="true"] {
+  border-color: var(--pointer-border-glow);
   background-image: radial-gradient(
     420px circle at var(--px, -999px) var(--py, -999px),
     var(--pointer-card-glow),
-    transparent 62%
+    var(--pointer-card-glow-edge) 42%,
+    transparent 68%
   );
 }
 
@@ -100,12 +102,13 @@
   height: 20px;
   padding-inline: 6px;
   border-radius: var(--radius-pill);
-  background: var(--color-accent);
+  background: var(--badge-gradient);
   color: var(--color-accent-ink);
   font-size: 0.72rem;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   line-height: 1;
+  box-shadow: 0 2px 6px -2px color-mix(in oklab, var(--color-accent) 42%, transparent);
 }
 
 .msg-spin {
@@ -730,10 +733,12 @@
 
 .mx-inbox-bubbles li.is-mine {
   align-self: flex-end;
-  background: var(--color-accent);
+  background-color: var(--color-accent);
+  background-image: var(--bubble-mine-gradient);
   color: var(--color-accent-ink);
   border-color: transparent;
   border-radius: 18px 18px 6px 18px;
+  box-shadow: 0 3px 10px -4px color-mix(in oklab, var(--color-accent) 36%, transparent);
 }
 
 .mx-inbox-bubbles li.is-mine.is-grouped-prev {
@@ -742,6 +747,45 @@
 
 .mx-inbox-bubbles li.is-mine.is-grouped-next {
   border-bottom-right-radius: 6px;
+}
+
+.mx-inbox-bubbles li.fx-msg-send {
+  animation: fx-bubble-send 300ms var(--ease-spring);
+  transform-origin: bottom right;
+}
+
+.mx-inbox-bubbles li.fx-msg-receive {
+  animation: fx-bubble-receive 320ms var(--ease-out);
+  transform-origin: bottom left;
+}
+
+@keyframes fx-bubble-send {
+  0% {
+    opacity: 0;
+    transform: translateY(10px) scale(0.92);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes fx-bubble-receive {
+  0% {
+    opacity: 0;
+    transform: translateX(-10px) translateY(4px) scale(0.96);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0) translateY(0) scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mx-inbox-bubbles li.fx-msg-send,
+  .mx-inbox-bubbles li.fx-msg-receive {
+    animation: none;
+  }
 }
 
 .mx-inbox-bubbles li.is-deleted {
@@ -1035,7 +1079,7 @@
   height: 16px;
   padding-inline: 4px;
   border-radius: var(--radius-pill);
-  background: var(--color-accent);
+  background: var(--badge-gradient);
   color: var(--color-accent-ink);
   font-size: 0.65rem;
   font-weight: 600;

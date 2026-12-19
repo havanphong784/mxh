@@ -1,5 +1,5 @@
-/* Hallmark · shape: app screen · genre: modern-minimal · theme: teal (by request) · redesign: restyle · layout: preserved · v2.0.0 */
-/* Hallmark · critique: atmospheric layered wallpaper stage, floating 28px rounded translucent sidebar pane, pill navigation, recessed inset controls, and pure CSS tactile hover/press states while preserving MXH grid and contrast tokens. */
+/* Hallmark · shape: app screen · genre: modern-minimal · theme: coral-ember · redesign: restyle · layout: preserved · v2.0.0 */
+/* Hallmark · critique: warm ivory and obsidian glass stage, coral-to-amber gradient actions (no purple-blue), layered cursor-tracked aura and card specular sheen with WCAG AA contrast across every gradient stop. */
 /* Hallmark · answered F25 · discovery copy collapses on phones; its existing destinations remain available through navigation and search */
 /* Hallmark · dismissed 25 · two short auth sentences at 32ch keep the login story readable */
 /* Hallmark · dismissed 29 · translucent frosted glass surfaces match the user-requested reference dashboard with solid prefers-reduced-transparency fallbacks */
@@ -56,9 +56,14 @@ body::after {
   z-index: -1;
   background-image:
     radial-gradient(
-      520px circle at var(--mx, -999px) var(--my, -999px),
+      460px circle at var(--mx-s, -999px) var(--my-s, -999px),
       var(--pointer-stage-glow),
-      transparent 65%
+      transparent 66%
+    ),
+    radial-gradient(
+      260px circle at var(--mx, -999px) var(--my, -999px),
+      var(--pointer-stage-glow-2),
+      transparent 64%
     ),
     var(--stage-vignette);
 }
@@ -152,6 +157,9 @@ textarea::placeholder {
   white-space: nowrap;
 }
 .button {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
   display: inline-flex;
   justify-content: center;
   align-items: center;
@@ -160,22 +168,40 @@ textarea::placeholder {
   padding: var(--space-xs) var(--space-md);
   border: 1px solid var(--pane-border-strong);
   border-radius: var(--radius-pill);
-  background: var(--pane-bg);
+  background-color: var(--pane-bg);
   color: var(--ink);
   font-weight: 600;
   text-decoration: none;
-  box-shadow: none;
+  box-shadow: var(--btn-shadow);
+  translate: var(--mag-x, 0px) var(--mag-y, 0px);
   transition:
     transform var(--dur-micro) var(--ease-snap),
+    translate var(--dur-short) var(--ease-out),
     background-color var(--dur-micro) var(--ease-out),
     border-color var(--dur-micro) var(--ease-out),
+    box-shadow var(--dur-short) var(--ease-out),
     color var(--dur-micro) var(--ease-out);
 }
 .button-primary {
-  background: var(--color-accent);
+  background-color: var(--color-accent);
+  background-image: var(--btn-gradient);
   color: var(--color-accent-ink);
   border-color: transparent;
-  box-shadow: none;
+  box-shadow: var(--btn-gradient-shadow);
+}
+.button-primary::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: var(--btn-sheen);
+  transform: translateX(-125%);
+  transition: transform 520ms var(--ease-out);
+}
+.button-primary > * {
+  position: relative;
+  z-index: 1;
 }
 .icon-button,
 .link-button {
@@ -221,9 +247,17 @@ textarea::placeholder {
 .brand-mark {
   display: grid;
   place-items: center;
-  border-radius: 12px;
-  color: var(--green);
-  box-shadow: 0 2px 10px -4px color-mix(in oklab, var(--color-accent) 45%, transparent);
+  border-radius: 11px;
+  background: var(--brand-gradient);
+  color: var(--color-accent-ink);
+  box-shadow: var(--brand-shadow);
+  transition:
+    transform var(--dur-micro) var(--ease-spring),
+    box-shadow var(--dur-short) var(--ease-out);
+}
+.brand:hover .brand-mark {
+  transform: scale(1.045);
+  box-shadow: var(--brand-shadow-hover);
 }
 .brand-dot {
   color: var(--green);
@@ -274,9 +308,10 @@ textarea::placeholder {
     border-color var(--dur-short) var(--ease-out);
 }
 .rail[data-pointer-active="true"] {
+  border-color: var(--pointer-border-glow);
   background-image:
     radial-gradient(
-      360px circle at var(--px, -999px) var(--py, -999px),
+      340px circle at var(--px, -999px) var(--py, -999px),
       var(--pointer-sidebar-glow),
       transparent 62%
     ),
@@ -329,14 +364,16 @@ textarea::placeholder {
 }
 .nav-count {
   margin-inline-start: auto;
-  background: var(--color-accent);
+  background: var(--badge-gradient);
   color: var(--color-accent-ink);
   border-radius: var(--radius-pill);
   min-width: 1.25rem;
   padding: 0 var(--space-xs);
   text-align: center;
   font-size: 0.75rem;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
+  box-shadow: 0 2px 6px -2px color-mix(in oklab, var(--color-accent) 45%, transparent);
 }
 .rail-write {
   margin-block: var(--space-md);
@@ -436,10 +473,12 @@ textarea::placeholder {
     box-shadow var(--dur-short) var(--ease-out);
 }
 .side-block[data-pointer-active="true"] {
+  border-color: var(--pointer-border-glow);
   background-image: radial-gradient(
     320px circle at var(--px, -999px) var(--py, -999px),
     var(--pointer-card-glow),
-    transparent 62%
+    var(--pointer-card-glow-edge) 42%,
+    transparent 68%
   );
 }
 .side-feature {
@@ -528,10 +567,12 @@ textarea::placeholder {
   box-shadow: var(--pane-shadow);
 }
 .gate-main[data-pointer-active="true"] {
+  border-color: var(--pointer-border-glow);
   background-image: radial-gradient(
     420px circle at var(--px, -999px) var(--py, -999px),
     var(--pointer-card-glow),
-    transparent 62%
+    var(--pointer-card-glow-edge) 40%,
+    transparent 68%
   );
 }
 .gate-story {
@@ -665,11 +706,11 @@ textarea::placeholder {
   font-weight: 400;
 }
 .button {
-  box-shadow: none;
+  box-shadow: var(--btn-shadow);
 }
 .button-primary {
   border-color: transparent;
-  box-shadow: none;
+  box-shadow: var(--btn-gradient-shadow);
 }
 .gate-story {
   background: var(--inset-bg);
@@ -748,6 +789,7 @@ summary:focus-visible {
   border: 0;
   outline: none;
   background: transparent;
+  box-shadow: none;
   font-size: 0.9rem;
 }
 .shell-failure h1 {
@@ -1114,17 +1156,37 @@ summary:focus-visible {
   color: var(--green);
 }
 .button:hover {
-  background: var(--nav-active-bg-hover);
-  border-color: var(--pane-border-hover);
-  transform: none;
-  box-shadow: none;
+  background-color: var(--pane-bg-strong);
+  border-color: var(--pointer-border-glow);
+  box-shadow: var(--btn-shadow-hover);
   text-decoration: none;
 }
+.button:not(.button-primary)[data-pointer-btn="true"]:hover {
+  background-image: radial-gradient(
+    130px circle at var(--bx, 50%) var(--by, 50%),
+    var(--pointer-btn-secondary-glow),
+    transparent 72%
+  );
+}
 .button-primary:hover {
-  background: var(--color-accent-deep);
+  background-color: var(--color-accent-deep);
+  background-image: var(--btn-gradient-hover);
   border-color: transparent;
   color: var(--color-accent-ink);
-  transform: none;
+  transform: translateY(-1.5px);
+  box-shadow: var(--btn-gradient-shadow-hover);
+}
+.button-primary[data-pointer-btn="true"]:hover {
+  background-image:
+    radial-gradient(
+      140px circle at var(--bx, 50%) var(--by, 50%),
+      var(--pointer-btn-glow),
+      transparent 70%
+    ),
+    var(--btn-gradient-hover);
+}
+.button-primary:hover::before {
+  transform: translateX(125%);
 }
 .icon-button:hover {
   background: var(--nav-hover-bg);
@@ -1218,8 +1280,9 @@ summary:focus-visible {
   margin-top: var(--space-md);
 }
 .button-primary:active {
-  transform: scale(0.97);
-  box-shadow: none;
+  transform: translateY(0) scale(0.97);
+  translate: 0 0;
+  box-shadow: var(--btn-gradient-shadow);
 }
 .nav-link:hover {
   background: var(--nav-hover-bg);
@@ -1229,7 +1292,7 @@ summary:focus-visible {
 .nav-link[aria-current="page"] {
   background: var(--nav-active-bg);
   color: var(--color-ink);
-  border-color: var(--pane-border);
+  border-color: var(--nav-active-border);
   box-shadow: var(--nav-active-shadow);
   font-weight: 600;
 }
@@ -1242,11 +1305,17 @@ summary:focus-visible {
   background: var(--nav-active-bg-hover);
   color: var(--color-ink);
 }
-.button:hover {
+.button:disabled:hover {
   box-shadow: none;
+  background-image: none;
 }
-.button-primary:hover {
+.button-primary:disabled:hover {
+  background-image: var(--btn-gradient);
+  box-shadow: var(--btn-gradient-shadow);
   border-color: transparent;
+}
+.button-primary:disabled::before {
+  display: none;
 }
 @media (max-width: 730px) {
   .workspace-top {
@@ -1303,30 +1372,130 @@ summary:focus-visible {
   }
   .nav-link:hover svg,
   .nav-link:active,
+  .brand:hover .brand-mark,
+  .button:hover,
   .button:active,
+  .button-primary:hover,
   .button-primary:active,
   .icon-button:active,
   .top-profile:active {
     transform: none;
+    translate: 0 0;
+  }
+  .button-primary::before {
+    display: none;
+  }
+  .button[data-pointer-btn="true"]:hover {
+    background-image: none;
+  }
+  .button-primary[data-pointer-btn="true"]:hover {
+    background-image: var(--btn-gradient-hover);
   }
 }
 /* Appearance refinements preserve the existing grid, spacing and breakpoints. */
-.button-primary:active {
-  box-shadow: none;
-  transform: scale(0.97);
-}
 .theme-toggle:hover {
   color: var(--color-ink);
 }
-.theme-toggle:active {
+.theme-toggle:active,
+.sound-toggle:active {
   background: var(--nav-active-bg);
 }
-.workspace-search:has(input:focus-visible) {
-  outline: 3px solid var(--color-focus);
-  outline-offset: 3px;
+.sound-toggle:hover {
+  color: var(--color-ink);
 }
+.sound-toggle[aria-pressed="false"] {
+  color: var(--color-muted);
+  opacity: 0.72;
+}
+/* Micro-interaction bursts triggered on like, repost, and bookmark */
+.fx-burst {
+  position: fixed;
+  z-index: var(--z-toast);
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+.fx-burst-ring {
+  position: absolute;
+  width: 32px;
+  height: 32px;
+  translate: -50% -50%;
+  border-radius: var(--radius-pill);
+  border: 2px solid var(--color-accent);
+  opacity: 0;
+  animation: fx-ring-expand 480ms var(--ease-out) forwards;
+}
+.fx-burst-like .fx-burst-ring {
+  border-color: var(--color-accent-rose);
+}
+.fx-burst-repost .fx-burst-ring {
+  border-color: var(--color-accent-warm);
+}
+.fx-burst-dot {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  translate: -50% -50%;
+  border-radius: var(--radius-pill);
+  background: var(--color-accent);
+  opacity: 0;
+  animation: fx-dot-pop 540ms var(--ease-out) forwards;
+}
+.fx-burst-like .fx-burst-dot {
+  background: var(--color-accent-rose);
+}
+.fx-burst-repost .fx-burst-dot {
+  background: var(--color-accent-warm);
+}
+.fx-burst-bookmark .fx-burst-dot {
+  background: var(--color-accent);
+}
+.fx-burst-like .fx-burst-dot:nth-child(even) {
+  background: var(--color-accent-warm);
+}
+@keyframes fx-ring-expand {
+  0% {
+    opacity: 0.78;
+    transform: scale(0.45);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.65);
+  }
+}
+@keyframes fx-dot-pop {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) scale(0.4);
+  }
+  22% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--fx-dx, 0px), var(--fx-dy, -24px)) scale(var(--fx-scale, 0.8));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fx-burst {
+    display: none;
+  }
+}
+.workspace-search:has(input:focus-visible) {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+.workspace-search input:focus,
 .workspace-search input:focus-visible {
+  border: 0;
   outline: none;
+  box-shadow: none;
+  background: transparent;
+}
+.workspace-search button:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: -2px;
+  box-shadow: none;
 }
 .gate-story p:last-child {
   max-width: 32ch;

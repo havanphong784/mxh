@@ -17,7 +17,7 @@ import { resolveRoute, safeReturn } from "./routes";
 import type { AuthResult, User } from "./session";
 import { useAuthStore } from "./stores/auth.store";
 import { useInboxStore } from "./stores/inbox.store";
-import { ThemeToggle } from "./theme";
+import { SoundToggle, ThemeToggle } from "./theme";
 import { Avatar, Icon, Logo } from "./ui";
 
 const Social = lazy(() => import("./social/index").then((m) => ({ default: m.Social })));
@@ -571,6 +571,7 @@ function Shell({
             <Logo />
           </div>
           <WorkspaceSearch key={route} route={route} navigate={navigate} />
+          <SoundToggle />
           <ThemeToggle />
           <a className="top-profile" href={profile}>
             {user ? <Avatar user={user} /> : "Đăng nhập"}
