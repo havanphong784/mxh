@@ -1,3 +1,4 @@
+/* Hallmark · shape: app screen · link preview · theme: teal (by request) · redesign: restyle · v2.0.0 */
 .mx-link-preview {
   display: block;
   min-width: 0;
@@ -5,16 +6,38 @@
   max-width: 520px;
   overflow: hidden;
   margin-block: var(--space-sm);
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  background: var(--surface);
+  border: 1px solid var(--pane-border-strong);
+  border-radius: var(--radius-input);
+  background: var(--inset-bg);
   color: var(--ink);
   text-decoration: none;
   overflow-wrap: anywhere;
+  transition:
+    border-color var(--dur-micro) var(--ease-out),
+    background-color var(--dur-micro) var(--ease-out),
+    box-shadow var(--dur-micro) var(--ease-out),
+    transform var(--dur-micro) var(--ease-snap);
 }
 .mx-link-preview:hover {
   text-decoration: none;
-  border-color: var(--green);
+  border-color: var(--pane-border-hover);
+  background: var(--nav-hover-bg);
+  box-shadow: var(--pane-shadow);
+}
+.mx-link-preview:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}
+.mx-link-preview:active {
+  transform: scale(0.99);
+}
+@media (prefers-reduced-motion: reduce) {
+  .mx-link-preview {
+    transition: none;
+  }
+  .mx-link-preview:active {
+    transform: none;
+  }
 }
 .mx-link-preview > img {
   display: block;
@@ -25,8 +48,8 @@
 }
 .mx-link-preview-info {
   display: grid;
-  gap: 5px;
-  padding: 12px 14px;
+  gap: var(--space-2xs);
+  padding: var(--space-sm) var(--space-md);
 }
 .mx-link-preview-site,
 .mx-link-preview-status {
@@ -57,7 +80,7 @@
 }
 .mx-inbox-bubbles .mx-link-preview {
   max-width: 360px;
-  margin-block: 8px;
+  margin-block: var(--space-xs);
 }
 .mx-inbox-reply > .mx-link-preview {
   grid-column: 1 / -1;

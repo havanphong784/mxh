@@ -9,6 +9,7 @@ import { Button } from "./components/ui/button";
 import { Card } from "./components/ui/card";
 import { ErrorBoundary } from "./components/ui/ErrorBoundary";
 import { Input } from "./components/ui/input";
+import { usePointerEffects } from "./lib/pointer-effects";
 import { queryClient } from "./lib/query-client";
 import { emitRealtime, subscribeRealtime } from "./lib/realtime-bus";
 import { bindTypingSocket, createSocketRecovery } from "./realtime";
@@ -57,6 +58,7 @@ function Loading({ text = "Đang tải nội dung…" }: { text?: string }) {
 }
 
 export function App() {
+  usePointerEffects();
   const routerLocation = useLocation();
   const routerNavigate = useNavigate();
   const location = routerLocation.pathname + routerLocation.search;

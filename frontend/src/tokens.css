@@ -1,5 +1,5 @@
 /* Hallmark · shape: app screen · theme: teal (by request) · redesign: restyle · layout: preserved · v2.0.0 */
-/* Hallmark · critique: soft off-white/charcoal canvas, gently raised surfaces and restrained teal interaction states; verification recorded separately. */
+/* Hallmark · critique: layered neutral wallpaper stage, floating rounded translucent sidebar pane, pill navigation, recessed inset controls, and pure CSS tactile hover/press states while keeping MXH teal contrast tokens. */
 :root {
   color-scheme: light dark;
   --space-3xs: 2px;
@@ -96,22 +96,119 @@
   --font-body: var(--font-display);
   --font-outlier: var(--font-body);
   --radius-card: 24px;
-  --radius-stock: 16px;
+  --radius-sidebar: 28px;
+  --radius-pane: 18px;
+  --radius-stock: 18px;
   --radius-input: 14px;
   --radius-pill: 999px;
   --rule-hair: 1px;
   --shadow-card: 0 1px 2px rgb(0 0 0 / 0.05), 0 12px 28px -14px rgb(0 0 0 / 0.18);
   --shadow-paper: drop-shadow(0 1px 2px rgb(0 0 0 / 0.1));
+  --stage-base: linear-gradient(155deg, #fbfbfa, #f4f4f2 58%, #f7f7f5);
+  --stage-bloom-a: rgb(255 255 255 / 0.55);
+  --stage-bloom-b: rgb(40 111 101 / 0.055);
+  --stage-bloom-c: rgb(255 255 255 / 0.45);
+  --stage-wallpaper: url("/backgrounds/wallpaper.svg");
+  --stage-vignette: radial-gradient(140% 110% at 50% 50%, transparent 0%, rgb(0 0 0 / 0.075) 100%);
+  --pointer-stage-glow: rgb(40 111 101 / 0.085);
+  --pointer-card-glow: rgb(255 255 255 / 0.65);
+  --pointer-sidebar-glow: rgb(40 111 101 / 0.085);
+  --sidebar-bg: rgb(255 255 255 / 0.46);
+  --sidebar-sheen: linear-gradient(180deg, rgb(255 255 255 / 0.4), transparent 45%);
+  --pane-bg: rgb(255 255 255 / 0.62);
+  --pane-bg-solid: var(--color-card);
+  --pane-bg-strong: rgb(255 255 255 / 0.82);
+  --pane-border: rgb(15 23 42 / 0.095);
+  --pane-border-strong: rgb(15 23 42 / 0.12);
+  --pane-border-hover: rgb(15 23 42 / 0.18);
+  --pane-edge: rgb(255 255 255 / 0.9);
+  --pane-shadow:
+    0 1px 2px rgb(15 23 42 / 0.05), 0 14px 34px -18px rgb(15 23 42 / 0.16),
+    inset 0 1px 0 var(--pane-edge);
+  --pane-shadow-lift:
+    0 2px 4px rgb(15 23 42 / 0.06), 0 18px 38px -18px rgb(15 23 42 / 0.22),
+    inset 0 1px 0 var(--pane-edge);
+  --nav-hover-bg: rgb(15 23 42 / 0.05);
+  --nav-active-bg: rgb(255 255 255 / 0.78);
+  --nav-active-bg-hover: rgb(255 255 255 / 0.9);
+  --nav-active-shadow: inset 0 1px 0 rgb(255 255 255 / 0.92), 0 1px 2px rgb(15 23 42 / 0.06);
+  --inset-bg: rgb(15 23 42 / 0.045);
+  --inset-bg-focus: rgb(255 255 255 / 0.86);
+  --inset-shadow: inset 0 1px 2px rgb(15 23 42 / 0.06);
+  --focus-halo: color-mix(in oklab, var(--color-accent) 18%, transparent);
   --tracking-display: -0.02em;
   --display-weight: 600;
-  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
   --ease-snap: cubic-bezier(0.22, 1, 0.36, 1);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --stage-base: linear-gradient(160deg, #1c1c1e, #1a1a1a 60%, #18181a);
+    --stage-bloom-a: rgb(255 176 92 / 0.12);
+    --stage-bloom-b: rgb(255 255 255 / 0.055);
+    --stage-bloom-c: rgb(45 212 191 / 0.095);
+    --stage-wallpaper: url("/backgrounds/wallpaper-dark.svg");
+    --stage-vignette: radial-gradient(140% 110% at 50% 50%, transparent 0%, rgb(0 0 0 / 0.22) 100%);
+    --pointer-stage-glow: rgb(131 197 181 / 0.12);
+    --pointer-card-glow: rgb(255 255 255 / 0.08);
+    --pointer-sidebar-glow: rgb(131 197 181 / 0.1);
+    --sidebar-bg: rgb(38 38 41 / 0.48);
+    --sidebar-sheen: linear-gradient(180deg, rgb(255 255 255 / 0.06), transparent 45%);
+    --pane-bg: rgb(42 42 45 / 0.62);
+    --pane-bg-solid: var(--color-card);
+    --pane-bg-strong: rgb(32 32 34 / 0.82);
+    --pane-border: rgb(255 255 255 / 0.065);
+    --pane-border-strong: rgb(255 255 255 / 0.114);
+    --pane-border-hover: rgb(255 255 255 / 0.14);
+    --pane-edge: rgb(255 255 255 / 0.1);
+    --pane-shadow:
+      0 1px 2px rgb(0 0 0 / 0.4), 0 14px 34px -18px rgb(0 0 0 / 0.6), inset 0 1px 0 var(--pane-edge);
+    --pane-shadow-lift:
+      0 2px 6px rgb(0 0 0 / 0.45), 0 20px 42px -18px rgb(0 0 0 / 0.72),
+      inset 0 1px 0 var(--pane-edge);
+    --nav-hover-bg: rgb(255 255 255 / 0.06);
+    --nav-active-bg: rgb(255 255 255 / 0.11);
+    --nav-active-bg-hover: rgb(255 255 255 / 0.15);
+    --nav-active-shadow: inset 0 1px 0 rgb(255 255 255 / 0.14), 0 1px 2px rgb(0 0 0 / 0.24);
+    --inset-bg: rgb(0 0 0 / 0.24);
+    --inset-bg-focus: rgb(255 255 255 / 0.08);
+    --inset-shadow: inset 0 1px 2px rgb(0 0 0 / 0.2);
+  }
 }
 :root[data-theme="light"] {
   color-scheme: light;
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
+  --stage-base: linear-gradient(160deg, #1c1c1e, #1a1a1a 60%, #18181a);
+  --stage-bloom-a: rgb(255 176 92 / 0.12);
+  --stage-bloom-b: rgb(255 255 255 / 0.055);
+  --stage-bloom-c: rgb(45 212 191 / 0.095);
+  --stage-wallpaper: url("/backgrounds/wallpaper-dark.svg");
+  --stage-vignette: radial-gradient(140% 110% at 50% 50%, transparent 0%, rgb(0 0 0 / 0.22) 100%);
+  --pointer-stage-glow: rgb(131 197 181 / 0.12);
+  --pointer-card-glow: rgb(255 255 255 / 0.08);
+  --pointer-sidebar-glow: rgb(131 197 181 / 0.1);
+  --sidebar-bg: rgb(38 38 41 / 0.48);
+  --sidebar-sheen: linear-gradient(180deg, rgb(255 255 255 / 0.06), transparent 45%);
+  --pane-bg: rgb(42 42 45 / 0.62);
+  --pane-bg-solid: var(--color-card);
+  --pane-bg-strong: rgb(32 32 34 / 0.82);
+  --pane-border: rgb(255 255 255 / 0.065);
+  --pane-border-strong: rgb(255 255 255 / 0.114);
+  --pane-border-hover: rgb(255 255 255 / 0.14);
+  --pane-edge: rgb(255 255 255 / 0.1);
+  --pane-shadow:
+    0 1px 2px rgb(0 0 0 / 0.4), 0 14px 34px -18px rgb(0 0 0 / 0.6), inset 0 1px 0 var(--pane-edge);
+  --pane-shadow-lift:
+    0 2px 6px rgb(0 0 0 / 0.45), 0 20px 42px -18px rgb(0 0 0 / 0.72), inset 0 1px 0 var(--pane-edge);
+  --nav-hover-bg: rgb(255 255 255 / 0.06);
+  --nav-active-bg: rgb(255 255 255 / 0.11);
+  --nav-active-bg-hover: rgb(255 255 255 / 0.15);
+  --nav-active-shadow: inset 0 1px 0 rgb(255 255 255 / 0.14), 0 1px 2px rgb(0 0 0 / 0.24);
+  --inset-bg: rgb(0 0 0 / 0.24);
+  --inset-bg-focus: rgb(255 255 255 / 0.08);
+  --inset-shadow: inset 0 1px 2px rgb(0 0 0 / 0.2);
 }
 
 @font-face {
