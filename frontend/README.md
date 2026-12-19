@@ -1,6 +1,6 @@
 # Giao diện web MXH
 
-Ứng dụng chạy trên React, TypeScript và Vite. Trang Khám phá cho phép khách đọc bài công khai. Sau khi đăng nhập, thành viên có thể xem bảng tin, đăng bài, quản lý hồ sơ và trò chuyện trực tiếp. Giao diện dùng Noto Sans và màu xanh ngọc cho thao tác chính. Lần mở đầu tiên, ứng dụng theo chế độ sáng hoặc tối của thiết bị.
+Ứng dụng chạy trên React, TypeScript và Vite. Trang Khám phá cho phép khách đọc bài công khai. Sau khi đăng nhập, thành viên có thể xem bảng tin, đăng bài, quản lý hồ sơ và trò chuyện trực tiếp. Giao diện dùng Noto Sans và tông màu san hô – hổ phách (Coral Ember) cho thao tác chính. Lần mở đầu tiên, ứng dụng theo chế độ sáng hoặc tối của thiết bị.
 
 ## Chạy thử
 
@@ -17,22 +17,22 @@ Nếu trình duyệt mở được trang nhưng không tải được dữ liệ
 
 ## Tổ chức giao diện
 
-| Luồng                 | Nơi xử lý                                                                       | Cách kiểm tra nhanh                                                                                                                                |
-| --------------------- | ------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Đăng nhập và phiên    | `src/auth.tsx`, `src/api.ts`, `src/session.ts`                                  | Mở một trang cần đăng nhập rồi kiểm tra đường dẫn sau khi đăng nhập.                                                                               |
-| Điều hướng            | `src/main.tsx`, `src/app.tsx`, `src/routes.ts`                                  | React Router quản lý history/location; bộ `resolveRoute` ánh xạ area và quyền truy cập. Mở liên kết trực tiếp, quay lại và tải lại trang.          |
-| Bài viết              | `src/social/`                                                                   | Soạn bài, chọn quyền xem, lưu bài và kiểm tra trang Đã lưu.                                                                                        |
-| Hồ sơ                 | `src/people/`                                                                   | Mở hồ sơ người khác, kiểm tra trạng thái theo dõi và truy cập Cài đặt của mình.                                                                    |
-| Tin nhắn và thông báo | `src/inbox/`, `src/realtime.ts`, `src/stores/inbox.store.ts`                    | Mở cùng hội thoại trên hai tài khoản rồi kiểm tra trạng thái đang nhập và tin mới.                                                                 |
-| Cache truy vấn        | `src/lib/query-client.ts`, hooks ở `social/`, `people/`, `inbox/`, `links/`     | Query cache được dùng cho một phần tài nguyên; cursor/realtime state còn được xử lý trong hooks theo feature.                                      |
-| Shared UI             | `components.json`, `src/components/ui/`, `src/tokens.css`                       | Component source shadcn gồm Button/Input/Textarea/Select/Card/Badge; Tailwind CSS v4 dùng token semantic. Avatar/ErrorBoundary là component riêng. |
-| Màu sắc và bố cục     | `src/stores/theme.store.ts`, `src/theme.tsx`, `src/tokens.css`, `src/style.css` | Đổi chế độ màu, mở tab thứ hai rồi thử ở chiều rộng 390 px.                                                                                        |
+| Luồng                 | Nơi xử lý                                                                                                                      | Cách kiểm tra nhanh                                                                                                                                    |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Đăng nhập và phiên    | `src/auth.tsx`, `src/api.ts`, `src/session.ts`                                                                                 | Mở một trang cần đăng nhập rồi kiểm tra đường dẫn sau khi đăng nhập.                                                                                   |
+| Điều hướng            | `src/main.tsx`, `src/app.tsx`, `src/routes.ts`                                                                                 | React Router quản lý history/location; bộ `resolveRoute` ánh xạ area và quyền truy cập. Mở liên kết trực tiếp, quay lại và tải lại trang.              |
+| Bài viết              | `src/social/`, `src/search/`                                                                                                   | Soạn bài (kèm xem trước/sắp xếp media), xem media grid/lightbox, chọn quyền xem, lưu bài và tìm kiếm/khám phá.                                         |
+| Hồ sơ                 | `src/people/`                                                                                                                  | Mở hồ sơ người khác (tab dạng pill, ngày tham gia), kiểm tra trạng thái theo dõi và truy cập Cài đặt của mình.                                         |
+| Tin nhắn và thông báo | `src/messages/`, `src/notifications/`, `src/inbox/`, `src/realtime.ts`, `src/stores/inbox.store.ts`                            | Mở cùng hội thoại trên hai tài khoản rồi kiểm tra trạng thái đang nhập và tin mới; tách riêng trang Thông báo và Tin nhắn.                             |
+| Cache truy vấn        | `src/lib/query-client.ts`, hooks ở `social/`, `people/`, `inbox/`, `links/`                                                    | Query cache được dùng cho một phần tài nguyên; cursor/realtime state còn được xử lý trong hooks theo feature.                                          |
+| Shared UI             | `components.json`, `src/components/ui/`, `src/tokens.css`, `public/backgrounds/`                                               | Component source shadcn gồm Button/Input/Textarea/Select/Card/Badge; Tailwind CSS v4 dùng token semantic và wallpaper SVG. Avatar/ErrorBoundary riêng. |
+| Màu sắc và âm thanh   | `src/stores/theme.store.ts`, `src/stores/sound.store.ts`, `src/theme.tsx`, `src/lib/feedback.ts`, `src/lib/pointer-effects.ts` | Đổi chế độ màu/âm thanh hiệu ứng, mở tab thứ hai rồi thử ở chiều rộng 390 px.                                                                          |
 
 ## Cấu trúc ứng dụng và state
 
-`src/main.tsx` khởi tạo `QueryClientProvider` và `BrowserRouter`. React Router quản lý lịch sử trình duyệt và location; `src/routes.ts` ánh xạ URL sang area và kiểm tra đường dẫn quay lại an toàn. `src/app.tsx` là shell, quản lý vòng đời phiên và socket realtime, đồng thời tải lười các vùng social, people và inbox.
+`src/main.tsx` khởi tạo `QueryClientProvider` và `BrowserRouter`. React Router quản lý lịch sử trình duyệt và location; `src/routes.ts` ánh xạ URL sang area và kiểm tra đường dẫn quay lại an toàn. `src/app.tsx` là shell, quản lý vòng đời phiên, socket realtime và hiệu ứng con trỏ (`usePointerEffects`), đồng thời tải lười các vùng `social`, `people`, `notifications` và `messages`.
 
-TanStack Query được cấu hình tại `src/lib/query-client.ts` và dùng cho một số tài nguyên cần cache hoặc invalidation. Feed cursor, lịch sử hội thoại và một số tương tác realtime tiếp tục có logic hook chuyên biệt. Zustand dùng ba store nhỏ trong `src/stores/`: phiên đăng nhập, số chưa đọc và theme. State cục bộ vẫn dùng React hooks; access token ở session client memory, còn theme preference được lưu riêng trong `localStorage`.
+TanStack Query được cấu hình tại `src/lib/query-client.ts` và dùng cho một số tài nguyên cần cache hoặc invalidation. Feed cursor, lịch sử hội thoại và một số tương tác realtime tiếp tục có logic hook chuyên biệt. Zustand dùng bốn store nhỏ trong `src/stores/`: phiên đăng nhập, số chưa đọc, theme và âm thanh hiệu ứng. State cục bộ vẫn dùng React hooks; access token ở session client memory, còn tùy chọn theme (`mxh:theme`) và âm thanh (`mxh:sound`) được lưu riêng trong `localStorage`.
 
 `components.json` giữ cấu hình shadcn cho Vite app. Các component source `Button`, `Input`, `Textarea`, `Select`, `Card` và `Badge` nằm trong `src/components/ui/`, có thể chỉnh sửa trực tiếp trong repo; `Avatar` và `ErrorBoundary` là component dùng chung của dự án. Tailwind CSS v4 được gắn qua Vite plugin và dùng semantic CSS variables trong `tokens.css`; cấu hình không nhập preflight để giữ bố cục CSS theo feature.
 

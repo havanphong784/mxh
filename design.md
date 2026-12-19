@@ -15,7 +15,9 @@ Giao diện đặt nội dung bài viết và cuộc trò chuyện ở vùng ch�
 | Viền      | `--color-rule`   | `#e5dcd4` | `#352d2b` |
 | Thao tác  | `--color-accent` | `#bd3a28` | `#ff9a76` |
 
-Nút thao tác chính dùng biến `--btn-gradient` (đỏ san hô → cam cháy ở chế độ sáng; san hô đào → hổ phách sáng ở chế độ tối) bảo đảm độ tương phản chữ tối thiểu 4,5:1 trên mọi điểm dừng màu. Hiệu ứng con trỏ trong [pointer-effects.ts](frontend/src/lib/pointer-effects.ts) làm mượt ánh sáng nền, chiếu sáng bề mặt thẻ/viền và tạo ánh phản chiếu + lực hút nhẹ trên nút chính khi thiết bị dùng chuột; tự động tắt khi bật `prefers-reduced-motion`.
+Nút thao tác chính dùng biến `--btn-gradient` (đỏ san hô → cam cháy ở chế độ sáng; san hô đào → hổ phách sáng ở chế độ tối) bảo đảm độ tương phản chữ tối thiểu 4,5:1 trên mọi điểm dừng màu. Nền trang dùng wallpaper SVG trong [public/backgrounds/](frontend/public/backgrounds/) (`wallpaper.svg` và `wallpaper-dark.svg`) kết hợp lớp phủ kính mờ (glass sidebar/pane). Hiệu ứng con trỏ trong [pointer-effects.ts](frontend/src/lib/pointer-effects.ts) làm mượt ánh sáng nền, chiếu sáng bề mặt thẻ/viền và tạo ánh phản chiếu + lực hút nhẹ trên nút chính khi thiết bị dùng chuột; tự động tắt khi bật `prefers-reduced-motion`.
+
+Âm thanh phản hồi giao diện được tổng hợp bằng Web Audio API trong [feedback.ts](frontend/src/lib/feedback.ts) (thích, bỏ thích, đăng lại, lưu, bình luận, đăng bài, gửi/nhận tin, theo dõi) và bật/tắt qua [SoundToggle](frontend/src/theme.tsx). Lựa chọn được lưu trong `localStorage` theo khóa `mxh:sound` bởi [sound.store.ts](frontend/src/stores/sound.store.ts) và đồng bộ giữa các tab qua sự kiện `storage`.
 
 Khi trình duyệt chưa lưu lựa chọn, trang theo chế độ màu của thiết bị. [Đoạn khởi tạo](frontend/index.html) đọc `mxh:theme` trước khi React hiển thị nội dung. [Nút đổi màu](frontend/src/theme.tsx) lưu `light` hoặc `dark` trong `localStorage`. Các tab cùng nguồn nhận thay đổi qua sự kiện `storage`. Nếu trình duyệt chặn lưu trữ, lựa chọn vẫn có hiệu lực trong lần mở hiện tại.
 
@@ -30,7 +32,7 @@ Noto Sans được phục vụ từ [thư mục phông chữ](frontend/public/fo
 | 731–960 px            | Thu thanh bên còn 72 px và dùng biểu tượng điều hướng.                                                           |
 | Đến 730 px            | Hiển thị một cột, thanh điều hướng cố định ở đáy và chừa khoảng trống cho vùng an toàn của thiết bị.             |
 
-[Khung ứng dụng](frontend/src/app.tsx) dành vùng rộng cho `/messages` và từng cuộc trò chuyện. Ở chiều rộng tối đa 58 rem, [hộp thư](frontend/src/inbox/inbox.css) hiển thị danh sách hoặc nội dung cuộc trò chuyện. Nút quay lại đưa người đọc về danh sách. Trang thông báo dùng bố cục thông thường.
+[Khung ứng dụng](frontend/src/app.tsx) dành vùng rộng cho `/messages` và từng cuộc trò chuyện. Ở chiều rộng tối đa 58 rem, [tin nhắn](frontend/src/messages/messages.css) hiển thị danh sách hoặc nội dung cuộc trò chuyện. Nút quay lại đưa người đọc về danh sách. Trang [thông báo](frontend/src/notifications/notifications.css) dùng bố cục thông thường.
 
 ## Kiểm tra khi sửa giao diện
 

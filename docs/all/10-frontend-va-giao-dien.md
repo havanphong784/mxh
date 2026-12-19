@@ -1,26 +1,30 @@
 # 10. Frontend, trạng thái và thiết kế giao diện
 
-Bản kiểm kê ban đầu được lập ngày **05/12/2026**. Phần giao diện được đối chiếu lại ngày **14/12/2026**. Ứng dụng React và TypeScript chạy trên Vite. Mỗi nhóm màn hình khai báo kiểu dữ liệu nhận từ API. Máy chủ xác định quyền truy cập và kết quả lưu. Xem [hướng dẫn chạy](../../frontend/README.md) và [bố cục theo kích thước màn hình](../../design.md).
+Bản kiểm kê ban đầu được lập ngày **05/12/2026**. Phần giao diện được đối chiếu lại ngày **14/12/2026** và cập nhật bổ sung ngày **19/12/2026** theo các thay đổi frontend/repost deduplication gần nhất. Ứng dụng React và TypeScript chạy trên Vite. Mỗi nhóm màn hình khai báo kiểu dữ liệu nhận từ API. Máy chủ xác định quyền truy cập và kết quả lưu. Xem [hướng dẫn chạy](../../frontend/README.md) và [bố cục theo kích thước màn hình](../../design.md).
 
 ## 1. Điểm khởi tạo và cấu trúc mã nguồn
 
-| File / vùng                                             | Trách nhiệm                                                               |
-| ------------------------------------------------------- | ------------------------------------------------------------------------- |
-| index.html, main.tsx                                    | HTML tiếng Việt, theme trước render, mount React và style                 |
-| app.tsx                                                 | Shell, History API, phiên, lazy Social/People/Inbox, socket và title      |
-| routes.ts                                               | Phân loại route/quyền trang, alias, safeReturn                            |
-| api.ts, session.ts                                      | Fetch REST, token RAM, cookie refresh, multi-tab, chống replay phiên cũ   |
-| realtime.ts                                             | Phục hồi socket với backoff và typing bridge                              |
-| social/model.ts, requests.ts                            | Contract bài, route con, pagination, mutation journal, idempotency intent |
-| social/index.tsx, composer.tsx, post.tsx, ui.tsx        | Feed/search/detail/thread, soạn/upload, edit/delete/toggle, hiển thị      |
-| people/contracts.ts, shared.tsx                         | API profile/follow/settings và resource lifecycle                         |
-| people/index.tsx, settings.tsx                          | Directory/profile/connections, profile/password forms                     |
-| inbox/data.ts, model.ts, use-inbox.ts                   | Contract và request, merge/pagination, revisions theo event               |
-| inbox/thread.tsx, compose.tsx, notifications.tsx        | Lịch sử, gửi, chọn người, đánh dấu đọc                                    |
-| inbox/media.ts, message-media.tsx, use-message-media.ts | Chọn/upload/progress/retry/viewer ảnh                                     |
-| inbox/typing.ts, use-typing.ts                          | Sender heartbeat, receiver stream/TTL, React lifecycle                    |
-| infinite-scroll.tsx                                     | IntersectionObserver sentinel, rootMargin mặc định 320px phía dưới        |
-| icons.tsx, ui.tsx                                       | Hệ SVG icon và UI chung                                                   |
+| File / vùng                                             | Trách nhiệm                                                                                                                                           |
+| ------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| index.html, main.tsx                                    | HTML tiếng Việt, theme trước render, QueryClientProvider, BrowserRouter                                                                               |
+| app.tsx                                                 | Shell, điều hướng React Router, phiên, lazy Social/People/Messages/Notifications, socket, pointer effects và title                                    |
+| routes.ts                                               | Phân loại route/quyền trang, alias, safeReturn                                                                                                        |
+| api.ts, session.ts                                      | Fetch REST, token RAM, cookie refresh, multi-tab, chống replay phiên cũ                                                                               |
+| realtime.ts                                             | Phục hồi socket với backoff và typing bridge                                                                                                          |
+| lib/, stores/, components/ui/                           | QueryClient, realtime bus, errors, feedback sound, pointer effects; 4 Zustand store (`auth`, `inbox`, `theme`, `sound`); component shadcn và UI chung |
+| social/model.ts, requests.ts                            | Contract bài, route con, pagination, khử trùng repost (`canonicalPostKey`), layout/duration media, mutation journal, idempotency intent               |
+| social/index.tsx, composer.tsx, post.tsx, ui.tsx        | Feed/search/detail/thread, soạn/upload/xem trước/sắp xếp media, lưới media/lightbox, edit/delete/toggle                                               |
+| search/ui.tsx, search.css                               | Thành phần tìm kiếm dùng chung cho `/explore`, `/search` và `/people`                                                                                 |
+| people/contracts.ts, shared.tsx                         | API profile/follow/settings (`Profile.createdAt`) và resource lifecycle                                                                               |
+| people/index.tsx, settings.tsx                          | Directory/profile (tab dạng pill, ngày tham gia, sao chép link)/connections, profile/password forms                                                   |
+| inbox/data.ts, model.ts, use-inbox.ts                   | Contract và request, merge/pagination, revisions theo event                                                                                           |
+| inbox/thread.tsx, compose.tsx                           | Lịch sử hội thoại, gửi và chọn người nhận dùng chung                                                                                                  |
+| messages/index.tsx, messages.css                        | Trang danh sách hội thoại và khung chat tách riêng (`/messages`, `/messages/:id`)                                                                     |
+| notifications/index.tsx, notifications.css              | Trang trung tâm thông báo tách riêng (`/notifications`)                                                                                               |
+| inbox/media.ts, message-media.tsx, use-message-media.ts | Chọn/upload/progress/retry/viewer ảnh                                                                                                                 |
+| inbox/typing.ts, use-typing.ts                          | Sender heartbeat, receiver stream/TTL, React lifecycle                                                                                                |
+| infinite-scroll.tsx                                     | IntersectionObserver sentinel, rootMargin mặc định 320px phía dưới                                                                                    |
+| icons.tsx, ui.tsx, theme.tsx                            | Hệ SVG icon, UI chung, `ThemeToggle` và `SoundToggle`                                                                                                 |
 
 Các file còn lại được truy vết trong [kiểm kê](reference/files.md).
 
@@ -47,34 +51,35 @@ Alias: /liked → /likes; /settings/security → /settings; /home và /feed → 
 
 safeReturn chỉ cho đường dẫn nội bộ phù hợp, loại //, backslash, khoảng trắng/control và trang auth/missing. UI private route chỉ là trải nghiệm; API guard vẫn bắt buộc. Alias `/{username}` chỉ nhận `[a-zA-Z0-9_]{3,30}`; `/profile/{username}` có resolver riêng. `/messages?new=1` mở màn hình chọn người nhận dù chưa có `to`.
 
-Điều hướng trong [App](../../frontend/src/app.tsx) chặn click liên kết cùng origin rồi dùng `history.pushState`/`replaceState`; `popstate` xử lý nút quay lại/tiến tới. Click có modifier, download, target khác `_self`, fragment và liên kết ngoài vẫn dùng hành vi trình duyệt. Resolver trả path chuẩn để chọn màn hình; không có bước thay URL trình duyệt cho mọi alias. `Suspense` hiển thị trạng thái chờ khi nạp ba feature lazy. `document.title` cập nhật theo nhóm/trang, không lấy toàn bộ tiêu đề bài hoặc tên profile.
+Điều hướng trong [App](../../frontend/src/app.tsx) dùng React Router `BrowserRouter` (`useLocation`/`useNavigate`) kết hợp chặn click liên kết cùng origin; click có modifier, download, target khác `_self`, fragment và liên kết ngoài vẫn dùng hành vi trình duyệt. Resolver trả path chuẩn để chọn màn hình; không khai báo `<Routes>`. `Suspense` hiển thị trạng thái chờ khi nạp các feature lazy (`Social`, `People`, `MessagesPage`, `NotificationsPage`). `document.title` cập nhật theo nhóm/trang, không lấy toàn bộ tiêu đề bài hoặc tên profile.
 
 ```mermaid
 flowchart LR
-  HTML["index.html: theme và root"] --> Main["main.tsx: createRoot, style.css"]
-  Main --> App["App: phiên và History API"]
+  HTML["index.html: theme và root"] --> Main["main.tsx: QueryClientProvider, BrowserRouter, style.css"]
+  Main --> App["App: phiên, pointer effects và điều hướng"]
   App --> Route["resolveRoute / safeReturn"]
   Route --> Auth["Auth: form tài khoản"]
-  Route --> Shell["Shell: navigation, search, unread"]
-  Shell --> Social["lazy Social"]
-  Shell --> People["lazy People"]
-  Shell --> Inbox["lazy Inbox"]
+  Route --> Shell["Shell: glass sidebar, search, theme/sound, unread"]
+  Shell --> Social["lazy Social (+ search/ui)"]
+  Shell --> People["lazy People (+ search/ui)"]
+  Shell --> Messages["lazy MessagesPage (+ inbox)"]
+  Shell --> Notifications["lazy NotificationsPage (+ inbox)"]
   App --> Socket["Socket.IO → mxh:realtime"]
 ```
 
 ### Bản đồ tính năng và bên gọi
 
-| Miền                                   | Component/hook/model                                                                                                                                                                  | Trách nhiệm và nguồn dữ liệu                                                                                                                           |
-| -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Tài khoản                              | [Auth](../../frontend/src/auth.tsx), [session types](../../frontend/src/session.ts)                                                                                                   | Năm form auth, `onLogin` đưa access token và user vào shell; hợp đồng tại [07](07-xac-thuc-va-bao-mat.md)                                              |
-| Feed/khám phá/tìm kiếm/đã lưu/đã thích | [Social, PostListing, PageRows](../../frontend/src/social/index.tsx), [resolveSocial](../../frontend/src/social/model.ts), [usePostPages](../../frontend/src/social/requests.ts)      | Route chọn endpoint `/posts…`, query/cursor và chế độ auth; danh sách key theo endpoint/viewer                                                         |
-| Detail/thread/timeline                 | [Thread, UserTimeline](../../frontend/src/social/index.tsx), [PostCard](../../frontend/src/social/post.tsx)                                                                           | Bài gốc, ancestor/reply, tab bài/trả lời trên profile; phân biệt bài active/tombstone/unavailable                                                      |
-| Soạn và tương tác                      | [Composer](../../frontend/src/social/composer.tsx), [PostCard](../../frontend/src/social/post.tsx)                                                                                    | Tạo/reply/quote, edit/delete, like/bookmark/repost; request qua `api`, upload trực tiếp cloud sau lấy chữ ký                                           |
-| Thành viên và quan hệ                  | [People](../../frontend/src/people/index.tsx), [createPeopleClient](../../frontend/src/people/contracts.ts), [useResource](../../frontend/src/people/shared.tsx)                      | Directory/search/suggestions, profile và followers/following; follow dùng user ID, đổi follow tăng revision timeline                                   |
-| Cài đặt                                | [Settings](../../frontend/src/people/settings.tsx), [profilePatch](../../frontend/src/people/contracts.ts)                                                                            | `/users/me`, ảnh avatar/banner, đổi mật khẩu, logout; cập nhật user hiển thị trong shell sau lưu                                                       |
-| Hộp thư                                | [Inbox](../../frontend/src/inbox/index.tsx), [Compose](../../frontend/src/inbox/compose.tsx), [Thread](../../frontend/src/inbox/thread.tsx), [data](../../frontend/src/inbox/data.ts) | Chọn đối phương/mở DIRECT, conversation list/detail/history, gửi và đánh dấu đọc; collection server `data/hasMore/nextCursor` đổi thành `items/cursor` |
-| Thông báo                              | [Notifications](../../frontend/src/inbox/notifications.tsx), [useInboxRevisions](../../frontend/src/inbox/use-inbox.ts)                                                               | Phân trang, đọc từng mục/tất cả, nạp lại theo event; hợp đồng tại [08](08-realtime-va-thong-bao.md)                                                    |
-| Media/typing                           | [useMessageMedia](../../frontend/src/inbox/use-message-media.ts), [MessageMedia](../../frontend/src/inbox/message-media.tsx), [useTyping](../../frontend/src/inbox/use-typing.ts)     | Preview/upload/retry/viewer ảnh và trạng thái đang nhập; hợp đồng tại [09](09-nhan-tin-va-media.md)                                                    |
+| Miền                                   | Component/hook/model                                                                                                                                                                            | Trách nhiệm và nguồn dữ liệu                                                                                                                           |
+| -------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Tài khoản                              | [Auth](../../frontend/src/auth.tsx), [session types](../../frontend/src/session.ts)                                                                                                             | Năm form auth, `onLogin` đưa access token và user vào shell; hợp đồng tại [07](07-xac-thuc-va-bao-mat.md)                                              |
+| Feed/khám phá/tìm kiếm/đã lưu/đã thích | [Social, PostListing, PageRows](../../frontend/src/social/index.tsx), [resolveSocial](../../frontend/src/social/model.ts), [usePostPages](../../frontend/src/social/requests.ts)                | Route chọn endpoint `/posts…`, query/cursor và chế độ auth; danh sách key theo endpoint/viewer                                                         |
+| Detail/thread/timeline                 | [Thread, UserTimeline](../../frontend/src/social/index.tsx), [PostCard](../../frontend/src/social/post.tsx)                                                                                     | Bài gốc, ancestor/reply, tab bài/trả lời trên profile; phân biệt bài active/tombstone/unavailable                                                      |
+| Soạn và tương tác                      | [Composer](../../frontend/src/social/composer.tsx), [PostCard](../../frontend/src/social/post.tsx)                                                                                              | Tạo/reply/quote, edit/delete, like/bookmark/repost; request qua `api`, upload trực tiếp cloud sau lấy chữ ký                                           |
+| Thành viên và quan hệ                  | [People](../../frontend/src/people/index.tsx), [createPeopleClient](../../frontend/src/people/contracts.ts), [useResource](../../frontend/src/people/shared.tsx)                                | Directory/search/suggestions, profile và followers/following; follow dùng user ID, đổi follow tăng revision timeline                                   |
+| Cài đặt                                | [Settings](../../frontend/src/people/settings.tsx), [profilePatch](../../frontend/src/people/contracts.ts)                                                                                      | `/users/me`, ảnh avatar/banner, đổi mật khẩu, logout; cập nhật user hiển thị trong shell sau lưu                                                       |
+| Hộp thư                                | [MessagesPage](../../frontend/src/messages/index.tsx), [Compose](../../frontend/src/inbox/compose.tsx), [Thread](../../frontend/src/inbox/thread.tsx), [data](../../frontend/src/inbox/data.ts) | Chọn đối phương/mở DIRECT, conversation list/detail/history, gửi và đánh dấu đọc; collection server `data/hasMore/nextCursor` đổi thành `items/cursor` |
+| Thông báo                              | [NotificationsPage](../../frontend/src/notifications/index.tsx), [useInboxRevisions](../../frontend/src/inbox/use-inbox.ts)                                                                     | Phân trang, đọc từng mục/tất cả, nạp lại theo event; hợp đồng tại [08](08-realtime-va-thong-bao.md)                                                    |
+| Media/typing                           | [useMessageMedia](../../frontend/src/inbox/use-message-media.ts), [MessageMedia](../../frontend/src/inbox/message-media.tsx), [useTyping](../../frontend/src/inbox/use-typing.ts)               | Preview/upload/retry/viewer ảnh và trạng thái đang nhập; hợp đồng tại [09](09-nhan-tin-va-media.md)                                                    |
 
 Không suy chức năng từ CSS hoặc helper chưa có caller: `readPostLikes` có trong requests nhưng chưa có component mở danh sách người thích. `/likes` là bài mình đã thích. Bộ lọc `mediaOnly` chọn bài có IMAGE/VIDEO; bộ chọn visibility khi sửa reply không làm thay đổi quyền root. Các khác biệt này được ghi tại [16](16-gioi-han-va-huong-phat-trien.md).
 
@@ -88,15 +93,15 @@ Client giữ access trong RAM, gộp refresh bằng `flight`; BroadcastChannel `
 
 ### Loading, lỗi, hủy và phân trang
 
-| Vùng                     | Trạng thái và cơ chế chống response cũ                                                        | Phục hồi / giới hạn                                                                                            |
-| ------------------------ | --------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| Bootstrap App            | `loading/ready/error`, `active` + `authEpoch`, abort `/auth/me` khi cleanup                   | Private page lỗi có “Thử lại” và lối xem public; refresh dùng promise chung, không bị hủy theo từng component  |
-| Shell unread             | Nạp khi đổi pathname/connect; `live` + ticket riêng mail/bell bỏ response đến trễ             | Event unread-count tăng version rồi gán số; request lỗi được bỏ qua, không phải mọi lỗi đều có banner          |
-| Social `useQuery`        | loading/data/error, controller theo endpoint/auth/retry                                       | Reload tăng retry; signal chặn cập nhật sau cleanup                                                            |
-| Social `usePostPages`    | `loading/ready/more/error/more-error`, một request đang chạy; caller key theo endpoint/viewer | Bỏ trùng ID, dừng khi cursor mới bằng cursor vừa gửi; có nút thử lại/tải thêm và sentinel                      |
-| People `useResource`     | value/error/attempt; caller key màn hình theo dữ liệu                                         | Retry xóa value/error, nạp lại; abort và bỏ cập nhật khi unmount                                               |
-| Inbox `usePages`         | `busy/failure` phân biệt `refresh` với `more`, giữ depth và controller hiện hành              | `readWindow` đọc lại số trang đã tải từ head mới, trả cursor đuôi mới; merge theo ID, history prepend          |
-| Inbox `useWrite` / media | Mỗi hook chỉ một write, controller cleanup; media có controller từng tệp và cờ mounted        | Bỏ callback sau abort; tháo preview bằng `URL.revokeObjectURL`; hủy client không chứng minh server chưa commit |
+| Vùng                     | Trạng thái và cơ chế chống response cũ                                                        | Phục hồi / giới hạn                                                                                                                |
+| ------------------------ | --------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| Bootstrap App            | `loading/ready/error`, `active` + `authEpoch`, abort `/auth/me` khi cleanup                   | Private page lỗi có “Thử lại” và lối xem public; refresh dùng promise chung, không bị hủy theo từng component                      |
+| Shell unread             | Nạp khi đổi pathname/connect; `live` + ticket riêng mail/bell bỏ response đến trễ             | Event unread-count tăng version rồi gán số; request lỗi được bỏ qua, không phải mọi lỗi đều có banner                              |
+| Social `useQuery`        | loading/data/error, controller theo endpoint/auth/retry                                       | Reload tăng retry; signal chặn cập nhật sau cleanup                                                                                |
+| Social `usePostPages`    | `loading/ready/more/error/more-error`, một request đang chạy; caller key theo endpoint/viewer | Bỏ trùng theo `canonicalPostKey` (repost và bài gốc), dừng khi cursor mới bằng cursor vừa gửi; có nút thử lại/tải thêm và sentinel |
+| People `useResource`     | value/error/attempt; caller key màn hình theo dữ liệu                                         | Retry xóa value/error, nạp lại; abort và bỏ cập nhật khi unmount                                                                   |
+| Inbox `usePages`         | `busy/failure` phân biệt `refresh` với `more`, giữ depth và controller hiện hành              | `readWindow` đọc lại số trang đã tải từ head mới, trả cursor đuôi mới; merge theo ID, history prepend                              |
+| Inbox `useWrite` / media | Mỗi hook chỉ một write, controller cleanup; media có controller từng tệp và cờ mounted        | Bỏ callback sau abort; tháo preview bằng `URL.revokeObjectURL`; hủy client không chứng minh server chưa commit                     |
 
 Nguồn: [App/Shell](../../frontend/src/app.tsx), [social requests](../../frontend/src/social/requests.ts), [people shared](../../frontend/src/people/shared.tsx), [inbox hooks](../../frontend/src/inbox/use-inbox.ts), [readWindow/mergeById](../../frontend/src/inbox/model.ts). Journal mutation áp lên response social tải chậm để không ghi đè trạng thái vừa sửa; `inserted` giữ bài mới trước response reload. Cơ chế dừng cursor lặp của social/people không phải bảo đảm chung cho mọi paginator: inbox `usePages.more` nhận lại cursor từ response mà không so cursor cũ.
 
@@ -134,6 +139,7 @@ Message draft so sánh body đã trim và JSON của **toàn bộ mảng metadat
 | Message text                                                                | `mxh:draft:message:{userId}:{conversationId}` trong sessionStorage                             |
 | File/preview ảnh                                                            | Component/ref và object URL; ảnh không phục hồi sau reload, cleanup thu hồi preview/hủy upload |
 | Theme explicit                                                              | `mxh:theme` trong localStorage; storage bị chặn thì giữ lựa chọn cho lượt truy cập hiện tại    |
+| Âm thanh hiệu ứng                                                           | `mxh:sound` trong localStorage (`on`/`off`, mặc định bật); đồng bộ tab qua sự kiện `storage`   |
 
 Key draft tách tài khoản/ngữ cảnh nhưng logout không quét xóa toàn bộ text trong sessionStorage. Tránh hiểu việc dựng lại shell là xóa storage. Nguồn: [Composer](../../frontend/src/social/composer.tsx), [PostCard](../../frontend/src/social/post.tsx), [people](../../frontend/src/people/index.tsx), [messageDraft](../../frontend/src/inbox/model.ts), [Thread](../../frontend/src/inbox/thread.tsx), [useMessageMedia](../../frontend/src/inbox/use-message-media.ts). Xem [09](09-nhan-tin-va-media.md) cho giới hạn media và ranh giới server xác minh; giới hạn privacy tại [16](16-gioi-han-va-huong-phat-trien.md).
 
@@ -145,21 +151,21 @@ Component chờ 450 ms, chỉ tải khi gần viewport qua IntersectionObserver 
 
 ## 5. Màu sắc, chữ và bố cục
 
-[Trang HTML](../../frontend/index.html) đọc `mxh:theme` trước khi React hiển thị nội dung. Nếu người dùng chưa chọn sáng hoặc tối, trang theo thiết bị. [ThemeToggle](../../frontend/src/theme.tsx) lưu lựa chọn trong `localStorage`. Khi một thẻ khác thay đổi giá trị, `syncTheme` cập nhật cả màu nền trang và màu thanh trình duyệt. Nếu trình duyệt chặn lưu trữ, nút chuyển chế độ vẫn hoạt động trong trang đang mở.
+[Trang HTML](../../frontend/index.html) đọc `mxh:theme` trước khi React hiển thị nội dung. Nếu người dùng chưa chọn sáng hoặc tối, trang theo thiết bị. [ThemeToggle](../../frontend/src/theme.tsx) dùng [theme.store.ts](../../frontend/src/stores/theme.store.ts) lưu lựa chọn trong `localStorage`; khi một thẻ khác thay đổi giá trị, store đồng bộ lại màu nền trang và màu thanh trình duyệt. Cạnh đó là `SoundToggle` điều khiển [sound.store.ts](../../frontend/src/stores/sound.store.ts) và Web Audio [feedback.ts](../../frontend/src/lib/feedback.ts). Nếu trình duyệt chặn lưu trữ, hai nút vẫn hoạt động trong trang đang mở.
 
-[main.tsx](../../frontend/src/main.tsx) nạp [style.css](../../frontend/src/style.css). Tệp này dùng các biến trong [tokens.css](../../frontend/src/tokens.css) và quy tắc chung ở [base.css](../../frontend/src/base.css). Mỗi nhóm màn hình nạp thêm CSS riêng. Khi kiểm tra một thành phần, xem giá trị cuối cùng trên trình duyệt vì quy tắc ở từng màn hình có thể thay đổi kích thước và viền lấy nét.
+[main.tsx](../../frontend/src/main.tsx) nạp [style.css](../../frontend/src/style.css). Tệp này dùng các biến trong [tokens.css](../../frontend/src/tokens.css) (bảng màu Coral Ember, wallpaper SVG tại `public/backgrounds/`, hiệu ứng con trỏ trong [pointer-effects.ts](../../frontend/src/lib/pointer-effects.ts)) và quy tắc chung ở [base.css](../../frontend/src/base.css). Mỗi nhóm màn hình nạp thêm CSS riêng (`messages.css`, `notifications.css`, `search.css`, `social.css`, `people.css`). Tailwind CSS v4 được nạp không kèm preflight để giữ quy tắc của từng stylesheet. Khi kiểm tra một thành phần, xem giá trị cuối cùng trên trình duyệt vì quy tắc ở từng màn hình có thể thay đổi kích thước và viền lấy nét.
 
 Phông Noto Sans có ba độ đậm 400, 500 và 600, được phục vụ từ [thư mục phông chữ](../../frontend/public/fonts/) theo [giấy phép OFL](../../frontend/public/fonts/OFL.txt). Trang tải trước bản 500. Nội dung bài viết dùng cỡ 16 px với chiều cao dòng 1,65. Tiêu đề trang thường dùng 24 px, tiêu đề biểu mẫu xác thực dùng 32 px. Xem [bảng màu sáng và tối](../../design.md) và [ảnh chụp các màn hình](../03-frontend-ui.md).
 
-| Vùng giao diện                                   | Điều kiện     | Thay đổi                                                                                                              |
-| ------------------------------------------------ | ------------- | --------------------------------------------------------------------------------------------------------------------- |
-| [Khung trang](../../frontend/src/app.tsx)        | Từ 1.180 px   | Trong khung tối đa 1.360 px, thanh bên chiếm 208 px, cột gợi ý chiếm 280 px và nội dung dùng phần còn lại.            |
-| Trang chính                                      | 961–1.179 px  | Ẩn gợi ý, đưa ô tìm kiếm lên trên nội dung.                                                                           |
-| Thanh điều hướng                                 | 731–960 px    | Thu thanh bên còn 72 px. Biểu tượng vẫn có nhãn dành cho trình đọc màn hình.                                          |
-| Thanh điều hướng                                 | Tối đa 730 px | Chuyển xuống đáy, gom thao tác phụ vào mục Thêm và chừa vùng an toàn cho thiết bị.                                    |
-| [Tin nhắn](../../frontend/src/inbox/inbox.css)   | Tối đa 58 rem | Mở hội thoại thì ẩn danh sách. Khi chiều rộng còn 35 rem trở xuống, vùng lịch sử thu gọn và ô nhập dùng cỡ chữ 1 rem. |
-| [Bài viết](../../frontend/src/social/social.css) | Tối đa 520 px | Giảm khoảng đệm và thu nhỏ tiêu đề còn 22 px.                                                                         |
-| [Hồ sơ](../../frontend/src/people/people.css)    | Tối đa 480 px | Xếp bộ chọn ảnh đại diện và ảnh bìa thành một cột.                                                                    |
+| Vùng giao diện                                       | Điều kiện     | Thay đổi                                                                                                    |
+| ---------------------------------------------------- | ------------- | ----------------------------------------------------------------------------------------------------------- |
+| [Khung trang](../../frontend/src/app.tsx)            | Từ 1.180 px   | Trong khung tối đa 1.360 px, thanh bên chiếm 208 px, cột gợi ý chiếm 280 px và nội dung dùng phần còn lại.  |
+| Trang chính                                          | 961–1.179 px  | Ẩn gợi ý, đưa ô tìm kiếm lên trên nội dung.                                                                 |
+| Thanh điều hướng                                     | 731–960 px    | Thu thanh bên còn 72 px. Biểu tượng vẫn có nhãn dành cho trình đọc màn hình.                                |
+| Thanh điều hướng                                     | Tối đa 730 px | Chuyển xuống đáy, gom thao tác phụ vào mục Thêm và chừa vùng an toàn cho thiết bị.                          |
+| [Tin nhắn](../../frontend/src/messages/messages.css) | Tối đa 58 rem | Mở hội thoại thì ẩn danh sách. Khi chiều rộng từ 520 px trở xuống, thu gọn khoảng đệm và bố cục khung chat. |
+| [Bài viết](../../frontend/src/social/social.css)     | Tối đa 520 px | Giảm khoảng đệm và thu nhỏ tiêu đề còn 22 px.                                                               |
+| [Hồ sơ](../../frontend/src/people/people.css)        | Tối đa 480 px | Xếp bộ chọn ảnh đại diện và ảnh bìa thành một cột.                                                          |
 
 Trang `/messages` dùng khung rộng dành cho hộp thư, kể cả khi mở một hội thoại cụ thể. Trang `/notifications` vẫn dùng khung thông thường. Khi kiểm tra màn hình trung bình, cần thử riêng ngưỡng đổi bố cục hộp thư và ngưỡng đổi thanh điều hướng.
 

@@ -107,7 +107,7 @@ Media khác có mức xác minh khác: [MediaService.verifyMediaItems](../../bac
 
 Chỉ draft text được lưu sessionStorage theo mxh:draft:message:USER_ID:CONVERSATION_ID, best effort khi storage dùng được. File, upload response và pending clientMessageId không được phục hồi bền vững sau reload/rời màn hình; retry ổn định áp dụng khi pending draft vẫn còn trong component. Không cam kết reload sau mất phản hồi vẫn tự retry cùng clientMessageId. [App](../../frontend/src/app.tsx) hạ phiên về user=null khi invalidate, làm unmount vùng inbox và bỏ draft/ảnh đang giữ trong component; draft text sessionStorage có khóa theo userId và không thấy lệnh xóa toàn bộ draft khi logout trong App. Vì vậy không khẳng định logout xóa sạch text đã lưu trong tab. Đồng bộ nhiều tab xem [07](07-xac-thuc-va-bao-mat.md).
 
-[MessageMedia viewer](../../frontend/src/inbox/message-media.tsx) hiển thị nhóm ảnh theo thứ tự; mở ảnh lớn, chuyển bằng trái/phải, đóng bằng Escape và trả focus về ảnh đã mở. [Danh sách hội thoại](../../frontend/src/inbox/index.tsx) ưu tiên body; tin chỉ ảnh dùng mô tả số ảnh và tiền tố người gửi phù hợp. Đây là hành vi từ source, không phải kết quả kiểm tra thị giác trong lượt này.
+[MessageMedia viewer](../../frontend/src/inbox/message-media.tsx) hiển thị nhóm ảnh theo thứ tự; mở ảnh lớn, chuyển bằng trái/phải, đóng bằng Escape và trả focus về ảnh đã mở. [Danh sách hội thoại](../../frontend/src/messages/index.tsx) ưu tiên body; tin chỉ ảnh dùng mô tả số ảnh và tiền tố người gửi phù hợp. Đây là hành vi từ source, không phải kết quả kiểm tra thị giác trong lượt này.
 
 ## Liên kết web trong tin nhắn — bổ sung 17/12/2026
 

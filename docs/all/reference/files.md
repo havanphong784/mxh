@@ -4,17 +4,16 @@ Kiểm kê đường dẫn ngày **05/12/2026**; mỗi dòng có vai trò và t�
 
 Bộ docs/all có [mục lục](../README.md), [plans](../plans/README.md) và [báo cáo](../verification/2026-12-05-documentation-review.md); không đưa các đầu ra này vào kiểm kê nguồn để tránh vòng lặp khi sinh lại.
 
-Kiểm kê ban đầu ngày 05/12/2026 gồm **276 file nguồn/tài sản**; phần bổ sung có ngày ở cuối ghi riêng file mới, không phải tái kiểm kê toàn repository. Bao gồm untracked có sẵn; không khẳng định mọi file đã commit.
+Tổng **339 file nguồn/tài sản**. Bao gồm untracked có sẵn; không khẳng định mọi file đã commit.
 
 | Nhóm     | Số file |
 | -------- | ------- |
 | (gốc)    | 11      |
 | .github  | 1       |
 | .husky   | 2       |
-| backend  | 172     |
-| docs     | 20      |
-| frontend | 69      |
-| reports  | 1       |
+| backend  | 177     |
+| docs     | 46      |
+| frontend | 102     |
 
 ## (gốc)
 
@@ -142,6 +141,11 @@ Kiểm kê ban đầu ngày 05/12/2026 gồm **276 file nguồn/tài sản**; ph
 | [backend/src/gateway/events.gateway.ts](../../../backend/src/gateway/events.gateway.ts)                                                                                                                                             | Realtime/event/thông báo/DTO                          | [08](../08-realtime-va-thong-bao.md)      |
 | [backend/src/gateway/gateway.module.ts](../../../backend/src/gateway/gateway.module.ts)                                                                                                                                             | Realtime/event/thông báo/DTO                          | [08](../08-realtime-va-thong-bao.md)      |
 | [backend/src/index.ts](../../../backend/src/index.ts)                                                                                                                                                                               | Bootstrap/module/config/common backend                | [03](../03-kien-truc-va-luong-du-lieu.md) |
+| [backend/src/links/link-preview.ts](../../../backend/src/links/link-preview.ts)                                                                                                                                                     | Bootstrap/module/config/common backend                | [03](../03-kien-truc-va-luong-du-lieu.md) |
+| [backend/src/links/links.controller.ts](../../../backend/src/links/links.controller.ts)                                                                                                                                             | Bootstrap/module/config/common backend                | [03](../03-kien-truc-va-luong-du-lieu.md) |
+| [backend/src/links/links.module.ts](../../../backend/src/links/links.module.ts)                                                                                                                                                     | Bootstrap/module/config/common backend                | [03](../03-kien-truc-va-luong-du-lieu.md) |
+| [backend/src/links/links.service.ts](../../../backend/src/links/links.service.ts)                                                                                                                                                   | Bootstrap/module/config/common backend                | [03](../03-kien-truc-va-luong-du-lieu.md) |
+| [backend/src/links/links.test.ts](../../../backend/src/links/links.test.ts)                                                                                                                                                         | Kiểm thử backend; xem điều kiện suite                 | [12](../12-kiem-thu-va-chat-luong.md)     |
 | [backend/src/mail/mail.module.ts](../../../backend/src/mail/mail.module.ts)                                                                                                                                                         | Email OTP                                             | [07](../07-xac-thuc-va-bao-mat.md)        |
 | [backend/src/mail/mail.service.test.ts](../../../backend/src/mail/mail.service.test.ts)                                                                                                                                             | Kiểm thử backend; xem điều kiện suite                 | [12](../12-kiem-thu-va-chat-luong.md)     |
 | [backend/src/mail/mail.service.ts](../../../backend/src/mail/mail.service.ts)                                                                                                                                                       | Email OTP                                             | [07](../07-xac-thuc-va-bao-mat.md)        |
@@ -224,28 +228,54 @@ Kiểm kê ban đầu ngày 05/12/2026 gồm **276 file nguồn/tài sản**; ph
 
 ## docs
 
-| File                                                                                                                                                                      | Vai trò                                               | Tài liệu sở hữu                               |
-| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------- | --------------------------------------------- |
-| [docs/01-architecture.md](../../../docs/01-architecture.md)                                                                                                               | Tài liệu gốc, bối cảnh cần đối chiếu source           | [17](../17-lich-su-thiet-ke-va-quyet-dinh.md) |
-| [docs/02-backend-db.md](../../../docs/02-backend-db.md)                                                                                                                   | Tài liệu gốc, bối cảnh cần đối chiếu source           | [17](../17-lich-su-thiet-ke-va-quyet-dinh.md) |
-| [docs/03-frontend-ui.md](../../../docs/03-frontend-ui.md)                                                                                                                 | Tài liệu gốc, bối cảnh cần đối chiếu source           | [17](../17-lich-su-thiet-ke-va-quyet-dinh.md) |
-| [docs/04-conventions.md](../../../docs/04-conventions.md)                                                                                                                 | Tài liệu gốc, bối cảnh cần đối chiếu source           | [17](../17-lich-su-thiet-ke-va-quyet-dinh.md) |
-| [docs/05-runbook-deploy.md](../../../docs/05-runbook-deploy.md)                                                                                                           | Tài liệu gốc, bối cảnh cần đối chiếu source           | [17](../17-lich-su-thiet-ke-va-quyet-dinh.md) |
-| [docs/06-phan-tich-thiet-ke-he-thong.md](../../../docs/06-phan-tich-thiet-ke-he-thong.md)                                                                                 | Tài liệu gốc, bối cảnh cần đối chiếu source           | [17](../17-lich-su-thiet-ke-va-quyet-dinh.md) |
-| [docs/superpowers/plans/2026-11-26-messenger-images.md](../../../docs/superpowers/plans/2026-11-26-messenger-images.md)                                                   | Spec/plan/review lịch sử, không phải kiểm thử hôm nay | [17](../17-lich-su-thiet-ke-va-quyet-dinh.md) |
-| [docs/superpowers/plans/2026-11-26-messenger-typing.md](../../../docs/superpowers/plans/2026-11-26-messenger-typing.md)                                                   | Spec/plan/review lịch sử, không phải kiểm thử hôm nay | [17](../17-lich-su-thiet-ke-va-quyet-dinh.md) |
-| [docs/superpowers/plans/2026-11-27-audit-minor-followups-plan.md](../../../docs/superpowers/plans/2026-11-27-audit-minor-followups-plan.md)                               | Spec/plan/review lịch sử, không phải kiểm thử hôm nay | [17](../17-lich-su-thiet-ke-va-quyet-dinh.md) |
-| [docs/superpowers/plans/2026-11-27-codebase-bugfix-plan.md](../../../docs/superpowers/plans/2026-11-27-codebase-bugfix-plan.md)                                           | Spec/plan/review lịch sử, không phải kiểm thử hôm nay | [17](../17-lich-su-thiet-ke-va-quyet-dinh.md) |
-| [docs/superpowers/plans/2026-12-01-technical-quality-plan.md](../../../docs/superpowers/plans/2026-12-01-technical-quality-plan.md)                                       | Spec/plan/review lịch sử, không phải kiểm thử hôm nay | [17](../17-lich-su-thiet-ke-va-quyet-dinh.md) |
-| [docs/superpowers/specs/2026-11-26-messenger-images-typing-design.md](../../../docs/superpowers/specs/2026-11-26-messenger-images-typing-design.md)                       | Spec/plan/review lịch sử, không phải kiểm thử hôm nay | [17](../17-lich-su-thiet-ke-va-quyet-dinh.md) |
-| [docs/superpowers/specs/2026-11-27-audit-minor-followups-design.md](../../../docs/superpowers/specs/2026-11-27-audit-minor-followups-design.md)                           | Spec/plan/review lịch sử, không phải kiểm thử hôm nay | [17](../17-lich-su-thiet-ke-va-quyet-dinh.md) |
-| [docs/superpowers/specs/2026-12-01-technical-quality-design.md](../../../docs/superpowers/specs/2026-12-01-technical-quality-design.md)                                   | Spec/plan/review lịch sử, không phải kiểm thử hôm nay | [17](../17-lich-su-thiet-ke-va-quyet-dinh.md) |
-| [docs/superpowers/verification/2026-11-26-messenger-acceptance.md](../../../docs/superpowers/verification/2026-11-26-messenger-acceptance.md)                             | Spec/plan/review lịch sử, không phải kiểm thử hôm nay | [17](../17-lich-su-thiet-ke-va-quyet-dinh.md) |
-| [docs/superpowers/verification/2026-11-27-audit-minor-followups-final-review.md](../../../docs/superpowers/verification/2026-11-27-audit-minor-followups-final-review.md) | Spec/plan/review lịch sử, không phải kiểm thử hôm nay | [17](../17-lich-su-thiet-ke-va-quyet-dinh.md) |
-| [docs/superpowers/verification/2026-11-27-codebase-audit-repro.mjs](../../../docs/superpowers/verification/2026-11-27-codebase-audit-repro.mjs)                           | Spec/plan/review lịch sử, không phải kiểm thử hôm nay | [17](../17-lich-su-thiet-ke-va-quyet-dinh.md) |
-| [docs/superpowers/verification/2026-11-27-codebase-audit.md](../../../docs/superpowers/verification/2026-11-27-codebase-audit.md)                                         | Spec/plan/review lịch sử, không phải kiểm thử hôm nay | [17](../17-lich-su-thiet-ke-va-quyet-dinh.md) |
-| [docs/superpowers/verification/2026-11-27-codebase-bugfix-final-review.md](../../../docs/superpowers/verification/2026-11-27-codebase-bugfix-final-review.md)             | Spec/plan/review lịch sử, không phải kiểm thử hôm nay | [17](../17-lich-su-thiet-ke-va-quyet-dinh.md) |
-| [docs/superpowers/verification/2026-12-01-technical-quality-final-review.md](../../../docs/superpowers/verification/2026-12-01-technical-quality-final-review.md)         | Spec/plan/review lịch sử, không phải kiểm thử hôm nay | [17](../17-lich-su-thiet-ke-va-quyet-dinh.md) |
+| File                                                                                                                  | Vai trò                                     | Tài liệu sở hữu                               |
+| --------------------------------------------------------------------------------------------------------------------- | ------------------------------------------- | --------------------------------------------- |
+| [docs/01-architecture.md](../../../docs/01-architecture.md)                                                           | Tài liệu gốc, bối cảnh cần đối chiếu source | [17](../17-lich-su-thiet-ke-va-quyet-dinh.md) |
+| [docs/02-backend-db.md](../../../docs/02-backend-db.md)                                                               | Tài liệu gốc, bối cảnh cần đối chiếu source | [17](../17-lich-su-thiet-ke-va-quyet-dinh.md) |
+| [docs/03-frontend-ui.md](../../../docs/03-frontend-ui.md)                                                             | Tài liệu gốc, bối cảnh cần đối chiếu source | [17](../17-lich-su-thiet-ke-va-quyet-dinh.md) |
+| [docs/04-conventions.md](../../../docs/04-conventions.md)                                                             | Tài liệu gốc, bối cảnh cần đối chiếu source | [17](../17-lich-su-thiet-ke-va-quyet-dinh.md) |
+| [docs/05-runbook-deploy.md](../../../docs/05-runbook-deploy.md)                                                       | Tài liệu gốc, bối cảnh cần đối chiếu source | [17](../17-lich-su-thiet-ke-va-quyet-dinh.md) |
+| [docs/06-phan-tich-thiet-ke-he-thong.md](../../../docs/06-phan-tich-thiet-ke-he-thong.md)                             | Tài liệu gốc, bối cảnh cần đối chiếu source | [17](../17-lich-su-thiet-ke-va-quyet-dinh.md) |
+| [docs/figma-component-map.md](../../../docs/figma-component-map.md)                                                   | Tài liệu gốc, bối cảnh cần đối chiếu source | [17](../17-lich-su-thiet-ke-va-quyet-dinh.md) |
+| [docs/figma-token-map.md](../../../docs/figma-token-map.md)                                                           | Tài liệu gốc, bối cảnh cần đối chiếu source | [17](../17-lich-su-thiet-ke-va-quyet-dinh.md) |
+| [docs/images/frontend/alerts.jpg](../../../docs/images/frontend/alerts.jpg)                                           | Tài liệu gốc, bối cảnh cần đối chiếu source | [17](../17-lich-su-thiet-ke-va-quyet-dinh.md) |
+| [docs/images/frontend/chat.jpg](../../../docs/images/frontend/chat.jpg)                                               | Tài liệu gốc, bối cảnh cần đối chiếu source | [17](../17-lich-su-thiet-ke-va-quyet-dinh.md) |
+| [docs/images/frontend/compose.jpg](../../../docs/images/frontend/compose.jpg)                                         | Tài liệu gốc, bối cảnh cần đối chiếu source | [17](../17-lich-su-thiet-ke-va-quyet-dinh.md) |
+| [docs/images/frontend/dark.jpg](../../../docs/images/frontend/dark.jpg)                                               | Tài liệu gốc, bối cảnh cần đối chiếu source | [17](../17-lich-su-thiet-ke-va-quyet-dinh.md) |
+| [docs/report-review-2026-12-16/images/contact-1.jpg](../../../docs/report-review-2026-12-16/images/contact-1.jpg)     | Tài liệu gốc, bối cảnh cần đối chiếu source | [17](../17-lich-su-thiet-ke-va-quyet-dinh.md) |
+| [docs/report-review-2026-12-16/images/contact-2.jpg](../../../docs/report-review-2026-12-16/images/contact-2.jpg)     | Tài liệu gốc, bối cảnh cần đối chiếu source | [17](../17-lich-su-thiet-ke-va-quyet-dinh.md) |
+| [docs/report-review-2026-12-16/images/contact-3.jpg](../../../docs/report-review-2026-12-16/images/contact-3.jpg)     | Tài liệu gốc, bối cảnh cần đối chiếu source | [17](../17-lich-su-thiet-ke-va-quyet-dinh.md) |
+| [docs/report-review-2026-12-16/images/contact-4.jpg](../../../docs/report-review-2026-12-16/images/contact-4.jpg)     | Tài liệu gốc, bối cảnh cần đối chiếu source | [17](../17-lich-su-thiet-ke-va-quyet-dinh.md) |
+| [docs/report-review-2026-12-16/images/image1.png](../../../docs/report-review-2026-12-16/images/image1.png)           | Tài liệu gốc, bối cảnh cần đối chiếu source | [17](../17-lich-su-thiet-ke-va-quyet-dinh.md) |
+| [docs/report-review-2026-12-16/images/image10.png](../../../docs/report-review-2026-12-16/images/image10.png)         | Tài liệu gốc, bối cảnh cần đối chiếu source | [17](../17-lich-su-thiet-ke-va-quyet-dinh.md) |
+| [docs/report-review-2026-12-16/images/image11.png](../../../docs/report-review-2026-12-16/images/image11.png)         | Tài liệu gốc, bối cảnh cần đối chiếu source | [17](../17-lich-su-thiet-ke-va-quyet-dinh.md) |
+| [docs/report-review-2026-12-16/images/image12.png](../../../docs/report-review-2026-12-16/images/image12.png)         | Tài liệu gốc, bối cảnh cần đối chiếu source | [17](../17-lich-su-thiet-ke-va-quyet-dinh.md) |
+| [docs/report-review-2026-12-16/images/image13.png](../../../docs/report-review-2026-12-16/images/image13.png)         | Tài liệu gốc, bối cảnh cần đối chiếu source | [17](../17-lich-su-thiet-ke-va-quyet-dinh.md) |
+| [docs/report-review-2026-12-16/images/image14.png](../../../docs/report-review-2026-12-16/images/image14.png)         | Tài liệu gốc, bối cảnh cần đối chiếu source | [17](../17-lich-su-thiet-ke-va-quyet-dinh.md) |
+| [docs/report-review-2026-12-16/images/image15.jpg](../../../docs/report-review-2026-12-16/images/image15.jpg)         | Tài liệu gốc, bối cảnh cần đối chiếu source | [17](../17-lich-su-thiet-ke-va-quyet-dinh.md) |
+| [docs/report-review-2026-12-16/images/image16.png](../../../docs/report-review-2026-12-16/images/image16.png)         | Tài liệu gốc, bối cảnh cần đối chiếu source | [17](../17-lich-su-thiet-ke-va-quyet-dinh.md) |
+| [docs/report-review-2026-12-16/images/image17.jpg](../../../docs/report-review-2026-12-16/images/image17.jpg)         | Tài liệu gốc, bối cảnh cần đối chiếu source | [17](../17-lich-su-thiet-ke-va-quyet-dinh.md) |
+| [docs/report-review-2026-12-16/images/image18.png](../../../docs/report-review-2026-12-16/images/image18.png)         | Tài liệu gốc, bối cảnh cần đối chiếu source | [17](../17-lich-su-thiet-ke-va-quyet-dinh.md) |
+| [docs/report-review-2026-12-16/images/image19.jpg](../../../docs/report-review-2026-12-16/images/image19.jpg)         | Tài liệu gốc, bối cảnh cần đối chiếu source | [17](../17-lich-su-thiet-ke-va-quyet-dinh.md) |
+| [docs/report-review-2026-12-16/images/image2.png](../../../docs/report-review-2026-12-16/images/image2.png)           | Tài liệu gốc, bối cảnh cần đối chiếu source | [17](../17-lich-su-thiet-ke-va-quyet-dinh.md) |
+| [docs/report-review-2026-12-16/images/image20.png](../../../docs/report-review-2026-12-16/images/image20.png)         | Tài liệu gốc, bối cảnh cần đối chiếu source | [17](../17-lich-su-thiet-ke-va-quyet-dinh.md) |
+| [docs/report-review-2026-12-16/images/image21.jpg](../../../docs/report-review-2026-12-16/images/image21.jpg)         | Tài liệu gốc, bối cảnh cần đối chiếu source | [17](../17-lich-su-thiet-ke-va-quyet-dinh.md) |
+| [docs/report-review-2026-12-16/images/image22.jpg](../../../docs/report-review-2026-12-16/images/image22.jpg)         | Tài liệu gốc, bối cảnh cần đối chiếu source | [17](../17-lich-su-thiet-ke-va-quyet-dinh.md) |
+| [docs/report-review-2026-12-16/images/image23.jpg](../../../docs/report-review-2026-12-16/images/image23.jpg)         | Tài liệu gốc, bối cảnh cần đối chiếu source | [17](../17-lich-su-thiet-ke-va-quyet-dinh.md) |
+| [docs/report-review-2026-12-16/images/image24.jpg](../../../docs/report-review-2026-12-16/images/image24.jpg)         | Tài liệu gốc, bối cảnh cần đối chiếu source | [17](../17-lich-su-thiet-ke-va-quyet-dinh.md) |
+| [docs/report-review-2026-12-16/images/image25.jpg](../../../docs/report-review-2026-12-16/images/image25.jpg)         | Tài liệu gốc, bối cảnh cần đối chiếu source | [17](../17-lich-su-thiet-ke-va-quyet-dinh.md) |
+| [docs/report-review-2026-12-16/images/image26.png](../../../docs/report-review-2026-12-16/images/image26.png)         | Tài liệu gốc, bối cảnh cần đối chiếu source | [17](../17-lich-su-thiet-ke-va-quyet-dinh.md) |
+| [docs/report-review-2026-12-16/images/image3.png](../../../docs/report-review-2026-12-16/images/image3.png)           | Tài liệu gốc, bối cảnh cần đối chiếu source | [17](../17-lich-su-thiet-ke-va-quyet-dinh.md) |
+| [docs/report-review-2026-12-16/images/image4.png](../../../docs/report-review-2026-12-16/images/image4.png)           | Tài liệu gốc, bối cảnh cần đối chiếu source | [17](../17-lich-su-thiet-ke-va-quyet-dinh.md) |
+| [docs/report-review-2026-12-16/images/image5.png](../../../docs/report-review-2026-12-16/images/image5.png)           | Tài liệu gốc, bối cảnh cần đối chiếu source | [17](../17-lich-su-thiet-ke-va-quyet-dinh.md) |
+| [docs/report-review-2026-12-16/images/image6.png](../../../docs/report-review-2026-12-16/images/image6.png)           | Tài liệu gốc, bối cảnh cần đối chiếu source | [17](../17-lich-su-thiet-ke-va-quyet-dinh.md) |
+| [docs/report-review-2026-12-16/images/image7.png](../../../docs/report-review-2026-12-16/images/image7.png)           | Tài liệu gốc, bối cảnh cần đối chiếu source | [17](../17-lich-su-thiet-ke-va-quyet-dinh.md) |
+| [docs/report-review-2026-12-16/images/image8.png](../../../docs/report-review-2026-12-16/images/image8.png)           | Tài liệu gốc, bối cảnh cần đối chiếu source | [17](../17-lich-su-thiet-ke-va-quyet-dinh.md) |
+| [docs/report-review-2026-12-16/images/image9.png](../../../docs/report-review-2026-12-16/images/image9.png)           | Tài liệu gốc, bối cảnh cần đối chiếu source | [17](../17-lich-su-thiet-ke-va-quyet-dinh.md) |
+| [docs/report-review-2026-12-16/reproduce-send-key.mjs](../../../docs/report-review-2026-12-16/reproduce-send-key.mjs) | Tài liệu gốc, bối cảnh cần đối chiếu source | [17](../17-lich-su-thiet-ke-va-quyet-dinh.md) |
+| [docs/report-review-2026-12-16/review.md](../../../docs/report-review-2026-12-16/review.md)                           | Tài liệu gốc, bối cảnh cần đối chiếu source | [17](../17-lich-su-thiet-ke-va-quyet-dinh.md) |
+| [docs/report-review-2026-12-16/source-google-doc.md](../../../docs/report-review-2026-12-16/source-google-doc.md)     | Tài liệu gốc, bối cảnh cần đối chiếu source | [17](../17-lich-su-thiet-ke-va-quyet-dinh.md) |
+| [docs/report-review-2026-12-16/verification.json](../../../docs/report-review-2026-12-16/verification.json)           | Tài liệu gốc, bối cảnh cần đối chiếu source | [17](../17-lich-su-thiet-ke-va-quyet-dinh.md) |
 
 ## frontend
 
@@ -263,34 +293,48 @@ Kiểm kê ban đầu ngày 05/12/2026 gồm **276 file nguồn/tài sản**; ph
 | [frontend/checks/inbox-live-media.mjs](../../../frontend/checks/inbox-live-media.mjs)                     | Kiểm thử/harness frontend/browser/live  | [12](../12-kiem-thu-va-chat-luong.md) |
 | [frontend/checks/inbox-media.test.ts](../../../frontend/checks/inbox-media.test.ts)                       | Kiểm thử/harness frontend/browser/live  | [12](../12-kiem-thu-va-chat-luong.md) |
 | [frontend/checks/inbox.test.ts](../../../frontend/checks/inbox.test.ts)                                   | Kiểm thử/harness frontend/browser/live  | [12](../12-kiem-thu-va-chat-luong.md) |
+| [frontend/checks/links-browser.mjs](../../../frontend/checks/links-browser.mjs)                           | Kiểm thử/harness frontend/browser/live  | [12](../12-kiem-thu-va-chat-luong.md) |
+| [frontend/checks/links.test.ts](../../../frontend/checks/links.test.ts)                                   | Kiểm thử/harness frontend/browser/live  | [12](../12-kiem-thu-va-chat-luong.md) |
 | [frontend/checks/live.test.mjs](../../../frontend/checks/live.test.mjs)                                   | Kiểm thử/harness frontend/browser/live  | [12](../12-kiem-thu-va-chat-luong.md) |
 | [frontend/checks/people.test.ts](../../../frontend/checks/people.test.ts)                                 | Kiểm thử/harness frontend/browser/live  | [12](../12-kiem-thu-va-chat-luong.md) |
 | [frontend/checks/platform.test.ts](../../../frontend/checks/platform.test.ts)                             | Kiểm thử/harness frontend/browser/live  | [12](../12-kiem-thu-va-chat-luong.md) |
+| [frontend/checks/query-client.test.ts](../../../frontend/checks/query-client.test.ts)                     | Kiểm thử/harness frontend/browser/live  | [12](../12-kiem-thu-va-chat-luong.md) |
+| [frontend/checks/realtime-bus.test.ts](../../../frontend/checks/realtime-bus.test.ts)                     | Kiểm thử/harness frontend/browser/live  | [12](../12-kiem-thu-va-chat-luong.md) |
 | [frontend/checks/realtime.test.ts](../../../frontend/checks/realtime.test.ts)                             | Kiểm thử/harness frontend/browser/live  | [12](../12-kiem-thu-va-chat-luong.md) |
 | [frontend/checks/social.test.ts](../../../frontend/checks/social.test.ts)                                 | Kiểm thử/harness frontend/browser/live  | [12](../12-kiem-thu-va-chat-luong.md) |
+| [frontend/checks/stores.test.ts](../../../frontend/checks/stores.test.ts)                                 | Kiểm thử/harness frontend/browser/live  | [12](../12-kiem-thu-va-chat-luong.md) |
 | [frontend/checks/typing.test.ts](../../../frontend/checks/typing.test.ts)                                 | Kiểm thử/harness frontend/browser/live  | [12](../12-kiem-thu-va-chat-luong.md) |
+| [frontend/components.json](../../../frontend/components.json)                                             | Manifest/cấu hình/hướng dẫn dự án       | [11](../11-cai-dat-va-cau-hinh.md)    |
 | [frontend/eslint.config.mjs](../../../frontend/eslint.config.mjs)                                         | Manifest/cấu hình/hướng dẫn dự án       | [11](../11-cai-dat-va-cau-hinh.md)    |
 | [frontend/index.html](../../../frontend/index.html)                                                       | Manifest/cấu hình/hướng dẫn dự án       | [11](../11-cai-dat-va-cau-hinh.md)    |
-| [frontend/next-env.d.ts](../../../frontend/next-env.d.ts)                                                 | Manifest/cấu hình/hướng dẫn dự án       | [11](../11-cai-dat-va-cau-hinh.md)    |
 | [frontend/package.json](../../../frontend/package.json)                                                   | Manifest/cấu hình/hướng dẫn dự án       | [11](../11-cai-dat-va-cau-hinh.md)    |
+| [frontend/public/backgrounds/wallpaper-dark.svg](../../../frontend/public/backgrounds/wallpaper-dark.svg) | Asset/font/giấy phép; không chép binary | [10](../10-frontend-va-giao-dien.md)  |
+| [frontend/public/backgrounds/wallpaper.svg](../../../frontend/public/backgrounds/wallpaper.svg)           | Asset/font/giấy phép; không chép binary | [10](../10-frontend-va-giao-dien.md)  |
 | [frontend/public/fonts/OFL.txt](../../../frontend/public/fonts/OFL.txt)                                   | Asset/font/giấy phép; không chép binary | [10](../10-frontend-va-giao-dien.md)  |
 | [frontend/public/fonts/noto-sans-medium.woff2](../../../frontend/public/fonts/noto-sans-medium.woff2)     | Asset/font/giấy phép; không chép binary | [10](../10-frontend-va-giao-dien.md)  |
 | [frontend/public/fonts/noto-sans-regular.woff2](../../../frontend/public/fonts/noto-sans-regular.woff2)   | Asset/font/giấy phép; không chép binary | [10](../10-frontend-va-giao-dien.md)  |
 | [frontend/public/fonts/noto-sans-semibold.woff2](../../../frontend/public/fonts/noto-sans-semibold.woff2) | Asset/font/giấy phép; không chép binary | [10](../10-frontend-va-giao-dien.md)  |
+| [frontend/public/images/mxh-doodles.svg](../../../frontend/public/images/mxh-doodles.svg)                 | Asset/font/giấy phép; không chép binary | [10](../10-frontend-va-giao-dien.md)  |
 | [frontend/public/mark.svg](../../../frontend/public/mark.svg)                                             | Asset/font/giấy phép; không chép binary | [10](../10-frontend-va-giao-dien.md)  |
 | [frontend/src/api.ts](../../../frontend/src/api.ts)                                                       | UI/model/hook/client/state/style        | [10](../10-frontend-va-giao-dien.md)  |
 | [frontend/src/app.tsx](../../../frontend/src/app.tsx)                                                     | UI/model/hook/client/state/style        | [10](../10-frontend-va-giao-dien.md)  |
 | [frontend/src/auth.tsx](../../../frontend/src/auth.tsx)                                                   | UI/model/hook/client/state/style        | [10](../10-frontend-va-giao-dien.md)  |
 | [frontend/src/base.css](../../../frontend/src/base.css)                                                   | UI/model/hook/client/state/style        | [10](../10-frontend-va-giao-dien.md)  |
+| [frontend/src/components/ui/Avatar.tsx](../../../frontend/src/components/ui/Avatar.tsx)                   | UI/model/hook/client/state/style        | [10](../10-frontend-va-giao-dien.md)  |
+| [frontend/src/components/ui/ErrorBoundary.tsx](../../../frontend/src/components/ui/ErrorBoundary.tsx)     | UI/model/hook/client/state/style        | [10](../10-frontend-va-giao-dien.md)  |
+| [frontend/src/components/ui/badge.tsx](../../../frontend/src/components/ui/badge.tsx)                     | UI/model/hook/client/state/style        | [10](../10-frontend-va-giao-dien.md)  |
+| [frontend/src/components/ui/button.tsx](../../../frontend/src/components/ui/button.tsx)                   | UI/model/hook/client/state/style        | [10](../10-frontend-va-giao-dien.md)  |
+| [frontend/src/components/ui/card.tsx](../../../frontend/src/components/ui/card.tsx)                       | UI/model/hook/client/state/style        | [10](../10-frontend-va-giao-dien.md)  |
+| [frontend/src/components/ui/index.ts](../../../frontend/src/components/ui/index.ts)                       | UI/model/hook/client/state/style        | [10](../10-frontend-va-giao-dien.md)  |
+| [frontend/src/components/ui/input.tsx](../../../frontend/src/components/ui/input.tsx)                     | UI/model/hook/client/state/style        | [10](../10-frontend-va-giao-dien.md)  |
+| [frontend/src/components/ui/select.tsx](../../../frontend/src/components/ui/select.tsx)                   | UI/model/hook/client/state/style        | [10](../10-frontend-va-giao-dien.md)  |
+| [frontend/src/components/ui/textarea.tsx](../../../frontend/src/components/ui/textarea.tsx)               | UI/model/hook/client/state/style        | [10](../10-frontend-va-giao-dien.md)  |
 | [frontend/src/icons.tsx](../../../frontend/src/icons.tsx)                                                 | UI/model/hook/client/state/style        | [10](../10-frontend-va-giao-dien.md)  |
 | [frontend/src/inbox/compose.tsx](../../../frontend/src/inbox/compose.tsx)                                 | UI/model/hook/client/state/style        | [10](../10-frontend-va-giao-dien.md)  |
 | [frontend/src/inbox/data.ts](../../../frontend/src/inbox/data.ts)                                         | UI/model/hook/client/state/style        | [10](../10-frontend-va-giao-dien.md)  |
-| [frontend/src/inbox/inbox.css](../../../frontend/src/inbox/inbox.css)                                     | UI/model/hook/client/state/style        | [10](../10-frontend-va-giao-dien.md)  |
-| [frontend/src/inbox/index.tsx](../../../frontend/src/inbox/index.tsx)                                     | UI/model/hook/client/state/style        | [10](../10-frontend-va-giao-dien.md)  |
 | [frontend/src/inbox/media.ts](../../../frontend/src/inbox/media.ts)                                       | UI/model/hook/client/state/style        | [10](../10-frontend-va-giao-dien.md)  |
 | [frontend/src/inbox/message-media.tsx](../../../frontend/src/inbox/message-media.tsx)                     | UI/model/hook/client/state/style        | [10](../10-frontend-va-giao-dien.md)  |
 | [frontend/src/inbox/model.ts](../../../frontend/src/inbox/model.ts)                                       | UI/model/hook/client/state/style        | [10](../10-frontend-va-giao-dien.md)  |
-| [frontend/src/inbox/notifications.tsx](../../../frontend/src/inbox/notifications.tsx)                     | UI/model/hook/client/state/style        | [10](../10-frontend-va-giao-dien.md)  |
 | [frontend/src/inbox/thread.tsx](../../../frontend/src/inbox/thread.tsx)                                   | UI/model/hook/client/state/style        | [10](../10-frontend-va-giao-dien.md)  |
 | [frontend/src/inbox/typing.ts](../../../frontend/src/inbox/typing.ts)                                     | UI/model/hook/client/state/style        | [10](../10-frontend-va-giao-dien.md)  |
 | [frontend/src/inbox/ui.tsx](../../../frontend/src/inbox/ui.tsx)                                           | UI/model/hook/client/state/style        | [10](../10-frontend-va-giao-dien.md)  |
@@ -298,7 +342,20 @@ Kiểm kê ban đầu ngày 05/12/2026 gồm **276 file nguồn/tài sản**; ph
 | [frontend/src/inbox/use-message-media.ts](../../../frontend/src/inbox/use-message-media.ts)               | UI/model/hook/client/state/style        | [10](../10-frontend-va-giao-dien.md)  |
 | [frontend/src/inbox/use-typing.ts](../../../frontend/src/inbox/use-typing.ts)                             | UI/model/hook/client/state/style        | [10](../10-frontend-va-giao-dien.md)  |
 | [frontend/src/infinite-scroll.tsx](../../../frontend/src/infinite-scroll.tsx)                             | UI/model/hook/client/state/style        | [10](../10-frontend-va-giao-dien.md)  |
+| [frontend/src/lib/errors.ts](../../../frontend/src/lib/errors.ts)                                         | UI/model/hook/client/state/style        | [10](../10-frontend-va-giao-dien.md)  |
+| [frontend/src/lib/feedback.ts](../../../frontend/src/lib/feedback.ts)                                     | UI/model/hook/client/state/style        | [10](../10-frontend-va-giao-dien.md)  |
+| [frontend/src/lib/pointer-effects.ts](../../../frontend/src/lib/pointer-effects.ts)                       | UI/model/hook/client/state/style        | [10](../10-frontend-va-giao-dien.md)  |
+| [frontend/src/lib/query-client.ts](../../../frontend/src/lib/query-client.ts)                             | UI/model/hook/client/state/style        | [10](../10-frontend-va-giao-dien.md)  |
+| [frontend/src/lib/realtime-bus.ts](../../../frontend/src/lib/realtime-bus.ts)                             | UI/model/hook/client/state/style        | [10](../10-frontend-va-giao-dien.md)  |
+| [frontend/src/lib/utils.ts](../../../frontend/src/lib/utils.ts)                                           | UI/model/hook/client/state/style        | [10](../10-frontend-va-giao-dien.md)  |
+| [frontend/src/links/model.ts](../../../frontend/src/links/model.ts)                                       | UI/model/hook/client/state/style        | [10](../10-frontend-va-giao-dien.md)  |
+| [frontend/src/links/preview.css](../../../frontend/src/links/preview.css)                                 | UI/model/hook/client/state/style        | [10](../10-frontend-va-giao-dien.md)  |
+| [frontend/src/links/preview.tsx](../../../frontend/src/links/preview.tsx)                                 | UI/model/hook/client/state/style        | [10](../10-frontend-va-giao-dien.md)  |
 | [frontend/src/main.tsx](../../../frontend/src/main.tsx)                                                   | UI/model/hook/client/state/style        | [10](../10-frontend-va-giao-dien.md)  |
+| [frontend/src/messages/index.tsx](../../../frontend/src/messages/index.tsx)                               | UI/model/hook/client/state/style        | [10](../10-frontend-va-giao-dien.md)  |
+| [frontend/src/messages/messages.css](../../../frontend/src/messages/messages.css)                         | UI/model/hook/client/state/style        | [10](../10-frontend-va-giao-dien.md)  |
+| [frontend/src/notifications/index.tsx](../../../frontend/src/notifications/index.tsx)                     | UI/model/hook/client/state/style        | [10](../10-frontend-va-giao-dien.md)  |
+| [frontend/src/notifications/notifications.css](../../../frontend/src/notifications/notifications.css)     | UI/model/hook/client/state/style        | [10](../10-frontend-va-giao-dien.md)  |
 | [frontend/src/people/contracts.ts](../../../frontend/src/people/contracts.ts)                             | UI/model/hook/client/state/style        | [10](../10-frontend-va-giao-dien.md)  |
 | [frontend/src/people/index.tsx](../../../frontend/src/people/index.tsx)                                   | UI/model/hook/client/state/style        | [10](../10-frontend-va-giao-dien.md)  |
 | [frontend/src/people/people.css](../../../frontend/src/people/people.css)                                 | UI/model/hook/client/state/style        | [10](../10-frontend-va-giao-dien.md)  |
@@ -306,6 +363,8 @@ Kiểm kê ban đầu ngày 05/12/2026 gồm **276 file nguồn/tài sản**; ph
 | [frontend/src/people/shared.tsx](../../../frontend/src/people/shared.tsx)                                 | UI/model/hook/client/state/style        | [10](../10-frontend-va-giao-dien.md)  |
 | [frontend/src/realtime.ts](../../../frontend/src/realtime.ts)                                             | UI/model/hook/client/state/style        | [10](../10-frontend-va-giao-dien.md)  |
 | [frontend/src/routes.ts](../../../frontend/src/routes.ts)                                                 | UI/model/hook/client/state/style        | [10](../10-frontend-va-giao-dien.md)  |
+| [frontend/src/search/search.css](../../../frontend/src/search/search.css)                                 | UI/model/hook/client/state/style        | [10](../10-frontend-va-giao-dien.md)  |
+| [frontend/src/search/ui.tsx](../../../frontend/src/search/ui.tsx)                                         | UI/model/hook/client/state/style        | [10](../10-frontend-va-giao-dien.md)  |
 | [frontend/src/session.ts](../../../frontend/src/session.ts)                                               | UI/model/hook/client/state/style        | [10](../10-frontend-va-giao-dien.md)  |
 | [frontend/src/social/composer.tsx](../../../frontend/src/social/composer.tsx)                             | UI/model/hook/client/state/style        | [10](../10-frontend-va-giao-dien.md)  |
 | [frontend/src/social/index.tsx](../../../frontend/src/social/index.tsx)                                   | UI/model/hook/client/state/style        | [10](../10-frontend-va-giao-dien.md)  |
@@ -314,6 +373,10 @@ Kiểm kê ban đầu ngày 05/12/2026 gồm **276 file nguồn/tài sản**; ph
 | [frontend/src/social/requests.ts](../../../frontend/src/social/requests.ts)                               | UI/model/hook/client/state/style        | [10](../10-frontend-va-giao-dien.md)  |
 | [frontend/src/social/social.css](../../../frontend/src/social/social.css)                                 | UI/model/hook/client/state/style        | [10](../10-frontend-va-giao-dien.md)  |
 | [frontend/src/social/ui.tsx](../../../frontend/src/social/ui.tsx)                                         | UI/model/hook/client/state/style        | [10](../10-frontend-va-giao-dien.md)  |
+| [frontend/src/stores/auth.store.ts](../../../frontend/src/stores/auth.store.ts)                           | UI/model/hook/client/state/style        | [10](../10-frontend-va-giao-dien.md)  |
+| [frontend/src/stores/inbox.store.ts](../../../frontend/src/stores/inbox.store.ts)                         | UI/model/hook/client/state/style        | [10](../10-frontend-va-giao-dien.md)  |
+| [frontend/src/stores/sound.store.ts](../../../frontend/src/stores/sound.store.ts)                         | UI/model/hook/client/state/style        | [10](../10-frontend-va-giao-dien.md)  |
+| [frontend/src/stores/theme.store.ts](../../../frontend/src/stores/theme.store.ts)                         | UI/model/hook/client/state/style        | [10](../10-frontend-va-giao-dien.md)  |
 | [frontend/src/style.css](../../../frontend/src/style.css)                                                 | UI/model/hook/client/state/style        | [10](../10-frontend-va-giao-dien.md)  |
 | [frontend/src/theme.tsx](../../../frontend/src/theme.tsx)                                                 | UI/model/hook/client/state/style        | [10](../10-frontend-va-giao-dien.md)  |
 | [frontend/src/tokens.css](../../../frontend/src/tokens.css)                                               | UI/model/hook/client/state/style        | [10](../10-frontend-va-giao-dien.md)  |
@@ -321,29 +384,6 @@ Kiểm kê ban đầu ngày 05/12/2026 gồm **276 file nguồn/tài sản**; ph
 | [frontend/tsconfig.json](../../../frontend/tsconfig.json)                                                 | Manifest/cấu hình/hướng dẫn dự án       | [11](../11-cai-dat-va-cau-hinh.md)    |
 | [frontend/vite.config.ts](../../../frontend/vite.config.ts)                                               | Manifest/cấu hình/hướng dẫn dự án       | [11](../11-cai-dat-va-cau-hinh.md)    |
 
-## reports
-
-| File                                                                                  | Vai trò                                             | Tài liệu sở hữu                    |
-| ------------------------------------------------------------------------------------- | --------------------------------------------------- | ---------------------------------- |
-| [reports/Bao-cao-do-an-co-so-MXH.docx](../../../reports/Bao-cao-do-an-co-so-MXH.docx) | Báo cáo Word có sẵn; chỉ kiểm kê, chưa đọc nội dung | [15](../15-kiem-ke-va-truy-vet.md) |
-
 ## Cập nhật
 
 Sinh lại khi thêm/xóa/đổi tên file. Vai trò nhóm theo vị trí/tên; đọc source khi file đổi trách nhiệm, không dùng phân loại tự động thay review. Không mở .env thật để hoàn thiện kiểm kê. [15](../15-kiem-ke-va-truy-vet.md) ánh xạ tính năng, hợp đồng và kiểm thử.
-
-## Bổ sung chức năng liên kết web — 17/12/2026
-
-Bổ sung **10 file** của chức năng. Phần kiểm kê ban đầu ở trên giữ mốc 05/12/2026; các file/tài sản khác chưa được tái kiểm kê trong lần này. [Chuyên đề](../link-previews.md).
-
-| File                                                                                    | Vai trò                                          | Tài liệu sở hữu                     |
-| --------------------------------------------------------------------------------------- | ------------------------------------------------ | ----------------------------------- |
-| [backend/src/links/link-preview.ts](../../../backend/src/links/link-preview.ts)         | API/service/bộ tải metadata                      | [Liên kết web](../link-previews.md) |
-| [backend/src/links/links.controller.ts](../../../backend/src/links/links.controller.ts) | API/service/bộ tải metadata                      | [Liên kết web](../link-previews.md) |
-| [backend/src/links/links.module.ts](../../../backend/src/links/links.module.ts)         | API/service/bộ tải metadata                      | [Liên kết web](../link-previews.md) |
-| [backend/src/links/links.service.ts](../../../backend/src/links/links.service.ts)       | API/service/bộ tải metadata                      | [Liên kết web](../link-previews.md) |
-| [backend/src/links/links.test.ts](../../../backend/src/links/links.test.ts)             | Kiểm thử URL/metadata/cache hoặc browser fixture | [Liên kết web](../link-previews.md) |
-| [frontend/checks/links-browser.mjs](../../../frontend/checks/links-browser.mjs)         | Kiểm thử URL/metadata/cache hoặc browser fixture | [Liên kết web](../link-previews.md) |
-| [frontend/checks/links.test.ts](../../../frontend/checks/links.test.ts)                 | Kiểm thử URL/metadata/cache hoặc browser fixture | [Liên kết web](../link-previews.md) |
-| [frontend/src/links/model.ts](../../../frontend/src/links/model.ts)                     | Tách URL, thẻ dùng chung và CSS                  | [Liên kết web](../link-previews.md) |
-| [frontend/src/links/preview.css](../../../frontend/src/links/preview.css)               | Tách URL, thẻ dùng chung và CSS                  | [Liên kết web](../link-previews.md) |
-| [frontend/src/links/preview.tsx](../../../frontend/src/links/preview.tsx)               | Tách URL, thẻ dùng chung và CSS                  | [Liên kết web](../link-previews.md) |

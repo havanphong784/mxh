@@ -1,6 +1,6 @@
 # Tham chiếu scripts và dependencies
 
-Đọc ba manifest ngày **17/12/2026**. Giữ nguyên lệnh và version/range khai báo, không đồng nghĩa phiên bản đã cài hoặc đã audit. [package-lock.json](../../../package-lock.json) khóa cây npm. Đọc [11](../11-cai-dat-va-cau-hinh.md), [12](../12-kiem-thu-va-chat-luong.md), [13](../13-trien-khai-va-van-hanh.md) trước lệnh có tác dụng dữ liệu.
+Đọc ba manifest ngày **05/12/2026**. Giữ nguyên lệnh và version/range khai báo, không đồng nghĩa phiên bản đã cài hoặc đã audit. [package-lock.json](../../../package-lock.json) khóa cây npm. Đọc [11](../11-cai-dat-va-cau-hinh.md), [12](../12-kiem-thu-va-chat-luong.md), [13](../13-trien-khai-va-van-hanh.md) trước lệnh có tác dụng dữ liệu.
 
 ## package.json
 
@@ -180,22 +180,33 @@ Nguồn: [frontend/package.json](../../../frontend/package.json). Name `frontend
 
 ### dependencies
 
-| Package            | Version/range khai báo |
-| ------------------ | ---------------------- |
-| `react`            | `^19.2.8`              |
-| `react-dom`        | `^19.2.8`              |
-| `socket.io-client` | `^4.8.4`               |
+| Package                    | Version/range khai báo |
+| -------------------------- | ---------------------- |
+| `@radix-ui/react-select`   | `^2.5.1`               |
+| `@radix-ui/react-slot`     | `^1.5.4`               |
+| `@tanstack/react-query`    | `^5.108.9`             |
+| `class-variance-authority` | `^0.7.1`               |
+| `clsx`                     | `^2.1.1`               |
+| `lucide-react`             | `^1.94.0`              |
+| `react`                    | `^19.2.8`              |
+| `react-dom`                | `^19.2.8`              |
+| `react-router-dom`         | `^7.18.8`              |
+| `socket.io-client`         | `^4.8.4`               |
+| `tailwind-merge`           | `^3.7.3`               |
+| `zustand`                  | `^5.1.0`               |
 
 ### devDependencies
 
 | Package                     | Version/range khai báo |
 | --------------------------- | ---------------------- |
+| `@tailwindcss/vite`         | `^4.3.5`               |
 | `@types/node`               | `^20.19.43`            |
 | `@types/react`              | `^19.3.0`              |
 | `@types/react-dom`          | `^19.3.0`              |
 | `eslint`                    | `^9.39.5`              |
 | `eslint-plugin-react-hooks` | `^7.1.1`               |
 | `playwright`                | `^1.65.1`              |
+| `tailwindcss`               | `^4.3.5`               |
 | `typescript`                | `^5.9.3`               |
 | `typescript-eslint`         | `^8.73.0`              |
 | `vite`                      | `^8.3.8`               |
@@ -215,4 +226,4 @@ Nguồn: [frontend/package.json](../../../frontend/package.json). Name `frontend
 - SWC ở devDependencies nhưng source runtime cần nó; không tự cắt devDependencies trong image.
 - Overrides chỉ có phạm vi hiển thị, không phải bằng chứng audit. Backend khai báo ISC, chưa suy ra giấy phép chung.
 
-Tổng **45 scripts**, **57 mục dependency trực tiếp** (theo workspace/loại; có thể trùng tên). Khi manifest đổi, sinh lại bảng và so với CI/Docker/README.
+Tổng **45 scripts**, **68 mục dependency trực tiếp** (theo workspace/loại; có thể trùng tên). Khi manifest đổi, sinh lại bảng và so với CI/Docker/README.
