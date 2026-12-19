@@ -1195,7 +1195,10 @@ summary:focus-visible {
 }
 .workspace-wide .workspace-top {
   position: static;
-  margin-bottom: var(--space-lg);
+  margin-bottom: var(--space-sm);
+}
+.workspace-wide .workspace-content {
+  padding-bottom: var(--space-sm);
 }
 .workspace-wide .workspace-search {
   flex: 0 1 385px;

@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 
 const SPOTLIGHT_SELECTOR =
-  ".rail, .side-block, .social-post, .social-composer, .mx-inbox-panel, .people-panel, .gate-main";
+  ".rail, .side-block, .social-post, .social-composer, .notif-panel, .msg-panel, .mx-inbox-panel, .people-panel, .gate-main";
 
 export function usePointerEffects(): void {
   useEffect(() => {

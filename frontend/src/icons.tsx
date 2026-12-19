@@ -80,6 +80,12 @@ const outlines: Record<string, ReactNode> = {
     </>
   ),
   check: <path d="m5 12 4 4L19 6" />,
+  refresh: (
+    <>
+      <path d="M20 11a8 8 0 1 0-2.3 5.7L20 14.5" />
+      <path d="M20 5v6h-6" />
+    </>
+  ),
   send: (
     <>
       <path d="m21 3-7 18-4-7-7-4zM21 3 10 14" />

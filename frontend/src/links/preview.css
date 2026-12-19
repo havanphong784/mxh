@@ -78,10 +78,21 @@
   color: var(--green);
   text-decoration: underline;
 }
-.mx-inbox-bubbles .mx-link-preview {
-  max-width: 360px;
-  margin-block: var(--space-xs);
-}
 .mx-inbox-reply > .mx-link-preview {
   grid-column: 1 / -1;
+  max-width: 100%;
+  margin-block: 0;
+}
+.mx-inbox-bubbles > li.is-mine > p a {
+  color: var(--color-accent-ink);
+  text-decoration: underline;
+}
+.mx-inbox-bubbles .mx-link-preview {
+  max-width: 360px;
+  margin-block: var(--space-xs) var(--space-2xs);
+  background: var(--pane-bg-solid);
+  color: var(--ink);
+}
+.mx-inbox-bubbles .mx-link-preview:hover {
+  background: var(--color-paper-2);
 }

@@ -22,7 +22,12 @@ import { Avatar, Icon, Logo } from "./ui";
 
 const Social = lazy(() => import("./social/index").then((m) => ({ default: m.Social })));
 const People = lazy(() => import("./people/index").then((m) => ({ default: m.People })));
-const Inbox = lazy(() => import("./inbox/index").then((m) => ({ default: m.Inbox })));
+const NotificationsPage = lazy(() =>
+  import("./notifications/index").then((m) => ({ default: m.NotificationsPage })),
+);
+const MessagesPage = lazy(() =>
+  import("./messages/index").then((m) => ({ default: m.MessagesPage })),
+);
 const topLinks = [
   ["/", "Bảng tin", "home"],
   ["/explore", "Khám phá", "compass"],
@@ -293,7 +298,12 @@ export function App() {
                 }}
               />
             )}
-            {route.area === "inbox" && <Inbox path={route.path} user={user} />}
+            {route.area === "inbox" &&
+              (route.path.split("?")[0] === "/notifications" ? (
+                <NotificationsPage user={user} />
+              ) : (
+                <MessagesPage path={route.path} user={user} />
+              ))}
             {route.area === "missing" && (
               <section className="shell-failure">
                 <h1>Không tìm thấy trang</h1>

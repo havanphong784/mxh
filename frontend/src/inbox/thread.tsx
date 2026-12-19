@@ -3,6 +3,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react
 import { Button } from "../components/ui/button";
 import { Input } from "../components/ui/input";
 import { Textarea } from "../components/ui/textarea";
+import { Icon as SharedIcon } from "../icons";
 import { LinkedText, LinkPreview } from "../links/preview";
 import type { Conversation, Message } from "./data";
 import { markThreadRead, readConversation, readThread, sendMessage } from "./data";
@@ -18,25 +19,100 @@ import { useTyping } from "./use-typing";
 type Peer = Conversation["participant"];
 type MessageAttachments = ReturnType<typeof useMessageMedia>;
 
+const dayFormatter = new Intl.DateTimeFormat("vi-VN", {
+  day: "numeric",
+  month: "long",
+  year: "numeric",
+});
+
+function dayKey(value: string): string {
+  const date = new Date(value);
+  if (Number.isNaN(date.valueOf())) return "";
+  return `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`;
+}
+
+function dayLabel(value: string): string {
+  const date = new Date(value);
+  if (Number.isNaN(date.valueOf())) return "";
+  const now = new Date();
+  const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+  const startOfItem = new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime();
+  const diffDays = Math.round((startOfToday - startOfItem) / 86_400_000);
+  if (diffDays === 0) return "Hôm nay";
+  if (diffDays === 1) return "Hôm qua";
+  return dayFormatter.format(date);
+}
+
+function isGroupedWith(prev: Message | undefined, current: Message): boolean {
+  if (!prev) return false;
+  if (prev.senderId !== current.senderId) return false;
+  if (dayKey(prev.createdAt) !== dayKey(current.createdAt)) return false;
+  const diff = new Date(current.createdAt).getTime() - new Date(prev.createdAt).getTime();
+  return diff >= 0 && diff < 5 * 60_000;
+}
+
 function ThreadHeader({ peer, isPeerTyping }: { peer?: Peer; isPeerTyping: boolean }) {
+  const profileUrl = peer ? `/profile/${encodeURIComponent(peer.username)}` : undefined;
+  const displayName = peer?.displayName || peer?.username || "Cuộc trò chuyện";
   return (
-    <header className="mx-inbox-panel-head mx-inbox-thread-head">
-      <Button asChild className="button mx-inbox-back">
+    <header className="msg-detail-head msg-thread-head">
+      <Button asChild className="msg-icon-btn msg-back-btn">
         <a href="/messages" aria-label="Về danh sách trò chuyện">
           <Icon name="back" />
         </a>
       </Button>
-      {peer && <Avatar person={peer} />}
-      <div className="mx-inbox-person">
-        <h2>{peer?.displayName || peer?.username || "Cuộc trò chuyện"}</h2>
+      {peer &&
+        (profileUrl ? (
+          <a
+            href={profileUrl}
+            className="msg-peer-avatar-link"
+            aria-label={`Trang cá nhân của ${displayName}`}
+          >
+            <Avatar person={peer} />
+          </a>
+        ) : (
+          <Avatar person={peer} />
+        ))}
+      <div className="msg-detail-head-copy">
+        <h2>{profileUrl ? <a href={profileUrl}>{displayName}</a> : displayName}</h2>
         {peer && (
-          <p className="mx-inbox-typing" aria-live="polite">
-            {isPeerTyping ? `${peer.displayName || peer.username} đang nhập…` : `@${peer.username}`}
-          </p>
+          <div className="msg-typing-row">
+            <p className="mx-inbox-typing" aria-live="polite">
+              {isPeerTyping ? `${displayName} đang nhập…` : `@${peer.username}`}
+            </p>
+            {isPeerTyping && (
+              <span className="msg-typing-dots" aria-hidden="true">
+                <i />
+                <i />
+                <i />
+              </span>
+            )}
+          </div>
         )}
       </div>
+      {peer && profileUrl && (
+        <Button asChild className="msg-icon-btn msg-profile-btn">
+          <a href={profileUrl} aria-label={`Xem hồ sơ của ${displayName}`} title="Xem hồ sơ">
+            <SharedIcon name="person" size={18} />
+          </a>
+        </Button>
+      )}
     </header>
   );
+}
+
+function groupMessagesByDay(messages: Message[]) {
+  const groups: Array<{ key: string; label: string; items: Message[] }> = [];
+  for (const message of messages) {
+    const key = dayKey(message.createdAt) || "unknown";
+    const last = groups.at(-1);
+    if (last && last.key === key) {
+      last.items.push(message);
+    } else {
+      groups.push({ key, label: dayLabel(message.createdAt), items: [message] });
+    }
+  }
+  return groups;
 }
 
 function ThreadMessages({
@@ -48,26 +124,60 @@ function ThreadMessages({
   userId: string;
   peer?: Peer;
 }) {
+  const groups = groupMessagesByDay(messages);
   return (
-    <ol className="mx-inbox-bubbles" aria-label="Tin nhắn">
-      {messages.map((message) => (
-        <li key={message.id} className={message.senderId === userId ? "is-mine" : ""}>
-          <span className="mx-inbox-sr">
-            {message.senderId === userId ? "Bạn: " : `${peer?.displayName || "Người nhận"}: `}
-          </span>
-          <p>
-            {message.deletedAt || message.body === null ? (
-              <em>Tin nhắn đã xóa</em>
-            ) : (
-              <LinkedText text={message.body} />
-            )}
-          </p>
-          {!message.deletedAt && <LinkPreview text={message.body ?? ""} />}
-          {!message.deletedAt && <MessageMedia items={message.media ?? []} />}
-          <Time value={message.createdAt} />
-        </li>
+    <div className="msg-log-content">
+      {groups.map((group) => (
+        <div key={group.key} className="msg-day-group">
+          {group.label && (
+            <div className="msg-day-divider">
+              <span>{group.label}</span>
+            </div>
+          )}
+          <ol className="mx-inbox-bubbles" aria-label="Tin nhắn">
+            {group.items.map((message, index) => {
+              const prev = group.items[index - 1];
+              const next = group.items[index + 1];
+              const groupedPrev = isGroupedWith(prev, message);
+              const groupedNext = next ? isGroupedWith(message, next) : false;
+              const isMine = message.senderId === userId;
+              const isDeleted = Boolean(message.deletedAt || message.body === null);
+              const hasMediaOnly =
+                !isDeleted && !message.body?.trim() && Boolean(message.media?.length);
+              const classes = [
+                isMine ? "is-mine" : "is-peer",
+                groupedPrev ? "is-grouped-prev" : "",
+                groupedNext ? "is-grouped-next" : "",
+                isDeleted ? "is-deleted" : "",
+                hasMediaOnly ? "is-media-only" : "",
+              ]
+                .filter(Boolean)
+                .join(" ");
+
+              return (
+                <li key={message.id} className={classes}>
+                  <span className="sr-only">
+                    {isMine ? "Bạn: " : `${peer?.displayName || "Người nhận"}: `}
+                  </span>
+                  {!hasMediaOnly && (
+                    <p>
+                      {isDeleted ? (
+                        <em>Tin nhắn đã xóa</em>
+                      ) : (
+                        <LinkedText text={message.body ?? ""} />
+                      )}
+                    </p>
+                  )}
+                  {!message.deletedAt && <LinkPreview text={message.body ?? ""} />}
+                  {!message.deletedAt && <MessageMedia items={message.media ?? []} />}
+                  {!groupedNext && <Time value={message.createdAt} />}
+                </li>
+              );
+            })}
+          </ol>
+        </div>
       ))}
-    </ol>
+    </div>
   );
 }
 
@@ -92,14 +202,17 @@ function ThreadReplyForm({
   submit: (event: FormEvent<HTMLFormElement>) => void;
   onDraftChange: () => void;
 }) {
+  const canSend =
+    !sending && !attachments.busy && (Boolean(draft.trim()) || attachments.items.length > 0);
+  const pickerDisabled = sending || attachments.busy || attachments.items.length >= 5;
   return (
     <form className="mx-inbox-form mx-inbox-reply" onSubmit={submit}>
       <div className="mx-message-attachments">
         {attachments.items.map((item, index) => (
-          <div key={item.id}>
+          <div key={item.id} className={`msg-att-chip is-${item.state}`}>
             <MessageAttachmentPreview file={item.file} alt={`Ảnh chờ gửi ${index + 1}`} />
             <Button
-              className="button"
+              className="msg-att-remove"
               type="button"
               aria-label={`Bỏ ảnh ${index + 1}`}
               disabled={sending}
@@ -108,12 +221,17 @@ function ThreadReplyForm({
               ×
             </Button>
             {item.state === "uploading" && (
-              <progress max={100} value={item.progress} aria-label={`Đang tải ảnh ${index + 1}`} />
+              <progress
+                className="msg-att-progress"
+                max={100}
+                value={item.progress}
+                aria-label={`Đang tải ảnh ${index + 1}`}
+              />
             )}
-            {item.state === "ready" && <span>Đã tải lên</span>}
+            {item.state === "ready" && <span className="msg-att-ready">Đã tải lên</span>}
             {item.state === "error" && (
               <Button
-                className="button"
+                className="msg-att-retry"
                 type="button"
                 disabled={sending || attachments.busy}
                 onClick={() => void attachments.retry(item.id)}
@@ -124,48 +242,71 @@ function ThreadReplyForm({
           </div>
         ))}
       </div>
-      <label className="mx-message-picker" htmlFor="mx-message-attachments">
-        Thêm ảnh
-        <Input
-          id="mx-message-attachments"
-          aria-label="Thêm ảnh"
-          type="file"
-          multiple
-          accept="image/jpeg,image/png,image/webp,image/gif"
-          disabled={sending || attachments.busy || attachments.items.length >= 5}
-          onChange={(event) => {
-            attachments.add(Array.from(event.target.files ?? []));
-            event.target.value = "";
-          }}
-        />
-      </label>
+
       {attachments.error && (
         <p role="alert" className="mx-inbox-error">
           {attachments.error}
         </p>
       )}
+
       <LinkPreview text={draft} />
-      <label htmlFor="mx-inbox-draft">Tin nhắn</label>
-      <Textarea
-        id="mx-inbox-draft"
-        placeholder="Viết tin nhắn…"
-        rows={2}
-        maxLength={2000}
-        value={draft}
-        readOnly={sending}
-        onChange={(event) => {
-          setDraft(event.target.value);
-          typing.changed(event.target.value);
-          onDraftChange();
-        }}
-      />
-      <Button
-        type="submit"
-        className="button button-primary"
-        disabled={sending || attachments.busy || (!draft.trim() && !attachments.items.length)}
-      >
-        <Icon name="send" /> {sending ? "Đang gửi…" : "Gửi"}
-      </Button>
+
+      <div className="msg-composer-dock">
+        <label
+          className={`mx-message-picker msg-picker-btn${pickerDisabled ? " is-disabled" : ""}`}
+          htmlFor="mx-message-attachments"
+          title="Thêm ảnh (tối đa 5 ảnh)"
+        >
+          <SharedIcon name="image" size={19} />
+          <span className="sr-only">Thêm ảnh</span>
+          {attachments.items.length > 0 && (
+            <span className="msg-picker-count" aria-hidden="true">
+              {attachments.items.length}
+            </span>
+          )}
+          <Input
+            id="mx-message-attachments"
+            aria-label="Thêm ảnh"
+            type="file"
+            multiple
+            accept="image/jpeg,image/png,image/webp,image/gif"
+            disabled={pickerDisabled}
+            onChange={(event) => {
+              attachments.add(Array.from(event.target.files ?? []));
+              event.target.value = "";
+            }}
+          />
+        </label>
+
+        <label className="sr-only" htmlFor="mx-inbox-draft">
+          Tin nhắn
+        </label>
+        <Textarea
+          id="mx-inbox-draft"
+          className="msg-draft-input"
+          placeholder="Viết tin nhắn…"
+          rows={1}
+          maxLength={2000}
+          value={draft}
+          readOnly={sending}
+          onChange={(event) => {
+            setDraft(event.target.value);
+            typing.changed(event.target.value);
+            onDraftChange();
+          }}
+        />
+
+        <Button
+          type="submit"
+          className="button button-primary msg-send-btn"
+          aria-label={sending ? "Đang gửi…" : "Gửi"}
+          disabled={!canSend}
+        >
+          <SharedIcon name="send" size={17} />
+          <span>{sending ? "Đang gửi…" : "Gửi"}</span>
+        </Button>
+      </div>
+
       {sendFailed && (
         <p className="mx-inbox-error" role="alert">
           Không thể gửi tin nhắn. {sendError && `${sendError} `}Nội dung và ảnh vẫn được giữ; hãy
@@ -291,7 +432,7 @@ export function Thread({
   // Follow that growth only while the reader is already at the newest message.
   useEffect(() => {
     const element = log.current;
-    const content = element?.querySelector(".mx-inbox-bubbles");
+    const content = element?.querySelector(".msg-log-content");
     if (
       !messages?.length ||
       !atEnd ||
@@ -380,37 +521,50 @@ export function Thread({
   }
 
   return (
-    <section className="mx-inbox-panel mx-inbox-thread" aria-label="Cuộc trò chuyện">
+    <section className="msg-thread" aria-label="Cuộc trò chuyện">
       <ThreadHeader peer={peer} isPeerTyping={typing.isPeerTyping} />
       {conversation.failed && (
-        <Status text="Không thể tải thông tin cuộc trò chuyện." retry={conversation.reload} />
+        <div className="msg-inline-alert">
+          <Status text="Không thể tải thông tin cuộc trò chuyện." retry={conversation.reload} />
+        </div>
       )}
-      <div
-        ref={log}
-        className="mx-inbox-log"
-        onScroll={(event) => {
-          const element = event.currentTarget;
-          setAtEnd(element.scrollHeight - element.scrollTop - element.clientHeight < 48);
-        }}
-      >
-        <Pager
-          {...history}
-          cursor={history.page?.cursor}
-          more={loadOlder}
-          label="Tải tin nhắn cũ hơn"
-          root={log.current}
-          rootMargin="320px 0px 0px 0px"
-        />
-        {!messages && !history.failure && <Status text="Đang tải tin nhắn…" />}
-        {messages?.length === 0 && <Status text="Chưa có tin nhắn. Hãy gửi lời chào!" />}
-        {messages && messages.length > 0 && (
-          <ThreadMessages messages={messages} userId={userId} peer={peer} />
-        )}
-      </div>
-      {!atEnd && (
-        <div className="mx-inbox-pager">
+      <div className="msg-log-stage">
+        <div
+          ref={log}
+          className="mx-inbox-log"
+          onScroll={(event) => {
+            const element = event.currentTarget;
+            setAtEnd(element.scrollHeight - element.scrollTop - element.clientHeight < 48);
+          }}
+        >
+          <Pager
+            {...history}
+            cursor={history.page?.cursor}
+            more={loadOlder}
+            label="Tải tin nhắn cũ hơn"
+            root={log.current}
+            rootMargin="320px 0px 0px 0px"
+          />
+          {!messages && !history.failure && (
+            <div className="msg-log-empty">
+              <Status text="Đang tải tin nhắn…" />
+            </div>
+          )}
+          {messages?.length === 0 && (
+            <div className="msg-log-empty">
+              <span className="msg-idle-icon" aria-hidden="true">
+                <SharedIcon name="message" size={24} />
+              </span>
+              <p>Chưa có tin nhắn. Hãy gửi lời chào!</p>
+            </div>
+          )}
+          {messages && messages.length > 0 && (
+            <ThreadMessages messages={messages} userId={userId} peer={peer} />
+          )}
+        </div>
+        {!atEnd && (
           <Button
-            className="button"
+            className="button msg-jump-latest"
             type="button"
             onClick={() => {
               if (log.current) log.current.scrollTop = log.current.scrollHeight;
@@ -419,10 +573,12 @@ export function Thread({
           >
             Đến tin nhắn mới nhất
           </Button>
-        </div>
-      )}
+        )}
+      </div>
       {readFailed && (
-        <Status text="Không thể đánh dấu đã đọc." retry={() => setReadFailed(false)} />
+        <div className="msg-inline-alert">
+          <Status text="Không thể đánh dấu đã đọc." retry={() => setReadFailed(false)} />
+        </div>
       )}
       {history.page && peer && (
         <ThreadReplyForm

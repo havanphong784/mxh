@@ -2,6 +2,7 @@ import type { FormEvent } from "react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Button } from "../components/ui/button";
 import { Input } from "../components/ui/input";
+import { Icon as SharedIcon } from "../icons";
 import { searchPeople, startDirect, threadHref } from "./data";
 import { Avatar, Icon, Pager, Status } from "./ui";
 import { usePages, useWrite } from "./use-inbox";
@@ -44,18 +45,22 @@ export function Compose({ to, userId }: { to: string | null; userId: string }) {
   }
 
   return (
-    <section className="mx-inbox-panel" aria-labelledby="mx-inbox-compose-title">
-      <header className="mx-inbox-panel-head">
-        <Button asChild className="button mx-inbox-back">
+    <section className="msg-compose-pane" aria-labelledby="msg-compose-title">
+      <header className="msg-detail-head">
+        <Button asChild className="msg-icon-btn msg-back-btn">
           <a href="/messages" aria-label="Về danh sách trò chuyện">
             <Icon name="back" />
           </a>
         </Button>
-        <h2 id="mx-inbox-compose-title">Tin nhắn mới</h2>
+        <div className="msg-detail-head-copy">
+          <h2 id="msg-compose-title">Tin nhắn mới</h2>
+          <p className="msg-compose-subtitle">Tìm người dùng để bắt đầu trò chuyện trực tiếp.</p>
+        </div>
       </header>
-      <div className="mx-inbox-compose">
+
+      <div className="msg-compose-body">
         {to && (
-          <div className="mx-inbox-target">
+          <div className="msg-compose-target">
             {to === userId ? (
               <p>Bạn không thể nhắn tin cho chính mình.</p>
             ) : (
@@ -73,43 +78,66 @@ export function Compose({ to, userId }: { to: string | null; userId: string }) {
             )}
           </div>
         )}
-        <form className="mx-inbox-form" onSubmit={submit}>
-          <label htmlFor="mx-inbox-search">Tìm người nhận</label>
-          <Input
-            id="mx-inbox-search"
-            type="search"
-            placeholder="Tên hiển thị hoặc tên người dùng"
-            value={input}
-            maxLength={100}
-            onChange={(event) => setInput(event.target.value)}
-          />
-          <Button type="submit" className="button" disabled={input.trim().length < 2 || !!starting}>
-            <Icon name="search" /> Tìm
+
+        <form className="msg-compose-search-form" onSubmit={submit}>
+          <label className="sr-only" htmlFor="mx-inbox-search">
+            Tìm người nhận
+          </label>
+          <div className="msg-search msg-compose-search">
+            <SharedIcon name="search" size={17} className="msg-search-icon" />
+            <Input
+              id="mx-inbox-search"
+              type="search"
+              placeholder="Tìm theo tên hiển thị hoặc tên người dùng…"
+              value={input}
+              maxLength={100}
+              onChange={(event) => setInput(event.target.value)}
+            />
+          </div>
+          <Button
+            type="submit"
+            className="button button-primary"
+            disabled={input.trim().length < 2 || !!starting}
+          >
+            <SharedIcon name="search" size={16} />
+            <span>Tìm</span>
           </Button>
         </form>
+
         {error && (
           <p className="mx-inbox-error" role="alert">
             {error}
           </p>
         )}
+
         {open && (
-          <p>
+          <p className="msg-compose-ready">
             <a ref={nextLink} className="button button-primary" href={open}>
               Đi đến cuộc trò chuyện
             </a>
           </p>
         )}
+
+        {!search && !to && (
+          <div className="msg-compose-hint">
+            <span className="msg-idle-icon" aria-hidden="true">
+              <SharedIcon name="person" size={24} />
+            </span>
+            <p>Nhập ít nhất 2 ký tự để tìm tài khoản trong MXH.</p>
+          </div>
+        )}
+
+        {search && (
+          <SearchResults
+            key={search.run}
+            query={search.query}
+            userId={userId}
+            start={start}
+            starting={starting}
+            opened={!!open}
+          />
+        )}
       </div>
-      {search && (
-        <SearchResults
-          key={search.run}
-          query={search.query}
-          userId={userId}
-          start={start}
-          starting={starting}
-          opened={!!open}
-        />
-      )}
     </section>
   );
 }
@@ -134,31 +162,41 @@ function SearchResults({
   const results = usePages(load);
   const people = results.page?.items.filter((person) => person.id !== userId);
   return (
-    <>
+    <div className="msg-search-results">
       {!people && !results.failure && <Status text="Đang tìm người dùng…" />}
       {people?.length === 0 && <Status text="Không tìm thấy người nhận phù hợp." />}
       {people && people.length > 0 && (
-        <ul className="mx-inbox-list" aria-label="Kết quả tìm người nhận">
+        <ul className="msg-list" aria-label="Kết quả tìm người nhận">
           {people.map((person) => (
             <li key={person.id}>
-              <Button
+              <button
                 type="button"
-                className="mx-inbox-row mx-inbox-result"
+                className="msg-row msg-result-row"
                 onClick={() => start(person.id)}
                 disabled={!!starting || opened}
               >
-                <Avatar person={person} />
-                <span className="mx-inbox-person">
-                  <strong>{person.displayName || person.username}</strong>
-                  <span>@{person.username}</span>
+                <div className="msg-row-avatar">
+                  <Avatar person={person} />
+                </div>
+                <div className="msg-row-body">
+                  <div className="msg-row-top">
+                    <strong className="msg-row-name">
+                      {person.displayName || person.username}
+                    </strong>
+                  </div>
+                  <div className="msg-row-bottom">
+                    <span className="msg-row-preview">@{person.username}</span>
+                  </div>
+                </div>
+                <span className="msg-result-action">
+                  {starting === person.id ? "Đang mở…" : <SharedIcon name="message" size={18} />}
                 </span>
-                {starting === person.id ? <span>Đang mở…</span> : <Icon name="message" />}
-              </Button>
+              </button>
             </li>
           ))}
         </ul>
       )}
       <Pager {...results} cursor={results.page?.cursor} />
-    </>
+    </div>
   );
 }
