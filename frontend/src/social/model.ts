@@ -13,8 +13,93 @@ export type Media = {
   type: MediaType;
   width?: number | null;
   height?: number | null;
+  duration?: number | null;
   order: number;
 };
+export type MediaLayout =
+  | "single"
+  | "duo"
+  | "duo-landscape"
+  | "duo-portrait"
+  | "trio-hero-left"
+  | "trio-hero-top"
+  | "quad"
+  | "quad-hero-top"
+  | "gallery"
+  | "gallery-compact";
+
+export function splitPostMedia(media: Media[]): { visual: Media[]; audio: Media[] } {
+  const sorted = [...media].sort((a, b) => a.order - b.order);
+  const visual: Media[] = [];
+  const audio: Media[] = [];
+  for (const item of sorted) {
+    if (item.type === "AUDIO") audio.push(item);
+    else visual.push(item);
+  }
+  return { visual, audio };
+}
+
+export function getMediaAspect(item?: Pick<Media, "width" | "height"> | null): number | null {
+  if (!item?.width || !item?.height) return null;
+  if (!Number.isFinite(item.width) || !Number.isFinite(item.height)) return null;
+  if (item.width <= 0 || item.height <= 0) return null;
+  return item.width / item.height;
+}
+
+export function resolveMediaLayout(
+  items: ReadonlyArray<Pick<Media, "width" | "height">>,
+  compact = false,
+): { layout: MediaLayout; visibleCount: number; hiddenCount: number } {
+  const count = items.length;
+  if (count <= 1) return { layout: "single", visibleCount: count, hiddenCount: 0 };
+  if (count === 2) {
+    const first = getMediaAspect(items[0]);
+    const second = getMediaAspect(items[1]);
+    if (first !== null && second !== null && first >= 1.3 && second >= 1.3)
+      return { layout: "duo-landscape", visibleCount: 2, hiddenCount: 0 };
+    if (first !== null && second !== null && first <= 0.85 && second <= 0.85)
+      return { layout: "duo-portrait", visibleCount: 2, hiddenCount: 0 };
+    return { layout: "duo", visibleCount: 2, hiddenCount: 0 };
+  }
+  if (count === 3) {
+    const lead = getMediaAspect(items[0]);
+    return {
+      layout: lead !== null && lead >= 1.2 ? "trio-hero-top" : "trio-hero-left",
+      visibleCount: 3,
+      hiddenCount: 0,
+    };
+  }
+  if (count === 4) {
+    const lead = getMediaAspect(items[0]);
+    return {
+      layout: !compact && lead !== null && lead >= 1.35 ? "quad-hero-top" : "quad",
+      visibleCount: 4,
+      hiddenCount: 0,
+    };
+  }
+  if (compact) return { layout: "gallery-compact", visibleCount: 4, hiddenCount: count - 4 };
+  return { layout: "gallery", visibleCount: 5, hiddenCount: count - 5 };
+}
+
+export function formatMediaDuration(seconds?: number | null): string | null {
+  if (typeof seconds !== "number" || !Number.isFinite(seconds) || seconds <= 0) return null;
+  const total = Math.floor(seconds);
+  const hours = Math.floor(total / 3600);
+  const minutes = Math.floor((total % 3600) / 60);
+  const secs = total % 60;
+  if (hours > 0)
+    return `${hours}:${String(minutes).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+  return `${minutes}:${String(secs).padStart(2, "0")}`;
+}
+
+export function moveMediaItem<T>(items: ReadonlyArray<T>, from: number, to: number): T[] {
+  if (from === to || from < 0 || to < 0 || from >= items.length || to >= items.length)
+    return [...items];
+  const next = [...items];
+  const [moved] = next.splice(from, 1);
+  next.splice(to, 0, moved);
+  return next;
+}
 export type Quote = {
   id: string;
   content: string | null;

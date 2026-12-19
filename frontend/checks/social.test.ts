@@ -1,18 +1,23 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import type { ActivePost } from "../src/social/model.ts";
+import type { ActivePost, Media } from "../src/social/model.ts";
 import {
   appendPage,
   classifyMedia,
   composePayload,
   createRequest,
+  formatMediaDuration,
+  getMediaAspect,
   mediaPayload,
   mergePostChange,
+  moveMediaItem,
   pagePath,
   postToggle,
   repostTarget,
+  resolveMediaLayout,
   resolveSocial,
   signedUpload,
+  splitPostMedia,
   timelinePath,
 } from "../src/social/model.ts";
 
@@ -259,4 +264,72 @@ test("reply edit payloads omit visibility because backend rejects it", async () 
     content: "Sửa bài",
     visibility: "PRIVATE",
   });
+});
+
+test("splitPostMedia separates ordered visual items from audio tracks", () => {
+  const media: Media[] = [
+    { id: "v", url: "https://cdn.test/v.mp4", type: "VIDEO", order: 2 },
+    { id: "a", url: "https://cdn.test/a.mp3", type: "AUDIO", order: 1 },
+    { id: "i", url: "https://cdn.test/i.jpg", type: "IMAGE", order: 0 },
+  ];
+  const split = splitPostMedia(media);
+  assert.deepEqual(
+    split.visual.map((item) => item.id),
+    ["i", "v"],
+  );
+  assert.deepEqual(
+    split.audio.map((item) => item.id),
+    ["a"],
+  );
+});
+
+test("resolveMediaLayout selects balanced aspect-aware mosaics and caps hidden overflow", () => {
+  const wide = { width: 1600, height: 900 };
+  const tall = { width: 900, height: 1600 };
+  const square = { width: 1000, height: 1000 };
+  const unknown = { width: null, height: null };
+
+  assert.equal(getMediaAspect(wide), 1600 / 900);
+  assert.equal(getMediaAspect(unknown), null);
+  assert.deepEqual(resolveMediaLayout([]), { layout: "single", visibleCount: 0, hiddenCount: 0 });
+  assert.deepEqual(resolveMediaLayout([wide]), {
+    layout: "single",
+    visibleCount: 1,
+    hiddenCount: 0,
+  });
+  assert.equal(resolveMediaLayout([wide, wide]).layout, "duo-landscape");
+  assert.equal(resolveMediaLayout([tall, tall]).layout, "duo-portrait");
+  assert.equal(resolveMediaLayout([wide, tall]).layout, "duo");
+  assert.equal(resolveMediaLayout([wide, square, square]).layout, "trio-hero-top");
+  assert.equal(resolveMediaLayout([tall, wide, wide]).layout, "trio-hero-left");
+  assert.equal(resolveMediaLayout([unknown, wide, wide]).layout, "trio-hero-left");
+  assert.equal(resolveMediaLayout([wide, square, square, square]).layout, "quad-hero-top");
+  assert.equal(resolveMediaLayout([wide, square, square, square], true).layout, "quad");
+  assert.equal(resolveMediaLayout([square, square, square, square]).layout, "quad");
+  assert.deepEqual(resolveMediaLayout([wide, wide, wide, wide, wide]), {
+    layout: "gallery",
+    visibleCount: 5,
+    hiddenCount: 0,
+  });
+  assert.deepEqual(resolveMediaLayout(Array(8).fill(wide)), {
+    layout: "gallery",
+    visibleCount: 5,
+    hiddenCount: 3,
+  });
+  assert.deepEqual(resolveMediaLayout(Array(8).fill(wide), true), {
+    layout: "gallery-compact",
+    visibleCount: 4,
+    hiddenCount: 4,
+  });
+});
+
+test("formatMediaDuration formats seconds cleanly and moveMediaItem reorders safely", () => {
+  assert.equal(formatMediaDuration(null), null);
+  assert.equal(formatMediaDuration(0), null);
+  assert.equal(formatMediaDuration(7), "0:07");
+  assert.equal(formatMediaDuration(75.9), "1:15");
+  assert.equal(formatMediaDuration(3665), "1:01:05");
+  assert.deepEqual(moveMediaItem(["a", "b", "c"], 0, 2), ["b", "c", "a"]);
+  assert.deepEqual(moveMediaItem(["a", "b", "c"], 2, 0), ["c", "a", "b"]);
+  assert.deepEqual(moveMediaItem(["a", "b"], 0, 5), ["a", "b"]);
 });

@@ -35,6 +35,21 @@ const outlines: Record<string, ReactNode> = {
   arrow: <path d="M4 12h16m-6-6 6 6-6 6" />,
   back: <path d="M20 12H4m6-6-6 6 6 6" />,
   chevron: <path d="m9 5 7 7-7 7" />,
+  chevronLeft: <path d="m15 5-7 7 7 7" />,
+  play: <path d="M8 5.5v13l10-6.5z" fill="currentColor" strokeLinejoin="round" />,
+  audio: (
+    <>
+      <path d="M9 18V6l11-2v12" />
+      <circle cx="6.5" cy="18" r="2.5" />
+      <circle cx="17.5" cy="16" r="2.5" />
+    </>
+  ),
+  external: (
+    <>
+      <path d="M14 5h5v5M19 5l-8.5 8.5" />
+      <path d="M19 14v3.5a2 2 0 0 1-2 2H6.5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2H10" />
+    </>
+  ),
   settings: (
     <>
       <path d="m9 3-.5 2a8 8 0 0 0-2 1.2l-2-.6-2 3.5 1.5 1.5a8 8 0 0 0 0 2.8l-1.5 1.5 2 3.5 2-.6a8 8 0 0 0 2 1.2l.5 2h6l.5-2a8 8 0 0 0 2-1.2l2 .6 2-3.5-1.5-1.5a8 8 0 0 0 0-2.8l1.5-1.5-2-3.5-2 .6a8 8 0 0 0-2-1.2L15 3z" />

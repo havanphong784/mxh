@@ -23,7 +23,9 @@ import {
   MAX_CONTENT,
   MAX_MEDIA,
   mediaPayload,
+  moveMediaItem,
   postPath,
+  resolveMediaLayout,
   signedUpload,
 } from "./model";
 import { errorLabel, useQuery } from "./requests";
@@ -106,7 +108,110 @@ async function uploadAttachments(
   return results;
 }
 
-function AttachmentPreview({
+type MediaSize = { width: number; height: number };
+
+function VisualAttachmentTile({
+  item,
+  visualIndex,
+  visualCount,
+  disabled,
+  onDimensions,
+  onMove,
+  remove,
+}: {
+  item: Attachment;
+  visualIndex: number;
+  visualCount: number;
+  disabled: boolean;
+  onDimensions: (id: number, size: MediaSize) => void;
+  onMove: (direction: -1 | 1) => void;
+  remove: () => void;
+}) {
+  const [preview, setPreview] = useState("");
+  useEffect(() => {
+    const url = URL.createObjectURL(item.file);
+    setPreview(url);
+    return () => URL.revokeObjectURL(url);
+  }, [item.file]);
+
+  return (
+    <li
+      className="social-media-cell social-compose-tile"
+      data-kind={item.kind}
+      data-index={visualIndex}
+    >
+      {preview &&
+        (item.kind === "video" ? (
+          <>
+            <video
+              src={preview}
+              preload="metadata"
+              muted
+              playsInline
+              tabIndex={-1}
+              aria-hidden="true"
+              onLoadedMetadata={(event) => {
+                const { videoWidth, videoHeight } = event.currentTarget;
+                if (videoWidth > 0 && videoHeight > 0)
+                  onDimensions(item.id, { width: videoWidth, height: videoHeight });
+              }}
+            />
+            <span className="social-media-play social-compose-play" aria-hidden="true">
+              <Icon name="play" />
+            </span>
+          </>
+        ) : (
+          <img
+            src={preview}
+            alt={item.file.name}
+            onLoad={(event) => {
+              const { naturalWidth, naturalHeight } = event.currentTarget;
+              if (naturalWidth > 0 && naturalHeight > 0)
+                onDimensions(item.id, { width: naturalWidth, height: naturalHeight });
+            }}
+          />
+        ))}
+      {visualCount > 1 && (
+        <span className="social-compose-order" aria-hidden="true">
+          {visualIndex + 1}
+        </span>
+      )}
+      <Button
+        className="social-compose-remove"
+        type="button"
+        disabled={disabled}
+        onClick={remove}
+        aria-label={`Bỏ tệp ${item.file.name}`}
+      >
+        <Icon name="close" />
+      </Button>
+      {visualCount > 1 && (
+        <div className="social-compose-reorder">
+          <Button
+            className="social-compose-step"
+            type="button"
+            disabled={disabled || visualIndex === 0}
+            onClick={() => onMove(-1)}
+            aria-label={`Đưa ${item.file.name} lên trước`}
+          >
+            <Icon name="chevronLeft" />
+          </Button>
+          <Button
+            className="social-compose-step"
+            type="button"
+            disabled={disabled || visualIndex === visualCount - 1}
+            onClick={() => onMove(1)}
+            aria-label={`Đưa ${item.file.name} ra sau`}
+          >
+            <Icon name="chevron" />
+          </Button>
+        </div>
+      )}
+    </li>
+  );
+}
+
+function AudioAttachmentRow({
   item,
   disabled,
   remove,
@@ -115,16 +220,11 @@ function AttachmentPreview({
   disabled: boolean;
   remove: () => void;
 }) {
-  const [preview, setPreview] = useState("");
-  useEffect(() => {
-    if (item.kind !== "image") return;
-    const url = URL.createObjectURL(item.file);
-    setPreview(url);
-    return () => URL.revokeObjectURL(url);
-  }, [item]);
   return (
     <li>
-      {preview ? <img src={preview} alt="" /> : <Icon name="clip" />}
+      <span className="social-audio-icon" aria-hidden="true">
+        <Icon name="audio" />
+      </span>
       <span>{item.file.name}</span>
       <Button
         className="social-icon-button"
@@ -182,23 +282,81 @@ function AttachmentList({
   attachments,
   disabled,
   remove,
+  reorder,
 }: {
   attachments: Attachment[];
   disabled: boolean;
   remove: (id: number) => void;
+  reorder: (fromId: number, toId: number) => void;
 }) {
+  const [sizes, setSizes] = useState<Record<number, MediaSize>>({});
   if (!attachments.length) return null;
+
+  const visual = attachments.filter((item) => item.kind !== "audio");
+  const audio = attachments.filter((item) => item.kind === "audio");
+  const { layout } = resolveMediaLayout(
+    visual.map((item) => sizes[item.id] ?? { width: null, height: null }),
+  );
+  const handleDimensions = (id: number, size: MediaSize) => {
+    setSizes((current) => {
+      const prev = current[id];
+      if (prev && prev.width === size.width && prev.height === size.height) return current;
+      return { ...current, [id]: size };
+    });
+  };
+
   return (
-    <ul className="social-attachments" aria-label="Tệp đính kèm">
-      {attachments.map((item) => (
-        <AttachmentPreview
-          key={item.id}
-          item={item}
-          disabled={disabled}
-          remove={() => remove(item.id)}
-        />
-      ))}
-    </ul>
+    <section className="social-compose-media" aria-label="Tệp đính kèm">
+      {visual.length > 0 && (
+        <>
+          <ul
+            className={
+              visual.length === 1
+                ? "social-media-single social-compose-grid"
+                : "social-media-grid social-compose-grid"
+            }
+            data-layout={layout}
+            data-count={visual.length}
+            data-composer="true"
+            data-overflow-rows={visual.length > 5 || undefined}
+            aria-label="Xem trước ảnh và video đính kèm"
+          >
+            {visual.map((item, visualIndex) => (
+              <VisualAttachmentTile
+                key={item.id}
+                item={item}
+                visualIndex={visualIndex}
+                visualCount={visual.length}
+                disabled={disabled}
+                onDimensions={handleDimensions}
+                onMove={(direction) => {
+                  const target = visual[visualIndex + direction];
+                  if (target) reorder(item.id, target.id);
+                }}
+                remove={() => remove(item.id)}
+              />
+            ))}
+          </ul>
+          {visual.length > 5 && (
+            <p className="social-compose-media-hint">
+              5 mục đầu hiển thị trên bảng tin · +{visual.length - 5} mục trong trình xem
+            </p>
+          )}
+        </>
+      )}
+      {audio.length > 0 && (
+        <ul className="social-attachments" aria-label="Tệp âm thanh đính kèm">
+          {audio.map((item) => (
+            <AudioAttachmentRow
+              key={item.id}
+              item={item}
+              disabled={disabled}
+              remove={() => remove(item.id)}
+            />
+          ))}
+        </ul>
+      )}
+    </section>
   );
 }
 
@@ -329,6 +487,7 @@ function ComposerForm({
   title,
   pick,
   remove,
+  reorder,
   submit,
 }: {
   user: User;
@@ -351,6 +510,7 @@ function ComposerForm({
   title: string;
   pick: (files: FileList | null) => void;
   remove: (id: number) => void;
+  reorder: (fromId: number, toId: number) => void;
   submit: (event: FormEvent<HTMLFormElement>) => void;
 }) {
   return (
@@ -376,7 +536,12 @@ function ComposerForm({
         />
       </div>
       <LinkPreview text={text} />
-      <AttachmentList attachments={attachments} disabled={Boolean(progress)} remove={remove} />
+      <AttachmentList
+        attachments={attachments}
+        disabled={Boolean(progress)}
+        remove={remove}
+        reorder={reorder}
+      />
       <ComposerTools
         inline={inline}
         placement={placement}
@@ -555,6 +720,14 @@ export function Composer({
     setNotice("");
   }
 
+  function reorderAttachments(fromId: number, toId: number) {
+    setAttachments((current) => {
+      const fromIndex = current.findIndex((item) => item.id === fromId);
+      const toIndex = current.findIndex((item) => item.id === toId);
+      return moveMediaItem(current, fromIndex, toIndex);
+    });
+  }
+
   return (
     <ComposerForm
       user={user}
@@ -577,6 +750,7 @@ export function Composer({
       title={title}
       pick={pick}
       remove={removeAttachment}
+      reorder={reorderAttachments}
       submit={(event) => void submit(event)}
     />
   );

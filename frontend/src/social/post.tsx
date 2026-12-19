@@ -217,7 +217,7 @@ function QuotedPost({ post }: { post: ActivePost["quotedPost"] }) {
         </p>
       )}
       <LinkPreview text={post.content ?? ""} />
-      <MediaView media={post.media} />
+      <MediaView media={post.media} compact />
     </div>
   );
 }
