@@ -1,11 +1,13 @@
 import type { FormEvent, ReactNode } from "react";
 import { useEffect, useRef, useState } from "react";
 import { api } from "../api";
+import { Button } from "../components/ui/button";
+import { Input } from "../components/ui/input";
 import { Icon } from "../icons";
 import { InfiniteScrollSentinel } from "../infinite-scroll";
 import type { User } from "../session";
 import { UserTimeline } from "../social";
-import type { Connection, PeoplePage, Person } from "./contracts";
+import type { Connection, PeoplePage, Person, Profile } from "./contracts";
 import {
   afterFollow,
   bumpTimelineForFollow,
@@ -28,13 +30,60 @@ const connectionLabels = {
 };
 const number = new Intl.NumberFormat("vi-VN");
 
+function ProfileActions({
+  profile,
+  user,
+  self,
+  busy,
+  onToggle,
+}: {
+  profile: Profile;
+  user: User | null;
+  self: boolean;
+  busy: boolean;
+  onToggle: (id: string, follow: boolean, wasFollowing: boolean) => void;
+}) {
+  if (self)
+    return (
+      <Button asChild className="button">
+        <a href="/settings">Chỉnh sửa hồ sơ</a>
+      </Button>
+    );
+  if (!user)
+    return (
+      <Button asChild className="button button-primary">
+        <a href={`/login?${new URLSearchParams({ next: profileHref(profile.username) })}`}>
+          Đăng nhập để theo dõi
+        </a>
+      </Button>
+    );
+  return (
+    <>
+      <Button asChild className="button">
+        <a href={messageHref(profile.id)}>Nhắn tin</a>
+      </Button>
+      <Button
+        className={profile.isFollowing ? "button" : "button button-primary"}
+        type="button"
+        disabled={busy}
+        onClick={() => onToggle(profile.id, !profile.isFollowing, profile.isFollowing)}
+      >
+        {busy ? "Đang cập nhật…" : profile.isFollowing ? "Bỏ theo dõi" : "Theo dõi"}
+      </Button>
+    </>
+  );
+}
+
 function ProfileView({ username, user }: { username: string; user: User | null }) {
   const {
     value: profile,
     setValue,
     error,
     reload,
-  } = useResource((signal) => client.profile(username, Boolean(user), signal));
+  } = useResource(
+    (signal) => client.profile(username, Boolean(user), signal),
+    ["profile", username, Boolean(user)],
+  );
   const [busy, setBusy] = useState(false);
   const [followError, setFollowError] = useState("");
   const [notice, setNotice] = useState("");
@@ -78,34 +127,13 @@ function ProfileView({ username, user }: { username: string; user: User | null }
           <div className="people-profile-tools">
             <Avatar person={profile} large />
             <div className="people-actions">
-              {self ? (
-                <a className="button" href="/settings">
-                  Chỉnh sửa hồ sơ
-                </a>
-              ) : user ? (
-                <>
-                  <a className="button" href={messageHref(profile.id)}>
-                    Nhắn tin
-                  </a>
-                  <button
-                    className={profile.isFollowing ? "button" : "button button-primary"}
-                    type="button"
-                    disabled={busy}
-                    onClick={() =>
-                      void toggleFollow(profile.id, !profile.isFollowing, profile.isFollowing)
-                    }
-                  >
-                    {busy ? "Đang cập nhật…" : profile.isFollowing ? "Bỏ theo dõi" : "Theo dõi"}
-                  </button>
-                </>
-              ) : (
-                <a
-                  className="button button-primary"
-                  href={`/login?${new URLSearchParams({ next: profileHref(profile.username) })}`}
-                >
-                  Đăng nhập để theo dõi
-                </a>
-              )}
+              <ProfileActions
+                profile={profile}
+                user={user}
+                self={self}
+                busy={busy}
+                onToggle={toggleFollow}
+              />
             </div>
           </div>
           <h1 id="people-profile-name">{profile.displayName}</h1>
@@ -197,7 +225,7 @@ function PagedPeople({
         setMoreError(errorText(failure, "Không tải được trang tiếp theo."));
     } finally {
       if (inFlight.current === controller) inFlight.current = null;
-      if (!controller.signal.aborted) setLoadingMore(false);
+      setLoadingMore(false);
     }
   }
 
@@ -221,14 +249,14 @@ function PagedPeople({
       {nextCursor ? (
         <div className="people-list-footer">
           <InfiniteScrollSentinel enabled={!loadingMore} onVisible={() => void more(nextCursor)} />
-          <button
+          <Button
             className="button"
             type="button"
             aria-disabled={loadingMore}
             onClick={() => void more(nextCursor)}
           >
             {loadingMore ? "Đang tải…" : moreError ? "Thử tải lại" : "Xem thêm"}
-          </button>
+          </Button>
         </div>
       ) : (
         <p className="people-sr-only" role="status" ref={endMarker} tabIndex={-1}>
@@ -268,7 +296,10 @@ function Connections({ username, kind }: { username: string; kind: Connection })
 }
 
 function Suggestions({ signedIn }: { signedIn: boolean }) {
-  const { value, error, reload } = useResource((signal) => client.suggestions(signedIn, signal));
+  const { value, error, reload } = useResource(
+    (signal) => client.suggestions(signedIn, signal),
+    ["suggestions", signedIn],
+  );
   if (error) return <LoadFailure title="Không tải được gợi ý" error={error} retry={reload} />;
   if (!value)
     return (
@@ -284,7 +315,7 @@ function Suggestions({ signedIn }: { signedIn: boolean }) {
 }
 
 function Directory({ query, user }: { query: string; user: User | null }) {
-  const [draft, setDraft] = useState(query);
+  const [draft, setDraft] = useState(() => query);
   const [formError, setFormError] = useState("");
   const link = useRef<HTMLAnchorElement>(null);
   const queryProblem = query ? searchProblem(query) : null;
@@ -321,7 +352,7 @@ function Directory({ query, user }: { query: string; user: User | null }) {
         <form className="people-search" role="search" action="/people" onSubmit={search}>
           <div className="people-search-input">
             <label htmlFor="people-query">Tên hiển thị hoặc tên người dùng</label>
-            <input
+            <Input
               id="people-query"
               type="search"
               name="q"
@@ -335,9 +366,9 @@ function Directory({ query, user }: { query: string; user: User | null }) {
               }}
             />
           </div>
-          <button className="button button-primary" type="submit">
+          <Button className="button button-primary" type="submit">
             Tìm kiếm
-          </button>
+          </Button>
           <a ref={link} href={peopleHref(draft)} hidden>
             Tìm kiếm
           </a>
@@ -385,9 +416,9 @@ export function People({
       <section className="people-panel people-state">
         <h1>Cài đặt</h1>
         <p>Đăng nhập để quản lý hồ sơ và tài khoản.</p>
-        <a className="button button-primary" href="/login?next=%2Fsettings">
-          Đăng nhập
-        </a>
+        <Button asChild className="button button-primary">
+          <a href="/login?next=%2Fsettings">Đăng nhập</a>
+        </Button>
       </section>
     );
   else if (route.kind === "directory")

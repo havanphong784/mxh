@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { Avatar as SharedAvatar } from "../components/ui/Avatar";
+import { Button } from "../components/ui/button";
 import { Icon as SharedIcon } from "../icons";
 import { InfiniteScrollSentinel } from "../infinite-scroll";
 import type { User } from "../session";
@@ -8,22 +9,7 @@ export function Icon({ name, active = false }: { name: string; active?: boolean 
 }
 
 export function Avatar({ person }: { person: User | null }) {
-  return <AvatarImage key={person?.avatarUrl ?? person?.id} person={person} />;
-}
-function AvatarImage({ person }: { person: User | null }) {
-  const [broken, setBroken] = useState(false);
-  const initial = [...(person?.displayName.trim() || person?.username || "?")][0].toLocaleUpperCase(
-    "vi",
-  );
-  return (
-    <span className="mx-inbox-avatar" aria-hidden="true">
-      {person?.avatarUrl && !broken ? (
-        <img src={person.avatarUrl} alt="" onError={() => setBroken(true)} />
-      ) : (
-        initial
-      )}
-    </span>
-  );
+  return <SharedAvatar user={person} className="mx-inbox-avatar" initialsCount={1} />;
 }
 
 const shortDate = new Intl.DateTimeFormat("vi-VN", {
@@ -55,9 +41,9 @@ export function Status({ text, retry }: { text: string; retry?: () => void }) {
     <div className="mx-inbox-status">
       <p role="status">{text}</p>
       {retry && (
-        <button type="button" className="button" onClick={retry}>
+        <Button type="button" className="button" onClick={retry}>
           Thử lại
-        </button>
+        </Button>
       )}
     </div>
   );
@@ -94,9 +80,9 @@ export function Pager({
         root={root}
         rootMargin={rootMargin}
       />
-      <button type="button" className="button" disabled={!!busy} onClick={more}>
+      <Button type="button" className="button" disabled={!!busy} onClick={more}>
         {busy === "more" ? "Đang tải…" : label}
-      </button>
+      </Button>
     </div>
   );
 }

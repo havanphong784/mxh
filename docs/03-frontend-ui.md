@@ -13,7 +13,15 @@ MXH là ứng dụng web một trang viết bằng React và TypeScript. Vite ph
 | Cài đặt    | `/settings`                                                                 | Chủ tài khoản chỉnh sửa tên hiển thị, tiểu sử, ảnh đại diện, ảnh bìa và mật khẩu.                             |
 | Hộp thư    | `/notifications`, `/messages`, `/messages/:id`                              | Thành viên xem thông báo của mình và gửi văn bản hoặc ảnh trong hội thoại hai người.                          |
 
-[Hàm resolveRoute](../frontend/src/routes.ts) xác định trang và yêu cầu đăng nhập. Khi khách mở trang riêng, [App](../frontend/src/app.tsx) lưu đích trong tham số `next` rồi chuyển sang trang đăng nhập. Ứng dụng kiểm tra lại đích trước khi điều hướng. Khi chưa xác định được phiên do lỗi kết nối, màn hình riêng cho phép thử lại.
+[`BrowserRouter`](../frontend/src/main.tsx) cung cấp history/location cho SPA; [`App`](../frontend/src/app.tsx) dùng React Router để điều hướng. [`resolveRoute`](../frontend/src/routes.ts) ánh xạ URL sang area, alias và yêu cầu đăng nhập (ứng dụng hiện không khai báo `<Routes>`). Khi khách mở trang riêng, App đưa đích vào tham số `next` rồi chuyển sang trang đăng nhập. Ứng dụng kiểm tra lại đích trước khi điều hướng. Khi chưa xác định được phiên do lỗi kết nối, màn hình riêng cho phép thử lại.
+
+## Nền tảng frontend hiện có
+
+`main.tsx` bọc ứng dụng bằng TanStack Query `QueryClientProvider` và React Router `BrowserRouter`. QueryClient trong [`lib/query-client.ts`](../frontend/src/lib/query-client.ts) đặt `staleTime` 30 giây, tắt refetch khi focus và chỉ retry lỗi không phải 4xx tối đa một lần. TanStack Query được dùng cho một số tài nguyên ở social, hồ sơ, hộp thư và xem trước liên kết; các danh sách phân trang cursor và luồng realtime vẫn có hook xử lý state riêng. Vì vậy không phải mọi lời gọi API đều đi qua cache query.
+
+Zustand có ba store: [`auth.store.ts`](../frontend/src/stores/auth.store.ts) quản lý phase/user và thao tác phiên; [`inbox.store.ts`](../frontend/src/stores/inbox.store.ts) giữ số chưa đọc; [`theme.store.ts`](../frontend/src/stores/theme.store.ts) giữ theme. Store không được persist toàn bộ; lựa chọn theme được lưu riêng trong `localStorage`, còn access token do session client giữ trong bộ nhớ. State tạm cho biểu mẫu, danh sách và tương tác vẫn thuộc component/hooks khi phù hợp.
+
+Các component source của shadcn/ui được cấu hình trong [`components.json`](../frontend/components.json) và đặt tại [`components/ui/`](../frontend/src/components/ui/index.ts): `Button`, `Input`, `Textarea`, `Select`, `Card` và `Badge`. `Avatar` có fallback initials và `ErrorBoundary` là component riêng của dự án. Tailwind CSS v4 chạy qua Vite plugin; `tokens.css` định nghĩa màu semantic, spacing, typography, radius và theme sáng/tối. Tailwind preflight không được nạp để giữ các stylesheet theo feature.
 
 ## Từ lúc soạn đến khi nội dung xuất hiện
 

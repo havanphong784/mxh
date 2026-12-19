@@ -1,3 +1,4 @@
+import { useQuery } from "@tanstack/react-query";
 import { Fragment, useEffect, useRef, useState } from "react";
 import { api } from "../api";
 import { firstLink, linkParts } from "./model";
@@ -9,17 +10,6 @@ interface Preview {
   description: string | null;
   image: string | null;
   siteName: string;
-}
-const cache = new Map<string, { promise: Promise<Preview | null>; expires: number }>();
-function readPreview(url: string) {
-  const cached = cache.get(url);
-  if (cached && cached.expires > Date.now()) return cached.promise;
-  const promise = api<{ preview: Preview | null }>(`/links/preview?url=${encodeURIComponent(url)}`)
-    .then((result) => result.preview)
-    .catch(() => null);
-  if (cache.size >= 200) cache.delete(cache.keys().next().value as string);
-  cache.set(url, { promise, expires: Date.now() + 60_000 });
-  return promise;
 }
 
 export function LinkedText({ text }: { text: string }) {
@@ -41,21 +31,15 @@ export function LinkPreview({ text }: { text: string }) {
 
 function PreviewCard({ url }: { url: string }) {
   const element = useRef<HTMLAnchorElement>(null);
-  const [preview, setPreview] = useState<Preview | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [enabled, setEnabled] = useState(false);
   const [broken, setBroken] = useState(false);
+
+  // The observer callback owns this timer; cleanup disconnects the observer and clears its captured timer ID.
+  // react-doctor-disable-next-line effect-needs-cleanup -- The returned cleanup releases both effect-owned resources.
   useEffect(() => {
-    let active = true;
     let timer: ReturnType<typeof setTimeout> | undefined;
-    const load = () => {
-      timer = setTimeout(() => {
-        void readPreview(url).then((value) => {
-          if (active) {
-            setPreview(value);
-            setLoading(false);
-          }
-        });
-      }, 450);
+    const schedule = () => {
+      timer = setTimeout(() => setEnabled(true), 450);
     };
     const observer =
       typeof IntersectionObserver === "undefined"
@@ -64,19 +48,35 @@ function PreviewCard({ url }: { url: string }) {
             (entries) => {
               if (entries.some((entry) => entry.isIntersecting)) {
                 observer?.disconnect();
-                load();
+                schedule();
               }
             },
             { rootMargin: "200px" },
           );
     if (observer && element.current) observer.observe(element.current);
-    else load();
+    else schedule();
     return () => {
-      active = false;
       observer?.disconnect();
       clearTimeout(timer);
     };
-  }, [url]);
+  }, []);
+
+  const { data: preview = null, isPending } = useQuery({
+    queryKey: ["link-preview", url],
+    queryFn: ({ signal }) =>
+      api<{ preview: Preview | null }>(`/links/preview?url=${encodeURIComponent(url)}`, {
+        auth: false,
+        signal,
+      })
+        .then((result) => result.preview)
+        .catch(() => null),
+    enabled,
+    staleTime: 60_000,
+    gcTime: 5 * 60_000,
+    retry: false,
+  });
+
+  const loading = !enabled || isPending;
   const host = new URL(url).hostname;
   return (
     <a

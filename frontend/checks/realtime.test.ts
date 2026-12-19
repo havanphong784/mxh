@@ -148,3 +148,60 @@ test("unmount cancels pending reconnect without reviving the socket", async () =
   finish("fresh");
   await pending;
 });
+
+test("recovery skips active sockets and cancels a scheduled retry on connect", async () => {
+  const { createSocketRecovery } = await recoveryModule();
+  let refreshes = 0;
+  let cancellations = 0;
+  const recovery = createSocketRecovery(
+    {
+      active: true,
+      connected: false,
+      connect: () => assert.fail("active socket must not reconnect"),
+    },
+    async () => {
+      refreshes++;
+      throw new Error("offline");
+    },
+    () => () => cancellations++,
+  );
+  await recovery.recover();
+  assert.equal(refreshes, 0);
+  recovery.dispose();
+  assert.equal(cancellations, 0);
+
+  const retry = createSocketRecovery(
+    { active: false, connected: false, connect() {} },
+    async () => {
+      throw new Error("offline");
+    },
+    () => () => cancellations++,
+  );
+  await retry.recover();
+  retry.connected();
+  assert.equal(cancellations, 1);
+  retry.dispose();
+});
+
+test("retry delay grows exponentially and is capped at thirty seconds", async () => {
+  const { createSocketRecovery } = await recoveryModule();
+  const delays: number[] = [];
+  const callbacks: (() => void)[] = [];
+  const recovery = createSocketRecovery(
+    { active: false, connected: false, connect: () => assert.fail("no token to connect") },
+    async () => {
+      throw new Error("offline");
+    },
+    (callback, delay) => {
+      callbacks.push(callback);
+      delays.push(delay);
+      return () => {};
+    },
+  );
+  for (let attempt = 0; attempt < 8; attempt++) {
+    await recovery.recover();
+    required(callbacks.shift())();
+  }
+  assert.deepEqual(delays, [1000, 2000, 4000, 8000, 16000, 30000, 30000, 30000]);
+  recovery.dispose();
+});

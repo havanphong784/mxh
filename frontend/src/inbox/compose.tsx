@@ -1,5 +1,7 @@
 import type { FormEvent } from "react";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { Button } from "../components/ui/button";
+import { Input } from "../components/ui/input";
 import { searchPeople, startDirect, threadHref } from "./data";
 import { Avatar, Icon, Pager, Status } from "./ui";
 import { usePages, useWrite } from "./use-inbox";
@@ -44,9 +46,11 @@ export function Compose({ to, userId }: { to: string | null; userId: string }) {
   return (
     <section className="mx-inbox-panel" aria-labelledby="mx-inbox-compose-title">
       <header className="mx-inbox-panel-head">
-        <a className="button mx-inbox-back" href="/messages" aria-label="Về danh sách trò chuyện">
-          <Icon name="back" />
-        </a>
+        <Button asChild className="button mx-inbox-back">
+          <a href="/messages" aria-label="Về danh sách trò chuyện">
+            <Icon name="back" />
+          </a>
+        </Button>
         <h2 id="mx-inbox-compose-title">Tin nhắn mới</h2>
       </header>
       <div className="mx-inbox-compose">
@@ -57,21 +61,21 @@ export function Compose({ to, userId }: { to: string | null; userId: string }) {
             ) : (
               <>
                 <p>Mở cuộc trò chuyện với người bạn đã chọn từ trang cá nhân.</p>
-                <button
+                <Button
                   className="button button-primary"
                   type="button"
                   disabled={!!starting || !!open}
                   onClick={() => start(to)}
                 >
                   <Icon name="message" /> {starting === to ? "Đang mở…" : "Mở cuộc trò chuyện"}
-                </button>
+                </Button>
               </>
             )}
           </div>
         )}
         <form className="mx-inbox-form" onSubmit={submit}>
           <label htmlFor="mx-inbox-search">Tìm người nhận</label>
-          <input
+          <Input
             id="mx-inbox-search"
             type="search"
             placeholder="Tên hiển thị hoặc tên người dùng"
@@ -79,9 +83,9 @@ export function Compose({ to, userId }: { to: string | null; userId: string }) {
             maxLength={100}
             onChange={(event) => setInput(event.target.value)}
           />
-          <button type="submit" className="button" disabled={input.trim().length < 2 || !!starting}>
+          <Button type="submit" className="button" disabled={input.trim().length < 2 || !!starting}>
             <Icon name="search" /> Tìm
-          </button>
+          </Button>
         </form>
         {error && (
           <p className="mx-inbox-error" role="alert">
@@ -137,7 +141,7 @@ function SearchResults({
         <ul className="mx-inbox-list" aria-label="Kết quả tìm người nhận">
           {people.map((person) => (
             <li key={person.id}>
-              <button
+              <Button
                 type="button"
                 className="mx-inbox-row mx-inbox-result"
                 onClick={() => start(person.id)}
@@ -149,7 +153,7 @@ function SearchResults({
                   <span>@{person.username}</span>
                 </span>
                 {starting === person.id ? <span>Đang mở…</span> : <Icon name="message" />}
-              </button>
+              </Button>
             </li>
           ))}
         </ul>

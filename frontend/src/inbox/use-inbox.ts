@@ -1,4 +1,6 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useQuery as useTanStackQuery } from "@tanstack/react-query";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { subscribeRealtime } from "../lib/realtime-bus";
 import type { Page, WindowPage } from "./model";
 import { mergeById, readWindow, realtimeImpact } from "./model";
 
@@ -53,17 +55,18 @@ export function usePages<T extends { id: string }>(
     void load(cursor, controller.signal)
       .then((result) => {
         if (controller.signal.aborted) return;
-        setPage(
-          (current) =>
-            current && {
-              items: prepend
-                ? mergeById(result.items, current.items)
-                : mergeById(current.items, result.items),
-              cursor: result.cursor,
-              depth: current.depth + 1,
-            },
-        );
-        depth.current = page.depth + 1;
+        const nextDepth = (page?.depth ?? 0) + 1;
+        depth.current = nextDepth;
+        setPage((current) => {
+          if (!current) return current;
+          return {
+            items: prepend
+              ? mergeById(result.items, current.items)
+              : mergeById(current.items, result.items),
+            cursor: result.cursor,
+            depth: nextDepth,
+          };
+        });
       })
       .catch(() => {
         if (!controller.signal.aborted) setFailure("more");
@@ -87,24 +90,25 @@ export function usePages<T extends { id: string }>(
   };
 }
 
-export function useResource<T>(load: (signal: AbortSignal) => Promise<T>, revision = 0) {
-  const [value, setValue] = useState<T | null>(null);
-  const [failed, setFailed] = useState(false);
-  const [retry, setRetry] = useState(0);
-  // biome-ignore lint/correctness/useExhaustiveDependencies: revision and retry explicitly request a fresh resource.
-  useEffect(() => {
-    const controller = new AbortController();
-    setFailed(false);
-    void load(controller.signal)
-      .then((result) => {
-        if (!controller.signal.aborted) setValue(result);
-      })
-      .catch(() => {
-        if (!controller.signal.aborted) setFailed(true);
-      });
-    return () => controller.abort();
-  }, [load, revision, retry]);
-  return { value, failed, reload: () => setRetry((value) => value + 1) };
+export function useResource<T>(
+  load: (signal: AbortSignal) => Promise<T>,
+  revision = 0,
+  key?: readonly unknown[],
+) {
+  const id = useId();
+  const query = useTanStackQuery<T>({
+    queryKey: key ? ["inbox", ...key, revision] : ["inbox", "resource", id, revision],
+    queryFn: ({ signal }) => load(signal),
+    staleTime: 0,
+    retry: false,
+  });
+  return {
+    value: query.data ?? null,
+    failed: query.isError,
+    reload: () => {
+      void query.refetch();
+    },
+  };
 }
 
 const empty = { counts: 0, messages: 0, thread: 0, notifications: 0 };
@@ -127,9 +131,7 @@ export function useInboxRevisions(threadId?: string) {
   useEffect(() => {
     let timer: number | undefined;
     let pending: Invalidation = {};
-    function receive(raw: Event) {
-      const detail = (raw as CustomEvent<{ event: string; data: unknown }>).detail;
-      if (!detail) return;
+    const unsubscribe = subscribeRealtime((detail) => {
       const impact = realtimeImpact(detail.event, detail.data, currentThread.current);
       if (!impact) return;
       for (const key of Object.keys(impact) as (keyof Revisions)[]) {
@@ -141,10 +143,9 @@ export function useInboxRevisions(threadId?: string) {
           timer = undefined;
           pending = {};
         }, 120);
-    }
-    window.addEventListener("mxh:realtime", receive);
+    });
     return () => {
-      window.removeEventListener("mxh:realtime", receive);
+      unsubscribe();
       window.clearTimeout(timer);
     };
   }, [invalidate]);

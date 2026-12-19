@@ -6,7 +6,6 @@ import { uploadMessageImage, validateMessageImages } from "./media";
 type Attachment = {
   id: number;
   file: File;
-  preview: string;
   progress: number;
   state: "queued" | "uploading" | "ready" | "error";
   uploaded?: MessageMediaInput;
@@ -29,9 +28,6 @@ export function useMessageMedia(conversationId: string) {
       mounted.current = false;
       active.forEach((transfer) => {
         transfer.abort();
-      });
-      current.current.forEach((item) => {
-        URL.revokeObjectURL(item.preview);
       });
     };
   }, []);
@@ -80,7 +76,6 @@ export function useMessageMedia(conversationId: string) {
         ...files.map((file) => ({
           id: serial.current++,
           file,
-          preview: URL.createObjectURL(file),
           progress: 0,
           state: "queued" as const,
         })),
@@ -89,8 +84,6 @@ export function useMessageMedia(conversationId: string) {
     },
     remove(id: number) {
       transfers.current.get(id)?.abort();
-      const item = current.current.find((entry) => entry.id === id);
-      if (item) URL.revokeObjectURL(item.preview);
       current.current = current.current.filter((entry) => entry.id !== id);
       setError("");
       sync();
@@ -106,14 +99,17 @@ export function useMessageMedia(conversationId: string) {
       }
     },
     async uploadAll() {
-      const values: MessageMediaInput[] = [];
-      for (const item of current.current) values.push(await upload(item));
-      return values;
+      const results = await Promise.allSettled(current.current.map((item) => upload(item)));
+      const failed = results.find(
+        (result): result is PromiseRejectedResult => result.status === "rejected",
+      );
+      if (failed) throw failed.reason;
+      return results.map((result) => {
+        if (result.status !== "fulfilled") throw result.reason;
+        return result.value;
+      });
     },
     clear() {
-      current.current.forEach((item) => {
-        URL.revokeObjectURL(item.preview);
-      });
       current.current = [];
       setError("");
       sync();

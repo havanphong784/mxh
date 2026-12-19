@@ -1,5 +1,12 @@
 import type { ReactNode } from "react";
-import { useState } from "react";
+import { Avatar as SharedAvatar } from "../components/ui/Avatar";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "../components/ui/select";
 import { Icon as SharedIcon } from "../icons";
 import type { Author, Media, Visibility } from "./model";
 import { VISIBILITIES } from "./model";
@@ -9,17 +16,7 @@ export function Icon({ name, active = false }: { name: string; active?: boolean 
 }
 
 export function Avatar({ user }: { user: Author }) {
-  const [failed, setFailed] = useState(false);
-  const initial = Array.from(user.displayName.trim() || user.username)[0] ?? "?";
-  return (
-    <span className="social-avatar" aria-hidden="true">
-      {user.avatarUrl && !failed ? (
-        <img src={user.avatarUrl} alt="" loading="lazy" onError={() => setFailed(true)} />
-      ) : (
-        initial.toLocaleUpperCase("vi")
-      )}
-    </span>
-  );
+  return <SharedAvatar user={user} className="social-avatar" initialsCount={1} lazy />;
 }
 
 export function VisibilityPicker({
@@ -32,19 +29,24 @@ export function VisibilityPicker({
   disabled?: boolean;
 }) {
   return (
-    <label className="social-visibility">
+    <label className="social-visibility" htmlFor="social-visibility-select">
       <span>Ai có thể xem?</span>
-      <select
-        value={value}
-        disabled={disabled}
-        onChange={(event) => onChange(event.currentTarget.value as Visibility)}
-      >
-        {Object.entries(VISIBILITIES).map(([visibility, label]) => (
-          <option key={visibility} value={visibility}>
-            {label}
-          </option>
-        ))}
-      </select>
+      <Select value={value} onValueChange={(next) => onChange(next as Visibility)}>
+        <SelectTrigger
+          id="social-visibility-select"
+          className="social-visibility-select"
+          disabled={disabled}
+        >
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          {Object.entries(VISIBILITIES).map(([visibility, label]) => (
+            <SelectItem key={visibility} value={visibility}>
+              {label}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
     </label>
   );
 }

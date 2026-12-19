@@ -1,6 +1,9 @@
-import type { FormEvent } from "react";
+import type { FormEvent, RefObject } from "react";
 import { useEffect, useRef, useState } from "react";
 import { api } from "../api";
+import { Button } from "../components/ui/button";
+import { Input } from "../components/ui/input";
+import { Textarea } from "../components/ui/textarea";
 import { LinkPreview } from "../links/preview";
 import type { User } from "../session";
 import type {
@@ -27,6 +30,81 @@ import { errorLabel, useQuery } from "./requests";
 import { Avatar, Icon, Loading, Message, VisibilityPicker } from "./ui";
 
 type Attachment = { id: number; file: File; kind: MediaKind };
+type ComposerContext = ReturnType<typeof useQuery<Post>>;
+
+function placementDraftName(placement: Placement) {
+  if (placement.parentId) return `reply:${placement.parentId}`;
+  if (placement.quotedPostId) return `quote:${placement.quotedPostId}`;
+  return "new";
+}
+
+function composerPrompt(placement: Placement) {
+  if (placement.parentId) return { title: "Đăng trả lời", placeholder: "Viết lời trả lời…" };
+  if (placement.quotedPostId)
+    return { title: "Đăng trích dẫn", placeholder: "Thêm lời bình của bạn…" };
+  return { title: "Đăng bài", placeholder: "Bạn đang nghĩ gì?" };
+}
+
+function blocksComposer(
+  inline: boolean,
+  targetId: string | undefined,
+  placement: Placement,
+  context: ComposerContext,
+) {
+  return (
+    !inline &&
+    Boolean(targetId) &&
+    (!isActive(context.data) ||
+      (Boolean(placement.quotedPostId) && context.data.visibility !== "PUBLIC"))
+  );
+}
+
+async function uploadAttachments(
+  attachments: Attachment[],
+  uploads: Map<number, MediaPayload>,
+  signal: AbortSignal,
+  setProgress: (value: string) => void,
+): Promise<MediaPayload[]> {
+  const results: MediaPayload[] = new Array(attachments.length);
+  let cursor = 0;
+  let completed = 0;
+  let failure: unknown;
+  const worker = async () => {
+    while (!failure && cursor < attachments.length) {
+      const order = cursor++;
+      const item = attachments[order];
+      let uploaded = uploads.get(item.id);
+      if (!uploaded) {
+        try {
+          setProgress("Đang tải tệp đính kèm…");
+          const signature = await api<UploadSignature>(
+            `/media/upload-signature?folder=posts&mediaType=${item.kind}`,
+            { auth: true, signal },
+          );
+          const transfer = signedUpload(item.file, signature);
+          const response = await fetch(transfer.url, {
+            method: "POST",
+            body: transfer.body,
+            signal,
+          });
+          if (!response.ok)
+            throw new Error(`Không tải được “${item.file.name}”. Vui lòng thử lại.`);
+          uploaded = mediaPayload(await response.json(), item.kind, order);
+          uploads.set(item.id, uploaded);
+        } catch (error) {
+          failure ??= error;
+          return;
+        }
+      }
+      results[order] = { ...uploaded, order };
+      completed++;
+      setProgress(`Đã tải ${completed}/${attachments.length} tệp…`);
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(3, attachments.length) }, worker));
+  if (failure) throw failure;
+  return results;
+}
 
 function AttachmentPreview({
   item,
@@ -48,7 +126,7 @@ function AttachmentPreview({
     <li>
       {preview ? <img src={preview} alt="" /> : <Icon name="clip" />}
       <span>{item.file.name}</span>
-      <button
+      <Button
         className="social-icon-button"
         type="button"
         disabled={disabled}
@@ -56,8 +134,299 @@ function AttachmentPreview({
         aria-label={`Bỏ tệp ${item.file.name}`}
       >
         <Icon name="close" />
-      </button>
+      </Button>
     </li>
+  );
+}
+
+function ComposerReference({
+  targetId,
+  placement,
+  context,
+  blocked,
+}: {
+  targetId?: string;
+  placement: Placement;
+  context: ComposerContext;
+  blocked: boolean;
+}) {
+  if (!targetId) return null;
+  if (context.loading) return <Loading label="Đang mở bài gốc…" />;
+  if (context.error)
+    return (
+      <Message
+        title="Không tải được bài gốc"
+        error
+        action={
+          <Button className="button" type="button" onClick={context.reload}>
+            Thử lại
+          </Button>
+        }
+      >
+        {context.error}
+      </Message>
+    );
+  if (!isActive(context.data)) return <Message title="Bài gốc không còn khả dụng" />;
+  return (
+    <div className="social-reference">
+      <a href={postPath(context.data.id)}>
+        {placement.parentId ? "Trả lời" : "Trích dẫn"} @{context.data.author.username}
+      </a>
+      <p>{context.data.content || "Bài viết có tệp đính kèm"}</p>
+      {blocked && <p role="alert">Chỉ có thể trích dẫn bài viết công khai.</p>}
+    </div>
+  );
+}
+
+function AttachmentList({
+  attachments,
+  disabled,
+  remove,
+}: {
+  attachments: Attachment[];
+  disabled: boolean;
+  remove: (id: number) => void;
+}) {
+  if (!attachments.length) return null;
+  return (
+    <ul className="social-attachments" aria-label="Tệp đính kèm">
+      {attachments.map((item) => (
+        <AttachmentPreview
+          key={item.id}
+          item={item}
+          disabled={disabled}
+          remove={() => remove(item.id)}
+        />
+      ))}
+    </ul>
+  );
+}
+
+function ComposerTools({
+  inline,
+  placement,
+  visibility,
+  setVisibility,
+  attachments,
+  progress,
+  length,
+  contextBlocked,
+  title,
+  text,
+  pick,
+}: {
+  inline: boolean;
+  placement: Placement;
+  visibility: Visibility;
+  setVisibility: (value: Visibility) => void;
+  attachments: Attachment[];
+  progress: string;
+  length: number;
+  contextBlocked: boolean;
+  title: string;
+  text: string;
+  pick: (files: FileList | null) => void;
+}) {
+  const disabled = Boolean(progress);
+  const attachmentDisabled = disabled || attachments.length >= MAX_MEDIA;
+  return (
+    <footer className="social-compose-tools">
+      <label
+        htmlFor="social-attachment"
+        className="social-file social-icon-button"
+        title="Đính kèm ảnh, video hoặc âm thanh"
+        aria-disabled={attachmentDisabled}
+      >
+        <Icon name="clip" />
+        <span className="social-sr">Đính kèm ảnh, video hoặc âm thanh</span>
+        <Input
+          id="social-attachment"
+          aria-label="Đính kèm ảnh, video hoặc âm thanh"
+          type="file"
+          multiple
+          accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime,audio/*,.mov,.m4a"
+          disabled={attachmentDisabled}
+          onChange={(event) => {
+            pick(event.currentTarget.files);
+            event.currentTarget.value = "";
+          }}
+        />
+      </label>
+      <VisibilityPicker value={visibility} onChange={setVisibility} disabled={disabled} />
+      <span
+        className="social-count"
+        role="status"
+        data-over={length > MAX_CONTENT}
+        aria-label={`${length} trên ${MAX_CONTENT} ký tự`}
+      >
+        {length}/{MAX_CONTENT}
+      </span>
+      <Button
+        className="button button-primary"
+        type="submit"
+        disabled={
+          disabled ||
+          contextBlocked ||
+          length > MAX_CONTENT ||
+          (!text.trim() && !attachments.length)
+        }
+      >
+        {title}
+      </Button>
+      {inline && <span className="social-sr">Bài viết sẽ xuất hiện ngay trong bảng tin.</span>}
+      {placement.parentId && <span className="social-sr">Nội dung sẽ là lời trả lời.</span>}
+    </footer>
+  );
+}
+
+function ComposerStatus({
+  progress,
+  notice,
+  published,
+  placement,
+}: {
+  progress: string;
+  notice: string;
+  published?: Post;
+  placement: Placement;
+}) {
+  return (
+    <>
+      {progress && <Loading label={progress} />}
+      {notice && (
+        <p className="social-error" role="alert">
+          {notice}
+        </p>
+      )}
+      {published && (
+        <p className="social-success" role="status">
+          {placement.parentId ? "Đã gửi lời trả lời." : "Đã đăng bài."}{" "}
+          <a href={postPath(published.id)}>Xem bài vừa đăng</a>
+        </p>
+      )}
+    </>
+  );
+}
+
+function ComposerForm({
+  user,
+  inline,
+  placement,
+  context,
+  contextBlocked,
+  targetId,
+  text,
+  textArea,
+  setText,
+  visibility,
+  setVisibility,
+  attachments,
+  progress,
+  notice,
+  published,
+  length,
+  placeholder,
+  title,
+  pick,
+  remove,
+  submit,
+}: {
+  user: User;
+  inline: boolean;
+  placement: Placement;
+  context: ComposerContext;
+  contextBlocked: boolean;
+  targetId?: string;
+  text: string;
+  textArea: RefObject<HTMLTextAreaElement | null>;
+  setText: (value: string) => void;
+  visibility: Visibility;
+  setVisibility: (value: Visibility) => void;
+  attachments: Attachment[];
+  progress: string;
+  notice: string;
+  published?: Post;
+  length: number;
+  placeholder: string;
+  title: string;
+  pick: (files: FileList | null) => void;
+  remove: (id: number) => void;
+  submit: (event: FormEvent<HTMLFormElement>) => void;
+}) {
+  return (
+    <form className="social-composer" data-inline={inline} onSubmit={submit}>
+      {!inline && (
+        <ComposerReference
+          targetId={targetId}
+          placement={placement}
+          context={context}
+          blocked={contextBlocked}
+        />
+      )}
+      <div className="social-compose-text">
+        <Avatar key={user.avatarUrl ?? user.id} user={user} />
+        <Textarea
+          ref={textArea}
+          aria-label={placeholder}
+          placeholder={placeholder}
+          value={text}
+          rows={inline ? 2 : 6}
+          onChange={(event) => setText(event.currentTarget.value)}
+          disabled={Boolean(progress)}
+        />
+      </div>
+      <LinkPreview text={text} />
+      <AttachmentList attachments={attachments} disabled={Boolean(progress)} remove={remove} />
+      <ComposerTools
+        inline={inline}
+        placement={placement}
+        visibility={visibility}
+        setVisibility={setVisibility}
+        attachments={attachments}
+        progress={progress}
+        length={length}
+        contextBlocked={contextBlocked}
+        title={title}
+        text={text}
+        pick={pick}
+      />
+      <ComposerStatus
+        progress={progress}
+        notice={notice}
+        published={inline ? published : undefined}
+        placement={placement}
+      />
+    </form>
+  );
+}
+
+function PublishedPostNotice({
+  post,
+  placement,
+  onContinue,
+}: {
+  post: Post;
+  placement: Placement;
+  onContinue: () => void;
+}) {
+  return (
+    <Message
+      title={placement.parentId ? "Đã đăng lời trả lời" : "Đã đăng bài"}
+      action={
+        <>
+          <Button asChild className="button button-primary">
+            <a href={postPath(post.id)}>
+              Xem bài vừa đăng <Icon name="arrow" />
+            </a>
+          </Button>
+          <Button className="button" type="button" onClick={onContinue}>
+            Viết tiếp
+          </Button>
+        </>
+      }
+    >
+      Nội dung đã được lưu với chế độ hiển thị bạn chọn.
+    </Message>
   );
 }
 
@@ -72,7 +441,7 @@ export function Composer({
   inline?: boolean;
   onCreated?: (post: Post) => void;
 }) {
-  const draftKey = `mxh:draft:post:${user.id}:${placement.parentId ? `reply:${placement.parentId}` : placement.quotedPostId ? `quote:${placement.quotedPostId}` : "new"}`;
+  const draftKey = `mxh:draft:post:${user.id}:${placementDraftName(placement)}`;
   const [text, setText] = useState(() => {
     try {
       return sessionStorage.getItem(draftKey) ?? "";
@@ -92,21 +461,8 @@ export function Composer({
   const textArea = useRef<HTMLTextAreaElement>(null);
   const targetId = placement.parentId ?? placement.quotedPostId;
   const context = useQuery<Post>(!inline && targetId ? postPath(targetId) : undefined, true);
-  const contextBlocked =
-    !inline &&
-    Boolean(targetId) &&
-    (!isActive(context.data) ||
-      (Boolean(placement.quotedPostId) && context.data.visibility !== "PUBLIC"));
-  const title = placement.parentId
-    ? "Đăng trả lời"
-    : placement.quotedPostId
-      ? "Đăng trích dẫn"
-      : "Đăng bài";
-  const placeholder = placement.parentId
-    ? "Viết lời trả lời…"
-    : placement.quotedPostId
-      ? "Thêm lời bình của bạn…"
-      : "Bạn đang nghĩ gì?";
+  const contextBlocked = blocksComposer(inline, targetId, placement, context);
+  const { title, placeholder } = composerPrompt(placement);
   const length = Array.from(text).length;
   useEffect(() => {
     try {
@@ -150,28 +506,7 @@ export function Composer({
     setNotice("");
     setPublished(undefined);
     try {
-      const staged: MediaPayload[] = [];
-      for (const [order, item] of attachments.entries()) {
-        let uploaded = uploads.current.get(item.id);
-        if (!uploaded) {
-          setProgress(`Đang tải tệp ${order + 1}/${attachments.length}…`);
-          const signature = await api<UploadSignature>(
-            `/media/upload-signature?folder=posts&mediaType=${item.kind}`,
-            { auth: true, signal },
-          );
-          const transfer = signedUpload(item.file, signature);
-          const response = await fetch(transfer.url, {
-            method: "POST",
-            body: transfer.body,
-            signal,
-          });
-          if (!response.ok)
-            throw new Error(`Không tải được “${item.file.name}”. Vui lòng thử lại.`);
-          uploaded = mediaPayload(await response.json(), item.kind, order);
-          uploads.current.set(item.id, uploaded);
-        }
-        staged.push({ ...uploaded, order });
-      }
+      const staged = await uploadAttachments(attachments, uploads.current, signal, setProgress);
       const body = composePayload(text, visibility, staged, placement);
       const current = createRequest(body, intent.current);
       intent.current = current;
@@ -205,141 +540,44 @@ export function Composer({
     }
   }
 
-  if (published && !inline) {
+  if (published && !inline)
     return (
-      <Message
-        title={placement.parentId ? "Đã đăng lời trả lời" : "Đã đăng bài"}
-        action={
-          <>
-            <a className="button button-primary" href={postPath(published.id)}>
-              Xem bài vừa đăng <Icon name="arrow" />
-            </a>
-            <button className="button" type="button" onClick={() => setPublished(undefined)}>
-              Viết tiếp
-            </button>
-          </>
-        }
-      >
-        Nội dung đã được lưu với chế độ hiển thị bạn chọn.
-      </Message>
+      <PublishedPostNotice
+        post={published}
+        placement={placement}
+        onContinue={() => setPublished(undefined)}
+      />
     );
+
+  function removeAttachment(id: number) {
+    uploads.current.delete(id);
+    setAttachments((current) => current.filter((item) => item.id !== id));
+    setNotice("");
   }
+
   return (
-    <form className="social-composer" data-inline={inline} onSubmit={(event) => void submit(event)}>
-      {!inline &&
-        targetId &&
-        (context.loading ? (
-          <Loading label="Đang mở bài gốc…" />
-        ) : context.error ? (
-          <Message
-            title="Không tải được bài gốc"
-            error
-            action={
-              <button className="button" type="button" onClick={context.reload}>
-                Thử lại
-              </button>
-            }
-          >
-            {context.error}
-          </Message>
-        ) : isActive(context.data) ? (
-          <div className="social-reference">
-            <a href={postPath(context.data.id)}>
-              {placement.parentId ? "Trả lời" : "Trích dẫn"} @{context.data.author.username}
-            </a>
-            <p>{context.data.content || "Bài viết có tệp đính kèm"}</p>
-            {contextBlocked && <p role="alert">Chỉ có thể trích dẫn bài viết công khai.</p>}
-          </div>
-        ) : (
-          <Message title="Bài gốc không còn khả dụng" />
-        ))}
-      <div className="social-compose-text">
-        <Avatar key={user.avatarUrl ?? user.id} user={user} />
-        <textarea
-          ref={textArea}
-          aria-label={placeholder}
-          placeholder={placeholder}
-          value={text}
-          rows={inline ? 2 : 6}
-          onChange={(event) => setText(event.currentTarget.value)}
-          disabled={Boolean(progress)}
-        />
-      </div>
-      <LinkPreview text={text} />
-      {attachments.length > 0 && (
-        <ul className="social-attachments" aria-label="Tệp đính kèm">
-          {attachments.map((item) => (
-            <AttachmentPreview
-              key={item.id}
-              item={item}
-              disabled={Boolean(progress)}
-              remove={() => {
-                uploads.current.delete(item.id);
-                setAttachments((current) => current.filter(({ id }) => id !== item.id));
-                setNotice("");
-              }}
-            />
-          ))}
-        </ul>
-      )}
-      <footer className="social-compose-tools">
-        <label
-          className="social-file social-icon-button"
-          title="Đính kèm ảnh, video hoặc âm thanh"
-          aria-disabled={Boolean(progress) || attachments.length >= MAX_MEDIA}
-        >
-          <Icon name="clip" />
-          <span className="social-sr">Đính kèm ảnh, video hoặc âm thanh</span>
-          <input
-            aria-label="Đính kèm ảnh, video hoặc âm thanh"
-            type="file"
-            multiple
-            accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime,audio/*,.mov,.m4a"
-            disabled={Boolean(progress) || attachments.length >= MAX_MEDIA}
-            onChange={(event) => {
-              pick(event.currentTarget.files);
-              event.currentTarget.value = "";
-            }}
-          />
-        </label>
-        <VisibilityPicker
-          value={visibility}
-          onChange={setVisibility}
-          disabled={Boolean(progress)}
-        />
-        <span
-          className="social-count"
-          role="status"
-          data-over={length > MAX_CONTENT}
-          aria-label={`${length} trên ${MAX_CONTENT} ký tự`}
-        >
-          {length}/{MAX_CONTENT}
-        </span>
-        <button
-          className="button button-primary"
-          type="submit"
-          disabled={
-            Boolean(progress) ||
-            contextBlocked ||
-            length > MAX_CONTENT ||
-            (!text.trim() && !attachments.length)
-          }
-        >
-          {title}
-        </button>
-      </footer>
-      {progress && <Loading label={progress} />}
-      {notice && (
-        <p className="social-error" role="alert">
-          {notice}
-        </p>
-      )}
-      {published && inline && (
-        <p className="social-success" role="status">
-          {placement.parentId ? "Đã gửi lời trả lời." : "Đã đăng bài."}{" "}
-          <a href={postPath(published.id)}>Xem bài vừa đăng</a>
-        </p>
-      )}
-    </form>
+    <ComposerForm
+      user={user}
+      inline={inline}
+      placement={placement}
+      context={context}
+      contextBlocked={contextBlocked}
+      targetId={targetId}
+      text={text}
+      textArea={textArea}
+      setText={setText}
+      visibility={visibility}
+      setVisibility={setVisibility}
+      attachments={attachments}
+      progress={progress}
+      notice={notice}
+      published={published}
+      length={length}
+      placeholder={placeholder}
+      title={title}
+      pick={pick}
+      remove={removeAttachment}
+      submit={(event) => void submit(event)}
+    />
   );
 }

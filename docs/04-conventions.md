@@ -12,9 +12,9 @@ Mọi tệp tin, biến số và thành phần trong codebase phải tuân theo 
 
 | Thành phần (Target)                  | Quy tắc đặt tên                                    | Ví dụ thực tế trong dự án                                                     | Ghi chú & Giải thích                                                                             |
 | :----------------------------------- | :------------------------------------------------- | :---------------------------------------------------------------------------- | :----------------------------------------------------------------------------------------------- |
-| **Thư mục (Directories)**            | `kebab-case`                                       | `features/posts`, `components/ui`, `access-session`                           | Chữ thường, phân cách bằng dấu gạch ngang, không dùng dấu cách hay camelCase.                    |
-| **Component React (UI/JSX)**         | `PascalCase`                                       | `PostCard.tsx`, `Sidebar.tsx`, `InteractivePostCard.tsx`                      | Khớp 1-1 với tên component được export bên trong file.                                           |
-| **Tệp logic / service / utils**      | `kebab-case.ts`                                    | `auth.service.ts`, `single-flight.ts`, `posts.controller.ts`                  | Đính kèm hậu tố vai trò (`.service`, `.controller`, `.test`).                                    |
+| **Thư mục (Directories)**            | chữ thường; nhóm feature theo miền                 | `social/`, `people/`, `inbox/`, `components/ui/`, `stores/`                   | Feature frontend hiện chia theo miền; thư mục shared dùng tên ngắn mô tả vai trò.                |
+| **Component React (UI/JSX)**         | `PascalCase.tsx`; shadcn files giữ tên lowercase   | `button.tsx`, `card.tsx`, `Avatar.tsx`, `ErrorBoundary.tsx`                   | Component shared đặt trong `components/ui/`; feature component đặt cùng miền UI.                 |
+| **Tệp logic / service / utils**      | tên mô tả theo pattern của miền                    | `routes.ts`, `query-client.ts`, `auth.store.ts`, `use-inbox.ts`               | Frontend đang dùng cả tên kebab-case và hậu tố theo vai trò như `.store.ts`.                     |
 | **Biến số & Thuộc tính (Variables)** | `camelCase`                                        | `currentUserId`, `isEmailVerified`, `replyCount`                              | Rõ nghĩa, không viết tắt vô nghĩa (`usr`, `pst`).                                                |
 | **Hàm & Phương thức (Functions)**    | `camelCase` (Động từ)                              | `getPostById()`, `generateUploadSignature()`, `verifyOtp()`                   | Bắt đầu bằng động từ hành động mô tả chính xác mục đích.                                         |
 | **Interface / Type Alias**           | `PascalCase`                                       | `PostItem`, `Author`, `UploadSignature`, `CursorPage<T>`                      | **Tuyệt đối không dùng tiền tố `I`** (như `IPostItem` - chuẩn TypeScript hiện đại bỏ tiền tố I). |
@@ -43,26 +43,22 @@ Dự án bật chế độ `"strict": true` trong toàn bộ `tsconfig.json`. M�
      async getFeed(cursor?: string | null): Promise<CursorPage<PostItem>> { ... }
      ```
 
-3. **Quy Chuẩn Sắp Xếp Thứ Tự Import (Import Ordering)**:
-   Mã nguồn trong mọi file phải được nhóm theo 4 tầng, phân cách bằng một dòng trống:
+3. **Import frontend**:
+   Dùng alias `@/*` đã khai báo trong `frontend/tsconfig.json` và Vite, hoặc đường dẫn tương đối ngắn trong cùng feature. Import trực tiếp từ file component cần dùng (ví dụ `components/ui/button`), tránh barrel exports của package lớn. Dùng `import type` cho import chỉ chứa kiểu. Nhóm import rõ ràng theo thư viện ngoài, module nội bộ và kiểu khi điều đó giúp đọc file; không yêu cầu nhóm cố định bốn tầng.
 
    ```typescript
-   // 1. Node.js built-ins & external libraries
-   import React, { useState, useEffect } from 'react';
-   import { Injectable, NotFoundException } from '@nestjs/common';
-
-   // 2. Internal core / infrastructure imports (Path Alias @/*)
-   import { apiClient } from '@/lib/axios';
-   import { PrismaService } from '@/prisma/prisma.service';
-
-   // 3. Feature / Shared component imports
-   import { Avatar } from '@/components/ui/Avatar';
-   import { useAuth } from '@/features/auth/hooks/useAuth';
-
-   // 4. Type-only imports (Luôn dùng cú pháp `import type`)
-   import type { PostItem, Author } from '@/types/api';
-   import type { CreatePostDto } from './dto/create-post.dto';
+   import { useQuery } from "@tanstack/react-query";
+   import { api } from "../api";
+   import type { Person } from "./contracts";
    ```
+
+### 1.3. Ranh giới state và dữ liệu frontend
+
+- Gọi REST qua `frontend/src/api.ts`; không gọi database từ UI.
+- Dùng TanStack Query cho tài nguyên phù hợp với query cache và invalidation. Giữ state phân trang/realtime tùy biến trong hook khi nghiệp vụ cần cursor, merge hoặc reconcile sự kiện.
+- Dùng Zustand cho state chia sẻ qua nhiều vùng UI; state chỉ phục vụ một component hoặc một luồng ngắn nên ở React state/hooks.
+- Không lưu access token vào localStorage/sessionStorage. Session client đang giữ token trong bộ nhớ. Theme preference là ngoại lệ được lưu ở localStorage bởi theme store.
+- Dùng `frontend/components.json` để quản lý cấu hình shadcn/ui; component source được đặt dưới `frontend/src/components/ui/` và chỉnh sửa trực tiếp tại repo. Dùng helper `cn` để ghép class Tailwind. Semantic CSS tokens và theme được định nghĩa trong `tokens.css`; không nhập Tailwind preflight khi stylesheet theo feature còn phụ thuộc reset hiện tại.
 
 ---
 

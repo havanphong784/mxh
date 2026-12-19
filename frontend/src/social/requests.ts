@@ -1,5 +1,7 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useQueryClient, useQuery as useTanStackQuery } from "@tanstack/react-query";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { api } from "../api";
+import { formatErrorMessage } from "../lib/errors";
 import type { Page, Post, PostChange, PostLikesPage, Toggle } from "./model";
 import { appendPage, isActive, mergePostChange, pagePath } from "./model";
 
@@ -16,41 +18,33 @@ export function readPostLikes(
 }
 
 export function errorLabel(error: unknown, fallback: string) {
-  const message = error instanceof Error ? error.message : "";
-  // Keep Vietnamese domain messages; do not surface HTTP, transport or provider internals.
-  return /[À-ỹ]/u.test(message) && message.length < 280 ? message : fallback;
+  return formatErrorMessage(error, fallback);
 }
 
 export function useQuery<T>(endpoint: string | undefined, auth: boolean) {
-  const [data, setData] = useState<T>();
-  const [error, setError] = useState("");
-  const [loading, setLoading] = useState(Boolean(endpoint));
-  const [retry, setRetry] = useState(0);
-  // biome-ignore lint/correctness/useExhaustiveDependencies: retry explicitly repeats a failed request for the same endpoint.
-  useEffect(() => {
-    if (!endpoint) return;
-    const request = new AbortController();
-    setLoading(true);
-    setError("");
-    api<T>(endpoint, { auth, signal: request.signal })
-      .then((value) => {
-        if (!request.signal.aborted) setData(value);
-      })
-      .catch((failure: unknown) => {
-        if (!request.signal.aborted)
-          setError(errorLabel(failure, "Không tải được nội dung. Vui lòng thử lại."));
-      })
-      .finally(() => {
-        if (!request.signal.aborted) setLoading(false);
-      });
-    return () => request.abort();
-  }, [endpoint, auth, retry]);
+  const client = useQueryClient();
+  const queryKey = useMemo(() => ["social", endpoint ?? "", auth] as const, [endpoint, auth]);
+  const query = useTanStackQuery<T>({
+    queryKey,
+    queryFn: ({ signal }) => api<T>(endpoint as string, { auth, signal }),
+    enabled: Boolean(endpoint),
+    retry: false,
+  });
+  const setData = useCallback(
+    (next: T | undefined | ((previous: T | undefined) => T | undefined)) => {
+      if (!endpoint) return;
+      client.setQueryData<T | undefined>(queryKey, next);
+    },
+    [client, endpoint, queryKey],
+  );
   return {
-    data,
+    data: query.data,
     setData,
-    error,
-    loading,
-    reload: () => setRetry((value) => value + 1),
+    error: query.error ? errorLabel(query.error, "Không tải được nội dung. Vui lòng thử lại.") : "",
+    loading: Boolean(endpoint) && query.isPending,
+    reload: () => {
+      void query.refetch();
+    },
   };
 }
 

@@ -1,6 +1,9 @@
 import type { FormEvent, ReactNode } from "react";
 import { useEffect, useRef, useState } from "react";
+import { Button } from "../components/ui/button";
+import { Input } from "../components/ui/input";
 import { InfiniteScrollSentinel } from "../infinite-scroll";
+import { subscribeRealtime } from "../lib/realtime-bus";
 import type { User } from "../session";
 import { Composer } from "./composer";
 import type { Post, PostChange, SocialRoute, Toggle } from "./model";
@@ -49,6 +52,11 @@ const listing = {
     hint: "Những bài bạn bấm thích sẽ xuất hiện ở đây.",
   },
 } as const;
+type ListingView = keyof typeof listing;
+
+function isListingRoute(route: SocialRoute): route is SocialRoute & { view: ListingView } {
+  return route.view in listing;
+}
 
 function Heading({
   title,
@@ -86,9 +94,9 @@ function SignIn({
     <Message
       title="Bạn chưa đăng nhập"
       action={
-        <a href="/login" className="button button-primary">
-          Đăng nhập
-        </a>
+        <Button asChild className="button button-primary">
+          <a href="/login">Đăng nhập</a>
+        </Button>
       }
     >
       {description}
@@ -125,10 +133,11 @@ function SearchForm({ route }: { route: SocialRoute }) {
     <div className="social-discovery-tools">
       {/* biome-ignore lint/a11y/useSemanticElements: The native form retains submission while exposing a search landmark. */}
       <form action="/search" role="search" onSubmit={submit}>
-        <label className="social-search-field">
+        <label className="social-search-field" htmlFor="social-search-query">
           <Icon name="search" />
           <span className="social-sr">Từ khóa tìm bài viết</span>
-          <input
+          <Input
+            id="social-search-query"
             name="q"
             type="search"
             placeholder="Tìm theo nội dung bài viết"
@@ -144,9 +153,9 @@ function SearchForm({ route }: { route: SocialRoute }) {
           />
         </label>
         {mediaOnly && <input type="hidden" name="mediaOnly" value="true" />}
-        <button type="submit" className="button button-primary">
+        <Button type="submit" className="button button-primary">
           Tìm bài
-        </button>
+        </Button>
         <a hidden ref={submitLink} href={searchUrl(input.trim(), Boolean(mediaOnly))}>
           Mở kết quả tìm kiếm
         </a>
@@ -170,6 +179,78 @@ function SearchForm({ route }: { route: SocialRoute }) {
 }
 
 type PostPages = ReturnType<typeof usePostPages>;
+type PostPage = PostPages["page"];
+
+function PostRowsList({
+  page,
+  user,
+  change,
+  threaded,
+}: {
+  page: PostPage;
+  user: User | null;
+  change: (change: PostChange) => void;
+  threaded?: boolean;
+}) {
+  return (
+    <ul
+      className="social-post-list"
+      aria-label={threaded ? "Danh sách lời trả lời" : "Danh sách bài viết"}
+    >
+      {page.items.map((post, index) => (
+        <li key={post.id}>
+          <PostCard
+            post={post}
+            user={user}
+            change={change}
+            threaded={threaded}
+            priority={index === 0}
+          />
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function PageMore({
+  page,
+  loadMore,
+  threaded,
+}: {
+  page: PostPage;
+  loadMore: () => void;
+  threaded?: boolean;
+}) {
+  if (page.status === "error" || page.status === "more-error")
+    return (
+      <Message
+        title="Không tải được thêm bài"
+        error
+        action={
+          <Button type="button" className="button" onClick={loadMore}>
+            Thử lại
+          </Button>
+        }
+      >
+        {page.error}
+      </Message>
+    );
+  if (!page.next) return null;
+  return (
+    <div className="social-more">
+      <InfiniteScrollSentinel enabled={page.status !== "more"} onVisible={loadMore} />
+      <Button type="button" className="button" onClick={loadMore} disabled={page.status === "more"}>
+        {page.status === "more" ? "Đang tải…" : threaded ? "Xem thêm trả lời" : "Xem thêm bài viết"}
+      </Button>
+      {page.status === "more" && (
+        <span className="social-sr" role="status">
+          Đang tải thêm bài viết.
+        </span>
+      )}
+    </div>
+  );
+}
+
 function PageRows({
   pages,
   user,
@@ -195,9 +276,9 @@ function PageRows({
         title="Không tải được danh sách"
         error
         action={
-          <button type="button" className="button" onClick={loadMore}>
+          <Button type="button" className="button" onClick={loadMore}>
             Thử lại
-          </button>
+          </Button>
         }
       >
         {page.error}
@@ -205,66 +286,15 @@ function PageRows({
     );
   return (
     <>
-      {page.items.length ? (
-        <ul
-          className="social-post-list"
-          aria-label={threaded ? "Danh sách lời trả lời" : "Danh sách bài viết"}
-        >
-          {page.items.map((post, index) => (
-            <li key={post.id}>
-              <PostCard
-                post={post}
-                user={user}
-                change={change ?? pages.apply}
-                threaded={threaded}
-                priority={index === 0}
-              />
-            </li>
-          ))}
-        </ul>
-      ) : (
-        !page.next && (
-          <Message title={empty} action={action}>
-            {hint}
-          </Message>
-        )
+      {page.items.length > 0 && (
+        <PostRowsList page={page} user={user} change={change ?? pages.apply} threaded={threaded} />
       )}
-      {page.status === "error" || page.status === "more-error" ? (
-        <Message
-          title="Không tải được thêm bài"
-          error
-          action={
-            <button type="button" className="button" onClick={loadMore}>
-              Thử lại
-            </button>
-          }
-        >
-          {page.error}
+      {page.items.length === 0 && !page.next && (
+        <Message title={empty} action={action}>
+          {hint}
         </Message>
-      ) : (
-        page.next && (
-          <div className="social-more">
-            <InfiniteScrollSentinel enabled={page.status !== "more"} onVisible={loadMore} />
-            <button
-              type="button"
-              className="button"
-              onClick={loadMore}
-              disabled={page.status === "more"}
-            >
-              {page.status === "more"
-                ? "Đang tải…"
-                : threaded
-                  ? "Xem thêm trả lời"
-                  : "Xem thêm bài viết"}
-            </button>
-            {page.status === "more" && (
-              <span className="social-sr" role="status">
-                Đang tải thêm bài viết.
-              </span>
-            )}
-          </div>
-        )
       )}
+      <PageMore page={page} loadMore={loadMore} threaded={threaded} />
     </>
   );
 }
@@ -286,14 +316,12 @@ function PostListing({
   const seenVersion = useRef(0);
   useEffect(() => {
     if (view !== "home" || !user) return;
-    const receive = (event: Event) => {
-      if ((event as CustomEvent<{ event: string }>).detail.event === "feed:new-post") {
+    return subscribeRealtime((detail) => {
+      if (detail.event === "feed:new-post") {
         seenVersion.current++;
         setLatest(true);
       }
-    };
-    window.addEventListener("mxh:realtime", receive);
-    return () => window.removeEventListener("mxh:realtime", receive);
+    });
   }, [view, user]);
   return (
     <>
@@ -310,7 +338,7 @@ function PostListing({
         ))}
       {latest && (
         <div className="social-more">
-          <button
+          <Button
             type="button"
             className="button"
             onClick={() => {
@@ -321,7 +349,7 @@ function PostListing({
             }}
           >
             Xem bài viết mới
-          </button>
+          </Button>
         </div>
       )}
       <PageRows
@@ -331,9 +359,11 @@ function PostListing({
         hint={view === "home" && !user ? "Quay lại sau để xem những bài công khai mới." : hint}
         action={
           view === "home" && user ? (
-            <a className="button" href="/explore">
-              Khám phá cộng đồng <Icon name="arrow" />
-            </a>
+            <Button asChild className="button">
+              <a href="/explore">
+                Khám phá cộng đồng <Icon name="arrow" />
+              </a>
+            </Button>
           ) : undefined
         }
       />
@@ -377,9 +407,9 @@ function Thread({
       {ancestors.error && (
         <div className="social-ancestor-notice">
           <p role="status">Không tải được bài trước đó.</p>
-          <button className="button" type="button" onClick={ancestors.reload}>
+          <Button className="button" type="button" onClick={ancestors.reload}>
             Thử lại
-          </button>
+          </Button>
         </div>
       )}
       {ancestorPosts.length > 0 && (
@@ -445,9 +475,9 @@ function PostDetail({ id, user }: { id: string; user: User | null }) {
           title="Không mở được bài viết"
           error
           action={
-            <button className="button" type="button" onClick={query.reload}>
+            <Button className="button" type="button" onClick={query.reload}>
               Thử lại
-            </button>
+            </Button>
           }
         >
           {query.error}
@@ -469,78 +499,106 @@ function PostDetail({ id, user }: { id: string; user: User | null }) {
   );
 }
 
-export function Social({ path, user }: { path: string; user: User | null }) {
-  const route = resolveSocial(path, Boolean(user));
-  const key = `${path}\n${user?.id ?? ""}`;
-  if (route.view === "detail" && route.postId)
-    return (
-      <div className="social-slice" key={key}>
-        <PostDetail id={route.postId} user={user} />
-      </div>
-    );
-  if (route.view === "compose") {
-    const placement = route.placement ?? {};
-    return (
-      <div className="social-slice" key={key}>
-        <Heading
-          title={
-            placement.parentId
-              ? "Viết lời trả lời"
-              : placement.quotedPostId
-                ? "Trích dẫn bài viết"
-                : "Viết bài mới"
-          }
-          text={
-            placement.parentId
-              ? "Tiếp nối cuộc trò chuyện."
-              : placement.quotedPostId
-                ? "Chia sẻ bài viết và thêm góc nhìn của bạn."
-                : "Chia sẻ suy nghĩ, hình ảnh hoặc một đoạn ghi âm."
-          }
-          back="/"
-        />
-        {user ? <Composer user={user} placement={placement} /> : <SignIn />}
-      </div>
-    );
-  }
-  if (route.view === "missing" || route.view === "detail")
-    return (
-      <div className="social-slice">
-        <Heading title="Không tìm thấy trang" back="/" />
-      </div>
-    );
-  const view = route.view;
-  const { title, description } = listing[view];
+function DetailScreen({ postId, user }: { postId: string; user: User | null }) {
   return (
-    <div className="social-slice" key={key}>
-      <Heading
-        title={title}
-        text={view === "home" && !user ? "Bài viết công khai mới từ cộng đồng." : description}
-        actions={
-          view === "home" && user ? (
-            <a href={composePath({})} className="button">
-              <Icon name="pen" /> Viết bài mới
-            </a>
-          ) : undefined
-        }
-      />
-      {(view === "search" || view === "explore") && <SearchForm route={route} />}
-      {view === "search" && route.endpoint && (
-        <h2 className="social-results">Kết quả cho “{route.q}”</h2>
-      )}
-      {route.requiresUser && !user ? (
-        <SignIn />
-      ) : route.endpoint ? (
-        <PostListing endpoint={route.endpoint} user={user} view={view} />
-      ) : (
-        <Message title={route.q ? "Từ khóa chưa hợp lệ" : "Tìm bài viết trong cộng đồng"}>
-          {route.q
-            ? "Nhập từ 2 đến 100 ký tự để tìm bài viết."
-            : "Nhập ít nhất 2 ký tự để bắt đầu."}
-        </Message>
-      )}
+    <div className="social-slice">
+      <PostDetail id={postId} user={user} />
     </div>
   );
+}
+
+function ComposeScreen({
+  route,
+  user,
+  routeKey,
+}: {
+  route: SocialRoute;
+  user: User | null;
+  routeKey: string;
+}) {
+  const placement = route.placement ?? {};
+  const title = placement.parentId
+    ? "Viết lời trả lời"
+    : placement.quotedPostId
+      ? "Trích dẫn bài viết"
+      : "Viết bài mới";
+  const text = placement.parentId
+    ? "Tiếp nối cuộc trò chuyện."
+    : placement.quotedPostId
+      ? "Chia sẻ bài viết và thêm góc nhìn của bạn."
+      : "Chia sẻ suy nghĩ, hình ảnh hoặc một đoạn ghi âm.";
+  return (
+    <div className="social-slice" key={routeKey}>
+      <Heading title={title} text={text} back="/" />
+      {user ? <Composer user={user} placement={placement} /> : <SignIn />}
+    </div>
+  );
+}
+
+function MissingScreen() {
+  return (
+    <div className="social-slice">
+      <Heading title="Không tìm thấy trang" back="/" />
+    </div>
+  );
+}
+
+function ListingBody({
+  route,
+  user,
+}: {
+  route: SocialRoute & { view: ListingView };
+  user: User | null;
+}) {
+  if (route.requiresUser && !user) return <SignIn />;
+  if (route.endpoint)
+    return <PostListing endpoint={route.endpoint} user={user} view={route.view} />;
+  return (
+    <Message title={route.q ? "Từ khóa chưa hợp lệ" : "Tìm bài viết trong cộng đồng"}>
+      {route.q ? "Nhập từ 2 đến 100 ký tự để tìm bài viết." : "Nhập ít nhất 2 ký tự để bắt đầu."}
+    </Message>
+  );
+}
+
+function ListingScreen({
+  route,
+  user,
+  routeKey,
+}: {
+  route: SocialRoute & { view: ListingView };
+  user: User | null;
+  routeKey: string;
+}) {
+  const view = route.view;
+  const { title, description } = listing[view];
+  const endpoint = route.endpoint;
+  const heading = view === "home" && !user ? "Bài viết công khai mới từ cộng đồng." : description;
+  const headingActions = view === "home" && user && (
+    <Button asChild className="button">
+      <a href={composePath({})}>
+        <Icon name="pen" /> Viết bài mới
+      </a>
+    </Button>
+  );
+  return (
+    <div className="social-slice" key={routeKey}>
+      <Heading title={title} text={heading} actions={headingActions} />
+      {(view === "search" || view === "explore") && <SearchForm route={route} />}
+      {view === "search" && endpoint && <h2 className="social-results">Kết quả cho “{route.q}”</h2>}
+      <ListingBody route={route} user={user} />
+    </div>
+  );
+}
+
+export function Social({ path, user }: { path: string; user: User | null }) {
+  const route = resolveSocial(path, Boolean(user));
+  const routeKey = `${path}\n${user?.id ?? ""}`;
+  if (route.view === "detail" && route.postId)
+    return <DetailScreen key={routeKey} postId={route.postId} user={user} />;
+  if (route.view === "compose")
+    return <ComposeScreen route={route} user={user} routeKey={routeKey} />;
+  if (!isListingRoute(route)) return <MissingScreen />;
+  return <ListingScreen route={route} user={user} routeKey={routeKey} />;
 }
 
 function TimelineRows({
@@ -578,20 +636,20 @@ export function UserTimeline({
     <section className="social-slice social-embedded" aria-label={`Bài viết của @${username}`}>
       {/* biome-ignore lint/a11y/useSemanticElements: This group contains filter buttons rather than form fields. */}
       <div className="social-filters" role="group" aria-label="Loại bài viết">
-        <button
+        <Button
           type="button"
           aria-pressed={!replies}
           onClick={() => setTab({ username, replies: false })}
         >
           Bài viết
-        </button>
-        <button
+        </Button>
+        <Button
           type="button"
           aria-pressed={Boolean(replies)}
           onClick={() => setTab({ username, replies: true })}
         >
           Trả lời
-        </button>
+        </Button>
       </div>
       <TimelineRows
         key={`${endpoint}\n${user?.id ?? ""}\n${revision}`}

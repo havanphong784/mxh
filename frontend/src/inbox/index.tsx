@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { Button } from "../components/ui/button";
 import type { User } from "../session";
 import { Compose } from "./compose";
 import { readConversations, startDirect, threadHref, unreadCount } from "./data";
@@ -17,9 +18,9 @@ export function Inbox({ path, user }: { path: string; user: User | null }) {
           <h1 id="mx-inbox-title">Hộp thư</h1>
         </header>
         <Status text="Hãy đăng nhập để xem tin nhắn và thông báo." />
-        <a className="button button-primary" href="/login">
-          Đăng nhập
-        </a>
+        <Button asChild className="button button-primary">
+          <a href="/login">Đăng nhập</a>
+        </Button>
       </section>
     );
   return <SignedInInbox key={user.id} path={path} userId={user.id} />;
@@ -32,8 +33,8 @@ function SignedInInbox({ path, userId }: { path: string; userId: string }) {
   const route = inboxRoute(path);
   const threadId = route.kind === "thread" ? route.id : undefined;
   const { revisions, invalidate } = useInboxRevisions(threadId);
-  const messages = useResource(loadMessageCount, revisions.counts);
-  const notices = useResource(loadNoticeCount, revisions.counts);
+  const messages = useResource(loadMessageCount, revisions.counts, ["unread-messages", userId]);
+  const notices = useResource(loadNoticeCount, revisions.counts, ["unread-notices", userId]);
   const onThreadActivity = useCallback(
     () => invalidate({ messages: true, counts: true }),
     [invalidate],
@@ -48,7 +49,7 @@ function SignedInInbox({ path, userId }: { path: string; userId: string }) {
     <section className="mx-inbox" lang="vi" aria-labelledby="mx-inbox-title">
       <header className="mx-inbox-title">
         <h1 id="mx-inbox-title">Hộp thư</h1>
-        <button
+        <Button
           className="button"
           type="button"
           onClick={() =>
@@ -61,7 +62,7 @@ function SignedInInbox({ path, userId }: { path: string; userId: string }) {
           }
         >
           Làm mới
-        </button>
+        </Button>
       </header>
       <nav className="mx-inbox-nav" aria-label="Hộp thư">
         <a href="/messages" aria-current={!isNotices ? "page" : undefined}>
@@ -137,9 +138,11 @@ function ConversationList({
     <section className="mx-inbox-panel mx-inbox-list-panel" aria-labelledby="mx-inbox-list-title">
       <header className="mx-inbox-panel-head">
         <h2 id="mx-inbox-list-title">Trò chuyện</h2>
-        <a href="/messages?new=1" className="button button-primary">
-          <Icon name="write" /> Soạn tin
-        </a>
+        <Button asChild className="button button-primary">
+          <a href="/messages?new=1">
+            <Icon name="write" /> Soạn tin
+          </a>
+        </Button>
       </header>
       {!items && !conversations.failure && <Status text="Đang tải cuộc trò chuyện…" />}
       {items?.length === 0 && <Status text="Chưa có cuộc trò chuyện. Chọn Soạn tin để bắt đầu." />}
@@ -208,9 +211,11 @@ function DirectStart({ target, userId }: { target: string; userId: string }) {
   return (
     <section className="mx-inbox-panel" aria-labelledby="mx-inbox-direct-title">
       <header className="mx-inbox-panel-head">
-        <a className="button mx-inbox-back" href="/messages" aria-label="Về danh sách trò chuyện">
-          <Icon name="back" />
-        </a>
+        <Button asChild className="button mx-inbox-back">
+          <a href="/messages" aria-label="Về danh sách trò chuyện">
+            <Icon name="back" />
+          </a>
+        </Button>
         <h2 id="mx-inbox-direct-title">Tin nhắn mới</h2>
       </header>
       {self ? (
@@ -232,9 +237,9 @@ function DirectStart({ target, userId }: { target: string; userId: string }) {
             Đi đến cuộc trò chuyện
           </a>
         )}
-        <a className="button" href="/messages?new=1">
-          Chọn người nhận khác
-        </a>
+        <Button asChild className="button">
+          <a href="/messages?new=1">Chọn người nhận khác</a>
+        </Button>
       </div>
     </section>
   );

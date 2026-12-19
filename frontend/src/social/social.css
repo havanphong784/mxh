@@ -692,7 +692,7 @@
   opacity: 0;
   cursor: inherit;
 }
-.social-slice .social-visibility select {
+.social-slice .social-visibility :is(select, .social-visibility-select) {
   display: block;
   min-height: 2.65rem;
   color: var(--ink);
@@ -822,7 +822,7 @@
 }
 .social-slice .social-compose-text textarea,
 .social-slice .social-edit textarea,
-.social-slice .social-visibility select {
+.social-slice .social-visibility :is(select, .social-visibility-select) {
   border-radius: var(--radius-input);
   border-color: var(--color-muted);
   background: var(--color-paper);

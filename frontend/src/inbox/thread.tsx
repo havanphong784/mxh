@@ -1,15 +1,180 @@
 import type { FormEvent } from "react";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { Button } from "../components/ui/button";
+import { Input } from "../components/ui/input";
+import { Textarea } from "../components/ui/textarea";
 import { LinkedText, LinkPreview } from "../links/preview";
+import type { Conversation, Message } from "./data";
 import { markThreadRead, readConversation, readThread, sendMessage } from "./data";
 import type { MessageMediaInput } from "./media";
-import { MessageMedia } from "./message-media";
+import { MessageAttachmentPreview, MessageMedia } from "./message-media";
 import type { MessageDraft } from "./model";
 import { mergeById, messageDraft } from "./model";
 import { Avatar, Icon, Pager, Status, Time } from "./ui";
 import { usePages, useResource, useWrite } from "./use-inbox";
 import { useMessageMedia } from "./use-message-media";
 import { useTyping } from "./use-typing";
+
+type Peer = Conversation["participant"];
+type MessageAttachments = ReturnType<typeof useMessageMedia>;
+
+function ThreadHeader({ peer, isPeerTyping }: { peer?: Peer; isPeerTyping: boolean }) {
+  return (
+    <header className="mx-inbox-panel-head mx-inbox-thread-head">
+      <Button asChild className="button mx-inbox-back">
+        <a href="/messages" aria-label="Về danh sách trò chuyện">
+          <Icon name="back" />
+        </a>
+      </Button>
+      {peer && <Avatar person={peer} />}
+      <div className="mx-inbox-person">
+        <h2>{peer?.displayName || peer?.username || "Cuộc trò chuyện"}</h2>
+        {peer && (
+          <p className="mx-inbox-typing" aria-live="polite">
+            {isPeerTyping ? `${peer.displayName || peer.username} đang nhập…` : `@${peer.username}`}
+          </p>
+        )}
+      </div>
+    </header>
+  );
+}
+
+function ThreadMessages({
+  messages,
+  userId,
+  peer,
+}: {
+  messages: Message[];
+  userId: string;
+  peer?: Peer;
+}) {
+  return (
+    <ol className="mx-inbox-bubbles" aria-label="Tin nhắn">
+      {messages.map((message) => (
+        <li key={message.id} className={message.senderId === userId ? "is-mine" : ""}>
+          <span className="mx-inbox-sr">
+            {message.senderId === userId ? "Bạn: " : `${peer?.displayName || "Người nhận"}: `}
+          </span>
+          <p>
+            {message.deletedAt || message.body === null ? (
+              <em>Tin nhắn đã xóa</em>
+            ) : (
+              <LinkedText text={message.body} />
+            )}
+          </p>
+          {!message.deletedAt && <LinkPreview text={message.body ?? ""} />}
+          {!message.deletedAt && <MessageMedia items={message.media ?? []} />}
+          <Time value={message.createdAt} />
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+function ThreadReplyForm({
+  draft,
+  setDraft,
+  typing,
+  attachments,
+  sending,
+  sendFailed,
+  sendError,
+  submit,
+  onDraftChange,
+}: {
+  draft: string;
+  setDraft: (value: string) => void;
+  typing: ReturnType<typeof useTyping>;
+  attachments: MessageAttachments;
+  sending: boolean;
+  sendFailed: boolean;
+  sendError: string;
+  submit: (event: FormEvent<HTMLFormElement>) => void;
+  onDraftChange: () => void;
+}) {
+  return (
+    <form className="mx-inbox-form mx-inbox-reply" onSubmit={submit}>
+      <div className="mx-message-attachments">
+        {attachments.items.map((item, index) => (
+          <div key={item.id}>
+            <MessageAttachmentPreview file={item.file} alt={`Ảnh chờ gửi ${index + 1}`} />
+            <Button
+              className="button"
+              type="button"
+              aria-label={`Bỏ ảnh ${index + 1}`}
+              disabled={sending}
+              onClick={() => attachments.remove(item.id)}
+            >
+              ×
+            </Button>
+            {item.state === "uploading" && (
+              <progress max={100} value={item.progress} aria-label={`Đang tải ảnh ${index + 1}`} />
+            )}
+            {item.state === "ready" && <span>Đã tải lên</span>}
+            {item.state === "error" && (
+              <Button
+                className="button"
+                type="button"
+                disabled={sending || attachments.busy}
+                onClick={() => void attachments.retry(item.id)}
+              >
+                Thử lại ảnh {index + 1}
+              </Button>
+            )}
+          </div>
+        ))}
+      </div>
+      <label className="mx-message-picker" htmlFor="mx-message-attachments">
+        Thêm ảnh
+        <Input
+          id="mx-message-attachments"
+          aria-label="Thêm ảnh"
+          type="file"
+          multiple
+          accept="image/jpeg,image/png,image/webp,image/gif"
+          disabled={sending || attachments.busy || attachments.items.length >= 5}
+          onChange={(event) => {
+            attachments.add(Array.from(event.target.files ?? []));
+            event.target.value = "";
+          }}
+        />
+      </label>
+      {attachments.error && (
+        <p role="alert" className="mx-inbox-error">
+          {attachments.error}
+        </p>
+      )}
+      <LinkPreview text={draft} />
+      <label htmlFor="mx-inbox-draft">Tin nhắn</label>
+      <Textarea
+        id="mx-inbox-draft"
+        placeholder="Viết tin nhắn…"
+        rows={2}
+        maxLength={2000}
+        value={draft}
+        readOnly={sending}
+        onChange={(event) => {
+          setDraft(event.target.value);
+          typing.changed(event.target.value);
+          onDraftChange();
+        }}
+      />
+      <Button
+        type="submit"
+        className="button button-primary"
+        disabled={sending || attachments.busy || (!draft.trim() && !attachments.items.length)}
+      >
+        <Icon name="send" /> {sending ? "Đang gửi…" : "Gửi"}
+      </Button>
+      {sendFailed && (
+        <p className="mx-inbox-error" role="alert">
+          Không thể gửi tin nhắn. {sendError && `${sendError} `}Nội dung và ảnh vẫn được giữ; hãy
+          thử gửi lại.
+        </p>
+      )}
+    </form>
+  );
+}
 
 export function Thread({
   id,
@@ -28,7 +193,7 @@ export function Thread({
   );
   const loadConversation = useCallback((signal: AbortSignal) => readConversation(id, signal), [id]);
   const history = usePages(load, revision, true);
-  const conversation = useResource(loadConversation, revision);
+  const conversation = useResource(loadConversation, revision, ["conversation", userId, id]);
   const draftKey = `mxh:draft:message:${userId}:${id}`;
   const [draft, setDraft] = useState(() => {
     try {
@@ -216,22 +381,7 @@ export function Thread({
 
   return (
     <section className="mx-inbox-panel mx-inbox-thread" aria-label="Cuộc trò chuyện">
-      <header className="mx-inbox-panel-head mx-inbox-thread-head">
-        <a className="button mx-inbox-back" href="/messages" aria-label="Về danh sách trò chuyện">
-          <Icon name="back" />
-        </a>
-        {peer && <Avatar person={peer} />}
-        <div className="mx-inbox-person">
-          <h2>{peer?.displayName || peer?.username || "Cuộc trò chuyện"}</h2>
-          {peer && (
-            <p className="mx-inbox-typing" aria-live="polite">
-              {typing.isPeerTyping
-                ? `${peer.displayName || peer.username} đang nhập…`
-                : `@${peer.username}`}
-            </p>
-          )}
-        </div>
-      </header>
+      <ThreadHeader peer={peer} isPeerTyping={typing.isPeerTyping} />
       {conversation.failed && (
         <Status text="Không thể tải thông tin cuộc trò chuyện." retry={conversation.reload} />
       )}
@@ -254,30 +404,12 @@ export function Thread({
         {!messages && !history.failure && <Status text="Đang tải tin nhắn…" />}
         {messages?.length === 0 && <Status text="Chưa có tin nhắn. Hãy gửi lời chào!" />}
         {messages && messages.length > 0 && (
-          <ol className="mx-inbox-bubbles" aria-label="Tin nhắn">
-            {messages.map((message) => (
-              <li key={message.id} className={message.senderId === userId ? "is-mine" : ""}>
-                <span className="mx-inbox-sr">
-                  {message.senderId === userId ? "Bạn: " : `${peer?.displayName || "Người nhận"}: `}
-                </span>
-                <p>
-                  {message.deletedAt || message.body === null ? (
-                    <em>Tin nhắn đã xóa</em>
-                  ) : (
-                    <LinkedText text={message.body} />
-                  )}
-                </p>
-                {!message.deletedAt && <LinkPreview text={message.body ?? ""} />}
-                {!message.deletedAt && <MessageMedia items={message.media ?? []} />}
-                <Time value={message.createdAt} />
-              </li>
-            ))}
-          </ol>
+          <ThreadMessages messages={messages} userId={userId} peer={peer} />
         )}
       </div>
       {!atEnd && (
         <div className="mx-inbox-pager">
-          <button
+          <Button
             className="button"
             type="button"
             onClick={() => {
@@ -286,96 +418,24 @@ export function Thread({
             }}
           >
             Đến tin nhắn mới nhất
-          </button>
+          </Button>
         </div>
       )}
       {readFailed && (
         <Status text="Không thể đánh dấu đã đọc." retry={() => setReadFailed(false)} />
       )}
       {history.page && peer && (
-        <form className="mx-inbox-form mx-inbox-reply" onSubmit={submit}>
-          <div className="mx-message-attachments">
-            {attachments.items.map((item, index) => (
-              <div key={item.id}>
-                <img src={item.preview} alt={`Ảnh chờ gửi ${index + 1}`} />
-                <button
-                  className="button"
-                  type="button"
-                  aria-label={`Bỏ ảnh ${index + 1}`}
-                  disabled={sending}
-                  onClick={() => attachments.remove(item.id)}
-                >
-                  ×
-                </button>
-                {item.state === "uploading" && (
-                  <progress
-                    max={100}
-                    value={item.progress}
-                    aria-label={`Đang tải ảnh ${index + 1}`}
-                  />
-                )}
-                {item.state === "ready" && <span>Đã tải lên</span>}
-                {item.state === "error" && (
-                  <button
-                    className="button"
-                    type="button"
-                    disabled={sending || attachments.busy}
-                    onClick={() => void attachments.retry(item.id)}
-                  >
-                    Thử lại ảnh {index + 1}
-                  </button>
-                )}
-              </div>
-            ))}
-          </div>
-          <label className="mx-message-picker">
-            Thêm ảnh
-            <input
-              aria-label="Thêm ảnh"
-              type="file"
-              multiple
-              accept="image/jpeg,image/png,image/webp,image/gif"
-              disabled={sending || attachments.busy || attachments.items.length >= 5}
-              onChange={(event) => {
-                attachments.add(Array.from(event.target.files ?? []));
-                event.target.value = "";
-              }}
-            />
-          </label>
-          {attachments.error && (
-            <p role="alert" className="mx-inbox-error">
-              {attachments.error}
-            </p>
-          )}
-          <LinkPreview text={draft} />
-          <label htmlFor="mx-inbox-draft">Tin nhắn</label>
-          <textarea
-            id="mx-inbox-draft"
-            placeholder="Viết tin nhắn…"
-            rows={2}
-            maxLength={2000}
-            value={draft}
-            readOnly={sending}
-            onChange={(event) => {
-              setDraft(event.target.value);
-              typing.changed(event.target.value);
-              setSendFailed(false);
-            }}
-          />
-          <button
-            type="submit"
-            className="button button-primary"
-            disabled={sending || attachments.busy || (!draft.trim() && !attachments.items.length)}
-          >
-            <Icon name="send" /> {sending ? "Đang gửi…" : "Gửi"}
-          </button>
-          {sendFailed && (
-            <p className="mx-inbox-error" role="alert">
-              Không thể gửi tin nhắn. {sendError && `${sendError} `}Nội dung và ảnh vẫn được giữ;
-              hãy thử gửi lại.
-            </p>
-          )}
-        </form>
+        <ThreadReplyForm
+          draft={draft}
+          setDraft={setDraft}
+          typing={typing}
+          attachments={attachments}
+          sending={sending}
+          sendFailed={sendFailed}
+          sendError={sendError}
+          submit={submit}
+          onDraftChange={() => setSendFailed(false)}
+        />
       )}
     </section>
   );

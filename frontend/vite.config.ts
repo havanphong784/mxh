@@ -1,3 +1,5 @@
+import { fileURLToPath, URL } from "node:url";
+import tailwindcss from "@tailwindcss/vite";
 import { defineConfig, loadEnv } from "vite";
 
 export default defineConfig(({ mode }) => {
@@ -8,6 +10,12 @@ export default defineConfig(({ mode }) => {
     "/socket.io": { target, changeOrigin: true, ws: true },
   };
   return {
+    plugins: [tailwindcss()],
+    resolve: {
+      alias: {
+        "@": fileURLToPath(new URL("./src", import.meta.url)),
+      },
+    },
     server: { host: "localhost", port: 3000, strictPort: true, proxy },
     preview: { host: "localhost", port: 3000, strictPort: true, proxy },
   };

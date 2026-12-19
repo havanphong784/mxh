@@ -1,5 +1,8 @@
 import type { FormEvent } from "react";
 import { useEffect, useRef, useState } from "react";
+import { Button } from "../components/ui/button";
+import { Input } from "../components/ui/input";
+import { Textarea } from "../components/ui/textarea";
 import type { User } from "../session";
 import type { createPeopleClient, ImageFolder, ImageReference, PrivateProfile } from "./contracts";
 import { passwordProblem, profileHref, profilePatch, updatedViewer } from "./contracts";
@@ -65,7 +68,7 @@ function ImageField({
           {src && <img src={src} alt="" />}
         </div>
       )}
-      <input
+      <Input
         id={`people-${folder}`}
         type="file"
         accept="image/*"
@@ -86,18 +89,18 @@ function ImageField({
       )}
       <div className="people-image-actions">
         {(src || file) && (
-          <button
+          <Button
             className="people-text-button"
             type="button"
             onClick={() => reset(original ? null : undefined)}
           >
             Xóa {avatar ? "ảnh đại diện" : "ảnh bìa"}
-          </button>
+          </Button>
         )}
         {value !== undefined && (
-          <button className="people-text-button" type="button" onClick={() => reset(undefined)}>
+          <Button className="people-text-button" type="button" onClick={() => reset(undefined)}>
             Hoàn tác thay đổi
-          </button>
+          </Button>
         )}
       </div>
     </div>
@@ -187,7 +190,7 @@ function ProfileForm({
       <fieldset className="people-fields" disabled={busy}>
         <div className="people-field">
           <label htmlFor="people-name">Tên hiển thị</label>
-          <input
+          <Input
             id="people-name"
             autoComplete="nickname"
             value={displayName}
@@ -201,7 +204,7 @@ function ProfileForm({
         </div>
         <div className="people-field">
           <label htmlFor="people-bio">Tiểu sử</label>
-          <textarea
+          <Textarea
             id="people-bio"
             rows={3}
             value={bio}
@@ -238,9 +241,9 @@ function ProfileForm({
             }}
           />
         </div>
-        <button className="button button-primary" type="submit">
+        <Button className="button button-primary" type="submit">
           Lưu hồ sơ
-        </button>
+        </Button>
       </fieldset>
       <Notice feedback={feedback} />
     </form>
@@ -290,7 +293,7 @@ function PasswordForm({ client, blocked }: { client: Client; blocked: boolean })
       <fieldset className="people-fields" disabled={busy || blocked}>
         <div className="people-field">
           <label htmlFor="people-password-old">Mật khẩu hiện tại</label>
-          <input
+          <Input
             id="people-password-old"
             type="password"
             autoComplete="current-password"
@@ -301,7 +304,7 @@ function PasswordForm({ client, blocked }: { client: Client; blocked: boolean })
         </div>
         <div className="people-field">
           <label htmlFor="people-password-new">Mật khẩu mới</label>
-          <input
+          <Input
             id="people-password-new"
             type="password"
             autoComplete="new-password"
@@ -318,7 +321,7 @@ function PasswordForm({ client, blocked }: { client: Client; blocked: boolean })
         </div>
         <div className="people-field">
           <label htmlFor="people-password-confirm">Nhập lại mật khẩu mới</label>
-          <input
+          <Input
             id="people-password-confirm"
             type="password"
             autoComplete="new-password"
@@ -328,17 +331,18 @@ function PasswordForm({ client, blocked }: { client: Client; blocked: boolean })
             onChange={(event) => setConfirm(event.target.value)}
           />
         </div>
-        <label className="people-check">
-          <input
+        <label className="people-check" htmlFor="people-logout-others">
+          <Input
+            id="people-logout-others"
             type="checkbox"
             checked={logoutOthers}
             onChange={(event) => setLogoutOthers(event.target.checked)}
           />
           Đăng xuất trên các thiết bị khác
         </label>
-        <button className="button button-primary" type="submit">
+        <Button className="button button-primary" type="submit">
           Đổi mật khẩu
-        </button>
+        </Button>
       </fieldset>
       <Notice feedback={feedback} />
     </form>
@@ -354,7 +358,12 @@ export function Settings({
   user: User;
   onUser: (user: User | null) => void;
 }) {
-  const { value: profile, error, setValue, reload } = useResource(client.settings);
+  const {
+    value: profile,
+    error,
+    setValue,
+    reload,
+  } = useResource(client.settings, ["settings", user.id]);
   const [saving, setSaving] = useState(false);
   const [logoutBusy, setLogoutBusy] = useState(false);
   const [feedback, setFeedback] = useState<Feedback>({});
@@ -436,14 +445,14 @@ export function Settings({
       <section className="people-setting-section" aria-labelledby="people-session-title">
         <h2 id="people-session-title">Phiên đăng nhập</h2>
         <p className="people-handle">Kết thúc phiên đăng nhập trên thiết bị này.</p>
-        <button
+        <Button
           className="button"
           type="button"
           disabled={saving || logoutBusy}
           onClick={() => void logout()}
         >
           Đăng xuất
-        </button>
+        </Button>
         <Notice feedback={feedback} />
       </section>
     </div>

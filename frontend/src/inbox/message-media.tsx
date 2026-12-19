@@ -1,5 +1,16 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { Button } from "../components/ui/button";
 import type { MessageMedia as Media } from "./data";
+
+export function MessageAttachmentPreview({ file, alt }: { file: File; alt: string }) {
+  const [url, setUrl] = useState<string>();
+  useEffect(() => {
+    const preview = URL.createObjectURL(file);
+    setUrl(preview);
+    return () => URL.revokeObjectURL(preview);
+  }, [file]);
+  return url ? <img src={url} alt={alt} /> : null;
+}
 
 export function MessageMedia({ items }: { items: Media[] }) {
   const [selected, setSelected] = useState<number | null>(null);
@@ -8,19 +19,46 @@ export function MessageMedia({ items }: { items: Media[] }) {
   useEffect(() => {
     if (selected !== null && !dialog.current?.open) dialog.current?.showModal();
   }, [selected]);
-  if (!items.length) return null;
-  const close = () => {
+  const close = useCallback(() => {
     dialog.current?.close();
     setSelected(null);
     opener.current?.focus();
-  };
+  }, []);
+  useEffect(() => {
+    const element = dialog.current;
+    if (!element) return;
+    const closeBackdrop = (event: MouseEvent) => {
+      if (event.target === element) close();
+    };
+    const closeOnCancel = (event: Event) => {
+      event.preventDefault();
+      close();
+    };
+    const moveOnArrow = (event: KeyboardEvent) => {
+      if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+      event.preventDefault();
+      setSelected((value) => {
+        const direction = event.key === "ArrowRight" ? 1 : -1;
+        return ((value ?? 0) + direction + items.length) % items.length;
+      });
+    };
+    element.addEventListener("click", closeBackdrop);
+    element.addEventListener("cancel", closeOnCancel);
+    element.addEventListener("keydown", moveOnArrow);
+    return () => {
+      element.removeEventListener("click", closeBackdrop);
+      element.removeEventListener("cancel", closeOnCancel);
+      element.removeEventListener("keydown", moveOnArrow);
+    };
+  }, [close, items.length]);
   const move = (direction: number) =>
     setSelected((value) => ((value ?? 0) + direction + items.length) % items.length);
+  if (!items.length) return null;
   return (
     <>
       <div className="mx-message-images">
         {items.map((item, index) => (
-          <button
+          <Button
             type="button"
             key={item.id}
             aria-label={`Xem ảnh ${index + 1}`}
@@ -39,58 +77,36 @@ export function MessageMedia({ items }: { items: Media[] }) {
                 event.currentTarget.alt = "Không tải được ảnh";
               }}
             />
-          </button>
+          </Button>
         ))}
       </div>
-      <dialog
-        ref={dialog}
-        className="mx-image-viewer"
-        aria-label="Xem ảnh"
-        onCancel={(event) => {
-          event.preventDefault();
-          close();
-        }}
-        onClick={(event) => {
-          if (event.target === event.currentTarget) close();
-        }}
-        onKeyDown={(event) => {
-          if (event.key === "ArrowRight") {
-            event.preventDefault();
-            move(1);
-          }
-          if (event.key === "ArrowLeft") {
-            event.preventDefault();
-            move(-1);
-          }
-        }}
-      >
+      <dialog ref={dialog} className="mx-image-viewer" aria-label="Xem ảnh">
         {selected !== null && (
           <div className="mx-image-viewer-content">
-            {/* biome-ignore lint/a11y/noAutofocus: Opening the modal moves focus to its close action; closing restores the image button. */}
-            <button type="button" className="button" onClick={close} autoFocus>
+            <Button type="button" className="button" onClick={close} autoFocus>
               Đóng ảnh
-            </button>
+            </Button>
             <img src={items[selected].url} alt={`Ảnh ${selected + 1}`} />
             <div className="mx-image-controls">
-              <button
+              <Button
                 className="button"
                 type="button"
                 disabled={items.length < 2}
                 onClick={() => move(-1)}
               >
                 Ảnh trước
-              </button>
+              </Button>
               <span>
                 {selected + 1} / {items.length}
               </span>
-              <button
+              <Button
                 className="button"
                 type="button"
                 disabled={items.length < 2}
                 onClick={() => move(1)}
               >
                 Ảnh sau
-              </button>
+              </Button>
             </div>
           </div>
         )}

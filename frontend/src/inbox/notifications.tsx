@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Button } from "../components/ui/button";
 import type { Notice } from "./data";
 import { markAllNoticesRead, markNoticeRead, readNotices } from "./data";
 import { Avatar, Icon, Pager, Status, Time } from "./ui";
@@ -64,14 +65,14 @@ export function Notifications({
     <section className="mx-inbox-panel mx-inbox-notices" aria-labelledby="mx-inbox-notice-title">
       <header className="mx-inbox-panel-head">
         <h2 id="mx-inbox-notice-title">Hoạt động</h2>
-        <button
+        <Button
           type="button"
           className="button"
           onClick={() => mark()}
           disabled={pending || !(count || items?.some((item) => !item.isRead))}
         >
           <Icon name="check" /> Đọc tất cả
-        </button>
+        </Button>
       </header>
       <span className="mx-inbox-sr" role="status">
         {announcement}
@@ -105,7 +106,7 @@ export function Notifications({
                 <Time value={notice.createdAt} />
               </div>
               {!notice.isRead && (
-                <button
+                <Button
                   type="button"
                   className="button mx-inbox-mark"
                   onClick={() => mark(notice.id)}
@@ -113,7 +114,7 @@ export function Notifications({
                   aria-label={`Đánh dấu thông báo từ ${notice.actor?.displayName || notice.actor?.username || "một người dùng"} là đã đọc`}
                 >
                   <Icon name="check" /> <span>Đánh dấu đã đọc</span>
-                </button>
+                </Button>
               )}
             </li>
           ))}

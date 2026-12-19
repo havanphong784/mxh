@@ -77,8 +77,7 @@ export async function checkAuth(browser, url) {
     if (path.includes("unread-count")) return route.fulfill({ json: { count: 0 } });
     return route.fulfill({ json: { items: [], nextCursor: null } });
   });
-  const first = await context.newPage();
-  const second = await context.newPage();
+  const [first, second] = await Promise.all([context.newPage(), context.newPage()]);
   // Keep the second tab on its login form while Alice uses the first tab.
   await second.route("**/api/v1/auth/me", (route) => route.fulfill({ status: 401, json: {} }));
   await second.route("**/api/v1/auth/refresh", (route) => route.fulfill({ status: 401, json: {} }));
@@ -121,9 +120,10 @@ export async function checkAuth(browser, url) {
     await first.getByRole("heading", { name: "Đăng nhập", exact: true }).waitFor();
     await waitFor(() => connected.size === 0);
     assert.equal(
-      await first.evaluate(
-        () => localStorage.getItem("accessToken") ?? sessionStorage.getItem("accessToken"),
-      ),
+      await first.evaluate(() => {
+        const getAccessToken = (storage) => storage.getItem("accessToken");
+        return getAccessToken(localStorage) ?? getAccessToken(sessionStorage);
+      }),
       null,
     );
     console.log("Browser auth: peer identity clears draft/shell/socket; logout clears both tabs");
