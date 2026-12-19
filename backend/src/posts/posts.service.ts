@@ -830,6 +830,21 @@ export class PostsService {
     };
   }
 
+  private deduplicateReposts<
+    T extends { id: string; repostOfId?: string | null; repostOf?: { isDeleted?: boolean } | null },
+  >(items: T[]): T[] {
+    const seen = new Set<string>();
+    const unique: T[] = [];
+    for (const item of items) {
+      const key =
+        item.repostOfId && item.repostOf && !item.repostOf.isDeleted ? item.repostOfId : item.id;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      unique.push(item);
+    }
+    return unique;
+  }
+
   async getFeed(userId: string, query: CursorPaginationDto) {
     await this.ensureActiveUser(userId);
 
@@ -844,7 +859,9 @@ export class PostsService {
     const hasNextPage = posts.length > limit;
     const pageCandidates = hasNextPage ? posts.slice(0, limit) : posts;
     const accessChecks = await this.canViewMany(pageCandidates, userId);
-    const items = pageCandidates.filter((_, index: number) => accessChecks[index]);
+    const items = this.deduplicateReposts(
+      pageCandidates.filter((_, index: number) => accessChecks[index]),
+    );
 
     const likedSet = new Set<string>();
     const repostedSet = new Set<string>();
@@ -887,7 +904,8 @@ export class PostsService {
     );
 
     const hasNextPage = posts.length > limit;
-    const items = hasNextPage ? posts.slice(0, limit) : posts;
+    const pageCandidates = hasNextPage ? posts.slice(0, limit) : posts;
+    const items = this.deduplicateReposts(pageCandidates);
 
     const likedSet = new Set<string>();
     const repostedSet = new Set<string>();
@@ -907,8 +925,8 @@ export class PostsService {
       bookmarks.forEach((b) => void bookmarkedSet.add(b.postId));
     }
 
-    const lastItem = items[items.length - 1];
-    const nextCursor = hasNextPage && lastItem ? this.encodeCursor(lastItem) : null;
+    const lastScannedPost = pageCandidates[pageCandidates.length - 1];
+    const nextCursor = hasNextPage && lastScannedPost ? this.encodeCursor(lastScannedPost) : null;
 
     return {
       items: items.map((post) =>
@@ -944,7 +962,8 @@ export class PostsService {
     );
 
     const hasNextPage = posts.length > limit;
-    const items = hasNextPage ? posts.slice(0, limit) : posts;
+    const pageCandidates = hasNextPage ? posts.slice(0, limit) : posts;
+    const items = this.deduplicateReposts(pageCandidates);
 
     const likedSet = new Set<string>();
     const repostedSet = new Set<string>();
@@ -964,8 +983,8 @@ export class PostsService {
       bookmarks.forEach((b) => void bookmarkedSet.add(b.postId));
     }
 
-    const lastItem = items[items.length - 1];
-    const nextCursor = hasNextPage && lastItem ? this.encodeCursor(lastItem) : null;
+    const lastScannedPost = pageCandidates[pageCandidates.length - 1];
+    const nextCursor = hasNextPage && lastScannedPost ? this.encodeCursor(lastScannedPost) : null;
 
     return {
       items: items.map((post) =>

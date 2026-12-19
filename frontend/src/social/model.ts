@@ -266,9 +266,21 @@ export function pagePath(endpoint: string, cursor: string | null) {
   return url.pathname + url.search;
 }
 
+export function canonicalPostKey(post: Post): string {
+  return isActive(post) && post.repostOfId && isActive(post.repostOf) ? post.repostOfId : post.id;
+}
+
 export function appendPage(old: Post[], incoming: Post[]): Post[] {
-  const seen = new Set(old.map(({ id }) => id));
-  return [...old, ...incoming.filter(({ id }) => !seen.has(id) && Boolean(seen.add(id)))];
+  const seen = new Set(old.map(canonicalPostKey));
+  return [
+    ...old,
+    ...incoming.filter((post) => {
+      const key = canonicalPostKey(post);
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    }),
+  ];
 }
 
 export function isActive(post?: Post | null): post is ActivePost {

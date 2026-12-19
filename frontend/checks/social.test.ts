@@ -3,6 +3,7 @@ import test from "node:test";
 import type { ActivePost, Media } from "../src/social/model.ts";
 import {
   appendPage,
+  canonicalPostKey,
   classifyMedia,
   composePayload,
   createRequest,
@@ -332,4 +333,33 @@ test("formatMediaDuration formats seconds cleanly and moveMediaItem reorders saf
   assert.deepEqual(moveMediaItem(["a", "b", "c"], 0, 2), ["b", "c", "a"]);
   assert.deepEqual(moveMediaItem(["a", "b", "c"], 2, 0), ["c", "a", "b"]);
   assert.deepEqual(moveMediaItem(["a", "b"], 0, 5), ["a", "b"]);
+});
+
+test("appendPage deduplicates repost wrappers against originals and duplicate reposts", () => {
+  const original = post("orig-1", { content: "Bài gốc" });
+  const repostA = post("rep-a", {
+    content: null,
+    repostOfId: original.id,
+    repostOf: original,
+  });
+  const repostB = post("rep-b", {
+    content: null,
+    repostOfId: original.id,
+    repostOf: original,
+  });
+  const unavailableWrapper = post("rep-broken", {
+    content: null,
+    repostOfId: original.id,
+    repostOf: null,
+  });
+  assert.equal(canonicalPostKey(repostA), original.id);
+  assert.equal(canonicalPostKey(unavailableWrapper), unavailableWrapper.id);
+  assert.deepEqual(
+    appendPage([repostA], [repostB, original, post("other")]).map((item) => item.id),
+    ["rep-a", "other"],
+  );
+  assert.deepEqual(
+    appendPage([unavailableWrapper], [original]).map((item) => item.id),
+    ["rep-broken", "orig-1"],
+  );
 });

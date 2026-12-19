@@ -3,7 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { api } from "../api";
 import { formatErrorMessage } from "../lib/errors";
 import type { Page, Post, PostChange, PostLikesPage, Toggle } from "./model";
-import { appendPage, isActive, mergePostChange, pagePath } from "./model";
+import { appendPage, canonicalPostKey, isActive, mergePostChange, pagePath } from "./model";
 
 export function readPostLikes(
   postId: string,
@@ -158,10 +158,14 @@ export function usePostPages(
       }));
     },
     prepend(post: Post) {
-      inserted.current = [post, ...inserted.current.filter((item) => item.id !== post.id)];
+      const key = canonicalPostKey(post);
+      inserted.current = [
+        post,
+        ...inserted.current.filter((item) => canonicalPostKey(item) !== key),
+      ];
       setPage((current) => ({
         ...current,
-        items: [post, ...current.items.filter((item) => item.id !== post.id)],
+        items: [post, ...current.items.filter((item) => canonicalPostKey(item) !== key)],
       }));
     },
   };

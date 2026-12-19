@@ -1990,3 +1990,67 @@ test("the same Cloudinary asset cannot be attached more than once", async () => 
     else process.env.CLOUDINARY_CLOUD_NAME = previousCloud;
   }
 });
+
+test("getExplore deduplicates repost wrappers and originals while advancing cursor", async () => {
+  const original = postFixture({
+    id: "orig-1",
+    authorId: "author-1",
+    author: activeAuthor("author-1"),
+    content: "Bài gốc",
+    visibility: "PUBLIC",
+    parentId: null,
+    rootId: null,
+    createdAt: new Date("2026-12-19T08:00:00Z"),
+  });
+  const repost1 = postFixture({
+    id: "rep-1",
+    authorId: "author-2",
+    author: activeAuthor("author-2"),
+    content: null,
+    visibility: "PUBLIC",
+    parentId: null,
+    rootId: null,
+    repostOfId: original.id,
+    repostOf: original,
+    createdAt: new Date("2026-12-19T10:00:00Z"),
+  });
+  const repost2 = postFixture({
+    id: "rep-2",
+    authorId: "author-3",
+    author: activeAuthor("author-3"),
+    content: null,
+    visibility: "PUBLIC",
+    parentId: null,
+    rootId: null,
+    repostOfId: original.id,
+    repostOf: original,
+    createdAt: new Date("2026-12-19T09:00:00Z"),
+  });
+  const overflow = postFixture({
+    id: "next-1",
+    authorId: "author-1",
+    author: activeAuthor("author-1"),
+    content: "Trang sau",
+    visibility: "PUBLIC",
+    parentId: null,
+    rootId: null,
+    createdAt: new Date("2026-12-19T07:00:00Z"),
+  });
+  const repo = {
+    listExplorePosts: async () => [repost1, repost2, original, overflow],
+    findViewerMarks: async () => ({ likes: [], reposts: [], bookmarks: [] }),
+  };
+  const service = new PostsService(
+    stub<NonNullable<ConstructorParameters<typeof PostsService>[0]>>(repo),
+    stub<NonNullable<ConstructorParameters<typeof PostsService>[1]>>({}),
+    stub<NonNullable<ConstructorParameters<typeof PostsService>[2]>>({}),
+    stub<NonNullable<ConstructorParameters<typeof PostsService>[3]>>({}),
+  );
+
+  const page = await service.getExplore({ limit: 3 });
+  assert.deepEqual(
+    page.items.map((item) => item.id),
+    ["rep-1"],
+  );
+  assert.ok(page.nextCursor);
+});
