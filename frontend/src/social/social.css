@@ -1069,3 +1069,44 @@
 .social-slice .social-post-action[aria-pressed="true"] svg {
   stroke-width: 1.75;
 }
+
+/* Segmented pill switcher for profile timeline tabs */
+.social-slice.social-embedded > .social-filters {
+  display: inline-flex;
+  align-items: center;
+  column-gap: 4px;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 0 var(--space-md);
+  padding: 4px;
+  border: 1px solid var(--pane-border-strong);
+  border-radius: var(--radius-pill);
+  background: var(--inset-bg);
+  box-shadow: var(--inset-shadow);
+}
+.social-slice.social-embedded > .social-filters > button {
+  min-height: 36px;
+  padding: 0 var(--space-md);
+  border: 1px solid transparent;
+  border-radius: var(--radius-pill);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--muted);
+  background: transparent;
+  gap: 6px;
+  white-space: nowrap;
+}
+.social-slice.social-embedded > .social-filters > button:hover {
+  background: var(--nav-hover-bg);
+  color: var(--color-ink);
+}
+.social-slice.social-embedded > .social-filters > button[aria-pressed="true"] {
+  background: var(--nav-active-bg);
+  border: 1px solid var(--pane-border);
+  box-shadow: var(--nav-active-shadow);
+  color: var(--color-ink);
+  font-weight: 600;
+}
+.social-slice.social-embedded > .social-filters > button[aria-pressed="true"] svg {
+  color: var(--color-accent);
+}

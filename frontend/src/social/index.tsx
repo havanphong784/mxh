@@ -641,14 +641,16 @@ export function UserTimeline({
           aria-pressed={!replies}
           onClick={() => setTab({ username, replies: false })}
         >
-          Bài viết
+          <Icon name="post" />
+          <span>Bài viết</span>
         </Button>
         <Button
           type="button"
           aria-pressed={Boolean(replies)}
           onClick={() => setTab({ username, replies: true })}
         >
-          Trả lời
+          <Icon name="reply" />
+          <span>Trả lời</span>
         </Button>
       </div>
       <TimelineRows

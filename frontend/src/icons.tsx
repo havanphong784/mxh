@@ -80,6 +80,18 @@ const outlines: Record<string, ReactNode> = {
     </>
   ),
   check: <path d="m5 12 4 4L19 6" />,
+  calendar: (
+    <>
+      <rect x="3" y="5" width="18" height="16" rx="2.5" />
+      <path d="M16 3v4M8 3v4M3 10h18" />
+    </>
+  ),
+  link: (
+    <>
+      <path d="M10 13a5 5 0 0 0 7.07 0l2.83-2.83a5 5 0 0 0-7.07-7.07L11.5 4.43" />
+      <path d="M14 11a5 5 0 0 0-7.07 0L4.1 13.83a5 5 0 0 0 7.07 7.07l1.33-1.33" />
+    </>
+  ),
   refresh: (
     <>
       <path d="M20 11a8 8 0 1 0-2.3 5.7L20 14.5" />

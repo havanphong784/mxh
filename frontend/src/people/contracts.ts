@@ -22,6 +22,7 @@ export type Profile = Person &
     followersCount: number;
     followingCount: number;
     isFollowing: boolean;
+    createdAt?: string | null;
   };
 export type PrivateProfile = User & {
   avatarPublicId?: string | null;
