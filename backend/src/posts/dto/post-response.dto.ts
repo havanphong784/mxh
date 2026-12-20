@@ -4,7 +4,7 @@ import type { PostRecord } from "../post.types.js";
 /** Internal timestamp values retain their existing toJSON wire representation. */
 export type PostTimestamp = Temporal.Instant | Date | string;
 type PostAuthorState = { isActive: boolean; isEmailVerified: boolean };
-type RootState = { visibility: PostRecord["visibility"]; author?: PostAuthorState | null };
+type RootState = { visibility: PostRecord["visibility"]; author?: PostAuthorState };
 type ShareablePost = Pick<PostRecord, "rootId" | "isDeleted" | "visibility"> & {
   root?: RootState | null;
 };
