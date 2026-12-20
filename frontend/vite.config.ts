@@ -16,6 +16,31 @@ export default defineConfig(({ mode }) => {
         "@": fileURLToPath(new URL("./src", import.meta.url)),
       },
     },
+    build: {
+      rolldownOptions: {
+        output: {
+          codeSplitting: {
+            groups: [
+              {
+                name: "motion-vendor",
+                test: /[\\/]node_modules[\\/](motion|framer-motion|motion-dom|motion-utils)[\\/]/,
+                priority: 30,
+              },
+              {
+                name: "react-vendor",
+                test: /[\\/]node_modules[\\/](react|react-dom|react-router|react-router-dom|scheduler)[\\/]/,
+                priority: 20,
+              },
+              {
+                name: "data-vendor",
+                test: /[\\/]node_modules[\\/](@tanstack|socket\.io-client|engine\.io-client|zustand)[\\/]/,
+                priority: 15,
+              },
+            ],
+          },
+        },
+      },
+    },
     server: { host: "localhost", port: 3000, strictPort: true, proxy },
     preview: { host: "localhost", port: 3000, strictPort: true, proxy },
   };

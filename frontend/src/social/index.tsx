@@ -1,7 +1,10 @@
-import type { ReactNode } from "react";
+import { AnimatePresence } from "motion/react";
+import * as m from "motion/react-m";
+import type { CSSProperties, ReactNode } from "react";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "../components/ui/button";
 import { InfiniteScrollSentinel } from "../infinite-scroll";
+import { SPRING_TACTILE } from "../lib/motion";
 import { subscribeRealtime } from "../lib/realtime-bus";
 import {
   SearchHeader,
@@ -126,22 +129,42 @@ function PostRowsList({
   threaded?: boolean;
   freshIds?: ReadonlySet<string>;
 }) {
+  const [staggerIds] = useState<ReadonlyMap<string, number>>(() => {
+    const map = new Map<string, number>();
+    page.items.slice(0, 6).forEach((post, index) => {
+      map.set(post.id, index);
+    });
+    return map;
+  });
   return (
     <ul
       className="social-post-list"
       aria-label={threaded ? "Danh sách lời trả lời" : "Danh sách bài viết"}
     >
-      {page.items.map((post, index) => (
-        <li key={post.id} className={freshIds?.has(post.id) ? "fx-post-enter" : undefined}>
-          <PostCard
-            post={post}
-            user={user}
-            change={change}
-            threaded={threaded}
-            priority={index === 0}
-          />
-        </li>
-      ))}
+      {page.items.map((post, index) => {
+        const isFresh = Boolean(freshIds?.has(post.id));
+        const staggerIndex = !isFresh ? staggerIds.get(post.id) : undefined;
+        const className = isFresh
+          ? "fx-post-enter"
+          : staggerIndex !== undefined
+            ? "fx-post-stagger"
+            : undefined;
+        const style =
+          staggerIndex !== undefined
+            ? ({ "--stagger-index": staggerIndex } as CSSProperties)
+            : undefined;
+        return (
+          <li key={post.id} className={className} style={style}>
+            <PostCard
+              post={post}
+              user={user}
+              change={change}
+              threaded={threaded}
+              priority={index === 0}
+            />
+          </li>
+        );
+      })}
     </ul>
   );
 }
@@ -286,22 +309,31 @@ function PostListing({
             </a>
           </div>
         ))}
-      {latest && (
-        <div className="social-more">
-          <Button
-            type="button"
-            className="button"
-            onClick={() => {
-              const version = seenVersion.current;
-              void pages.reload().then((ok) => {
-                if (ok && version === seenVersion.current) setLatest(false);
-              });
-            }}
+      <AnimatePresence initial={false}>
+        {latest && (
+          <m.div
+            key="fresh-banner"
+            className="social-more social-fresh-banner"
+            initial={{ opacity: 0, y: -12, scale: 0.96 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -8, scale: 0.96 }}
+            transition={SPRING_TACTILE}
           >
-            Xem bài viết mới
-          </Button>
-        </div>
-      )}
+            <Button
+              type="button"
+              className="button"
+              onClick={() => {
+                const version = seenVersion.current;
+                void pages.reload().then((ok) => {
+                  if (ok && version === seenVersion.current) setLatest(false);
+                });
+              }}
+            >
+              Xem bài viết mới
+            </Button>
+          </m.div>
+        )}
+      </AnimatePresence>
       <PageRows
         pages={pages}
         user={user}
@@ -635,6 +667,14 @@ export function UserTimeline({
           aria-pressed={!replies}
           onClick={() => setTab({ username, replies: false })}
         >
+          {!replies && (
+            <m.span
+              layoutId={`profile-tab-pill-${username}`}
+              className="social-tab-pill"
+              aria-hidden="true"
+              transition={SPRING_TACTILE}
+            />
+          )}
           <Icon name="post" />
           <span>Bài viết</span>
         </Button>
@@ -643,6 +683,14 @@ export function UserTimeline({
           aria-pressed={Boolean(replies)}
           onClick={() => setTab({ username, replies: true })}
         >
+          {replies && (
+            <m.span
+              layoutId={`profile-tab-pill-${username}`}
+              className="social-tab-pill"
+              aria-hidden="true"
+              transition={SPRING_TACTILE}
+            />
+          )}
           <Icon name="reply" />
           <span>Trả lời</span>
         </Button>

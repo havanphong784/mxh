@@ -54,18 +54,46 @@ body::before {
 }
 body::after {
   z-index: -1;
-  background-image:
-    radial-gradient(
-      460px circle at var(--mx-s, -999px) var(--my-s, -999px),
-      var(--pointer-stage-glow),
-      transparent 66%
-    ),
-    radial-gradient(
-      260px circle at var(--mx, -999px) var(--my, -999px),
-      var(--pointer-stage-glow-2),
-      transparent 64%
-    ),
-    var(--stage-vignette);
+  background-image: var(--stage-vignette);
+}
+.pointer-aura {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  contain: strict;
+}
+.pointer-aura-orb {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border-radius: 50%;
+  opacity: 0;
+  transform: translate3d(-999px, -999px, 0);
+  transition: opacity 280ms var(--ease-out);
+}
+.pointer-aura-soft {
+  width: 920px;
+  height: 920px;
+  margin-left: -460px;
+  margin-top: -460px;
+  background: radial-gradient(circle, var(--pointer-stage-glow), transparent 66%);
+}
+.pointer-aura-core {
+  width: 520px;
+  height: 520px;
+  margin-left: -260px;
+  margin-top: -260px;
+  background: radial-gradient(circle, var(--pointer-stage-glow-2), transparent 64%);
+}
+:root[data-pointer-stage="active"] .pointer-aura-orb {
+  opacity: 1;
+}
+@media (hover: none) {
+  .pointer-aura {
+    display: none;
+  }
 }
 a {
   color: inherit;
@@ -329,6 +357,8 @@ textarea::placeholder {
   margin-top: var(--space-lg);
 }
 .nav-link {
+  position: relative;
+  isolation: isolate;
   display: flex;
   align-items: center;
   gap: var(--space-sm);
@@ -348,6 +378,27 @@ textarea::placeholder {
     border-color var(--dur-micro) var(--ease-out),
     box-shadow var(--dur-micro) var(--ease-out),
     transform var(--dur-micro) var(--ease-snap);
+}
+.nav-link > :not(.nav-active-pill):not(.nav-count) {
+  position: relative;
+  z-index: 1;
+}
+.nav-active-pill {
+  position: absolute;
+  inset: -1px;
+  z-index: 0;
+  border-radius: inherit;
+  background: var(--nav-active-bg);
+  border: 1px solid var(--nav-active-border);
+  box-shadow: var(--nav-active-shadow);
+  pointer-events: none;
+}
+.nav-active-pill-phone {
+  inset: 2px 6px;
+  border-radius: var(--radius-pill);
+  background: var(--nav-active-bg);
+  border: 1px solid var(--nav-active-border);
+  box-shadow: none;
 }
 .nav-link svg {
   color: inherit;
@@ -374,6 +425,10 @@ textarea::placeholder {
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   box-shadow: 0 2px 6px -2px color-mix(in oklab, var(--color-accent) 45%, transparent);
+}
+.nav-link > .nav-count {
+  position: relative;
+  z-index: 2;
 }
 .rail-write {
   margin-block: var(--space-md);
@@ -1088,6 +1143,7 @@ summary:focus-visible {
   }
   .phone-nav .nav-count {
     position: absolute;
+    z-index: 2;
     top: 2px;
     left: calc(50% + 5px);
     margin: 0;
@@ -1290,10 +1346,10 @@ summary:focus-visible {
 }
 .nav-link.active,
 .nav-link[aria-current="page"] {
-  background: var(--nav-active-bg);
+  background: transparent;
   color: var(--color-ink);
-  border-color: var(--nav-active-border);
-  box-shadow: var(--nav-active-shadow);
+  border-color: transparent;
+  box-shadow: none;
   font-weight: 600;
 }
 .nav-link.active svg,
@@ -1302,8 +1358,12 @@ summary:focus-visible {
 }
 .nav-link.active:hover,
 .nav-link[aria-current="page"]:hover {
-  background: var(--nav-active-bg-hover);
+  background: transparent;
   color: var(--color-ink);
+}
+.nav-link.active:hover .nav-active-pill,
+.nav-link[aria-current="page"]:hover .nav-active-pill {
+  background: var(--nav-active-bg-hover);
 }
 .button:disabled:hover {
   box-shadow: none;
@@ -1346,8 +1406,8 @@ summary:focus-visible {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  body::after {
-    background-image: var(--stage-vignette);
+  .pointer-aura {
+    display: none;
   }
   .rail[data-pointer-active="true"] {
     background-image: var(--sidebar-sheen);
@@ -1393,6 +1453,15 @@ summary:focus-visible {
   }
 }
 /* Appearance refinements preserve the existing grid, spacing and breakpoints. */
+.theme-toggle,
+.sound-toggle {
+  position: relative;
+  overflow: hidden;
+}
+.toggle-icon-swap {
+  display: grid;
+  place-items: center;
+}
 .theme-toggle:hover {
   color: var(--color-ink);
 }
@@ -1479,6 +1548,65 @@ summary:focus-visible {
 @media (prefers-reduced-motion: reduce) {
   .fx-burst {
     display: none;
+  }
+}
+/* GPU-composited radial ripple when switching light/dark theme */
+.fx-theme-ripple {
+  position: fixed;
+  z-index: var(--z-tooltip);
+  border-radius: 50%;
+  pointer-events: none;
+  transform: translate3d(-50%, -50%, 0) scale(0.04);
+  opacity: 0.34;
+  background: radial-gradient(circle, var(--color-accent) 0%, transparent 62%);
+  animation: fx-theme-ripple 480ms var(--ease-snap) forwards;
+}
+.fx-theme-ripple[data-to="light"] {
+  background: radial-gradient(circle, rgb(255 214 168 / 0.9) 0%, transparent 62%);
+}
+@keyframes fx-theme-ripple {
+  0% {
+    transform: translate3d(-50%, -50%, 0) scale(0.04);
+    opacity: 0.34;
+  }
+  100% {
+    transform: translate3d(-50%, -50%, 0) scale(1);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fx-theme-ripple {
+    display: none;
+  }
+}
+/* Rolling numeric counter & view transition stage */
+.fx-roll {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  overflow: hidden;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.15;
+}
+.fx-roll-digit {
+  display: inline-block;
+  will-change: transform, opacity;
+}
+.fx-view-stage {
+  min-width: 0;
+}
+/* Shared GPU-composited shimmer sweep for loading skeletons */
+@keyframes fx-shimmer {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fx-roll-digit {
+    will-change: auto;
   }
 }
 .workspace-search:has(input:focus-visible) {

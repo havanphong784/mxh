@@ -1,3 +1,5 @@
+import { AnimatePresence } from "motion/react";
+import * as m from "motion/react-m";
 import { useCallback, useMemo, useState } from "react";
 import { Button } from "../components/ui/button";
 import { Icon as SharedIcon } from "../icons";
@@ -5,6 +7,7 @@ import type { Notice } from "../inbox/data";
 import { markAllNoticesRead, markNoticeRead, readNotices, unreadCount } from "../inbox/data";
 import { Avatar, Pager, Status, Time } from "../inbox/ui";
 import { useInboxRevisions, usePages, useResource, useWrite } from "../inbox/use-inbox";
+import { EASE_SNAP } from "../lib/motion";
 import type { User } from "../session";
 import { useInboxStore } from "../stores/inbox.store";
 import "./notifications.css";
@@ -410,22 +413,31 @@ function SignedInNotifications({ userId }: { userId: string }) {
                         </div>
 
                         <div className="notif-row-side">
-                          {!notice.isRead && (
-                            <>
-                              <span className="notif-unread-dot" aria-hidden="true" />
-                              <Button
-                                type="button"
-                                className="notif-mark-btn"
-                                onClick={() => mark(notice.id)}
-                                disabled={Boolean(pendingId)}
-                                aria-label={`Đánh dấu thông báo từ ${actorName} là đã đọc`}
-                                title="Đánh dấu đã đọc"
+                          <AnimatePresence initial={false}>
+                            {!notice.isRead && (
+                              <m.div
+                                key="unread-actions"
+                                className="notif-unread-actions"
+                                initial={{ opacity: 0, scale: 0.85 }}
+                                animate={{ opacity: 1, scale: 1 }}
+                                exit={{ opacity: 0, scale: 0.6 }}
+                                transition={{ duration: 0.18, ease: EASE_SNAP }}
                               >
-                                <SharedIcon name="check" size={15} />
-                                <span>{isMarking ? "…" : "Đã đọc"}</span>
-                              </Button>
-                            </>
-                          )}
+                                <span className="notif-unread-dot" aria-hidden="true" />
+                                <Button
+                                  type="button"
+                                  className="notif-mark-btn"
+                                  onClick={() => mark(notice.id)}
+                                  disabled={Boolean(pendingId)}
+                                  aria-label={`Đánh dấu thông báo từ ${actorName} là đã đọc`}
+                                  title="Đánh dấu đã đọc"
+                                >
+                                  <SharedIcon name="check" size={15} />
+                                  <span>{isMarking ? "…" : "Đã đọc"}</span>
+                                </Button>
+                              </m.div>
+                            )}
+                          </AnimatePresence>
                         </div>
                       </li>
                     );

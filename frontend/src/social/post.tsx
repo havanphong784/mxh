@@ -2,6 +2,7 @@ import type { FormEvent, ReactNode, RefObject } from "react";
 import { useEffect, useRef, useState } from "react";
 import { api } from "../api";
 import { Button } from "../components/ui/button";
+import { RollingCount } from "../components/ui/RollingCount";
 import { Textarea } from "../components/ui/textarea";
 import { playSound, spawnActionBurst } from "../lib/feedback";
 import { LinkedText, LinkPreview } from "../links/preview";
@@ -262,7 +263,7 @@ function ActionButton({
       onClick={(event) => toggle(action, event.currentTarget)}
     >
       <Icon name={action === "like" ? "heart" : action} active={active} />
-      {count > 0 && <span>{countFormat.format(count)}</span>}
+      {count > 0 && <RollingCount value={count} format={(n) => countFormat.format(n)} />}
     </Button>
   );
 }

@@ -1,3 +1,5 @@
+import { AnimatePresence } from "motion/react";
+import * as m from "motion/react-m";
 import type { FormEvent, ReactNode } from "react";
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
@@ -9,6 +11,8 @@ import { Button } from "./components/ui/button";
 import { Card } from "./components/ui/card";
 import { ErrorBoundary } from "./components/ui/ErrorBoundary";
 import { Input } from "./components/ui/input";
+import { RollingCount } from "./components/ui/RollingCount";
+import { SPRING_TACTILE, VIEW_TRANSITION } from "./lib/motion";
 import { usePointerEffects } from "./lib/pointer-effects";
 import { queryClient } from "./lib/query-client";
 import { emitRealtime, subscribeRealtime } from "./lib/realtime-bus";
@@ -252,6 +256,12 @@ export function App() {
       .finally(() => setEnding(false));
   }
 
+  const viewKey =
+    route.area === "inbox"
+      ? route.path.split("?")[0] === "/notifications"
+        ? "notifications"
+        : "messages"
+      : route.area;
   let page: ReactNode;
   if (phase === "loading" || (phase === "ready" && route.private && !user))
     page = (
@@ -286,39 +296,54 @@ export function App() {
         logoutError={logoutError}
         ending={ending}
       >
-        <ErrorBoundary resetKey={route.path}>
-          <Suspense fallback={<Loading />}>
-            {route.area === "social" && <Social path={route.path} user={user} />}
-            {route.area === "people" && (
-              <People
-                path={route.path}
-                user={user}
-                onUser={(next) => {
-                  if (!next || sessionClient.getToken()) setUser(next);
-                }}
-              />
-            )}
-            {route.area === "inbox" &&
-              (route.path.split("?")[0] === "/notifications" ? (
-                <NotificationsPage user={user} />
-              ) : (
-                <MessagesPage path={route.path} user={user} />
-              ))}
-            {route.area === "missing" && (
-              <section className="shell-failure">
-                <h1>Không tìm thấy trang</h1>
-                <p>Đường dẫn có thể đã thay đổi hoặc không còn tồn tại.</p>
-                <a href="/explore" className="button button-primary">
-                  Khám phá bài viết
-                </a>
-              </section>
-            )}
-          </Suspense>
-        </ErrorBoundary>
+        <AnimatePresence mode="wait" initial={false}>
+          <m.div
+            key={viewKey}
+            className="fx-view-stage"
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -4 }}
+            transition={VIEW_TRANSITION}
+          >
+            <ErrorBoundary resetKey={route.path}>
+              <Suspense fallback={<Loading />}>
+                {route.area === "social" && <Social path={route.path} user={user} />}
+                {route.area === "people" && (
+                  <People
+                    path={route.path}
+                    user={user}
+                    onUser={(next) => {
+                      if (!next || sessionClient.getToken()) setUser(next);
+                    }}
+                  />
+                )}
+                {route.area === "inbox" &&
+                  (route.path.split("?")[0] === "/notifications" ? (
+                    <NotificationsPage user={user} />
+                  ) : (
+                    <MessagesPage path={route.path} user={user} />
+                  ))}
+                {route.area === "missing" && (
+                  <section className="shell-failure">
+                    <h1>Không tìm thấy trang</h1>
+                    <p>Đường dẫn có thể đã thay đổi hoặc không còn tồn tại.</p>
+                    <a href="/explore" className="button button-primary">
+                      Khám phá bài viết
+                    </a>
+                  </section>
+                )}
+              </Suspense>
+            </ErrorBoundary>
+          </m.div>
+        </AnimatePresence>
       </Shell>
     );
   return (
     <div ref={pageRoot}>
+      <div className="pointer-aura" aria-hidden="true">
+        <span className="pointer-aura-orb pointer-aura-soft" data-pointer-orb="soft" />
+        <span className="pointer-aura-orb pointer-aura-core" data-pointer-orb="core" />
+      </div>
       <a className="skip" href="#noi-dung">
         Đi tới nội dung
       </a>
@@ -368,7 +393,7 @@ function PhoneMoreMenu({
   logout: () => void;
   ending: boolean;
   links: string[][];
-  navLink: (link: string[]) => ReactNode;
+  navLink: (link: string[], pillGroup?: "rail-nav-pill" | "phone-nav-pill") => ReactNode;
 }) {
   const [more, setMore] = useState(false);
   const morePanel = useRef<HTMLDivElement>(null);
@@ -398,7 +423,7 @@ function PhoneMoreMenu({
   return (
     <>
       <nav className="phone-nav" aria-label="Điều hướng trên điện thoại">
-        {links.map(navLink)}
+        {links.map((link) => navLink(link, "phone-nav-pill"))}
         {user && (
           <Button
             variant="ghost"
@@ -414,29 +439,40 @@ function PhoneMoreMenu({
           </Button>
         )}
       </nav>
-      {user && (
-        <div ref={morePanel} id="phone-more" className="phone-more" hidden={!more}>
-          <a className="button button-primary" href="/compose">
-            <Icon name="plus" />
-            Viết bài
-          </a>
-          {personalLinks.map(navLink)}
-          {navLink([profile, "Hồ sơ", "person"])}
-          <Button
-            variant="ghost"
-            type="button"
-            className="nav-link"
-            onClick={() => {
-              logout();
-              setMore(false);
-            }}
-            disabled={ending}
+      <AnimatePresence>
+        {user && more && (
+          <m.div
+            key="phone-more"
+            ref={morePanel}
+            id="phone-more"
+            className="phone-more"
+            initial={{ opacity: 0, y: 12, scale: 0.96 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 8, scale: 0.97 }}
+            transition={SPRING_TACTILE}
           >
-            <Icon name="exit" />
-            Đăng xuất
-          </Button>
-        </div>
-      )}
+            <a className="button button-primary" href="/compose">
+              <Icon name="plus" />
+              Viết bài
+            </a>
+            {personalLinks.map((link) => navLink(link))}
+            {navLink([profile, "Hồ sơ", "person"])}
+            <Button
+              variant="ghost"
+              type="button"
+              className="nav-link"
+              onClick={() => {
+                logout();
+                setMore(false);
+              }}
+              disabled={ending}
+            >
+              <Icon name="exit" />
+              Đăng xuất
+            </Button>
+          </m.div>
+        )}
+      </AnimatePresence>
     </>
   );
 }
@@ -501,7 +537,7 @@ function Shell({
   const links = user ? topLinks : topLinks.slice(0, 2);
   const profile = user ? `/profile/${encodeURIComponent(user.username)}` : "/login";
   const wide = pathname.startsWith("/messages");
-  function navLink([url, label, icon]: string[]) {
+  function navLink([url, label, icon]: string[], pillGroup?: "rail-nav-pill" | "phone-nav-pill") {
     const active = pathname === url || (url !== "/" && pathname.startsWith(`${url}/`));
     const count = counts[icon as keyof typeof counts];
     return (
@@ -513,11 +549,23 @@ function Shell({
         aria-label={count > 0 ? `${label}, ${count} chưa đọc` : undefined}
         title={label}
       >
+        {active && pillGroup && (
+          <m.span
+            layoutId={pillGroup}
+            className={
+              pillGroup === "phone-nav-pill"
+                ? "nav-active-pill nav-active-pill-phone"
+                : "nav-active-pill"
+            }
+            aria-hidden="true"
+            transition={SPRING_TACTILE}
+          />
+        )}
         <Icon name={icon} active={active} />
         <span>{label}</span>
         {count > 0 && (
           <Badge className="nav-count" aria-hidden="true">
-            {count > 99 ? "99+" : count}
+            <RollingCount value={count} format={(n) => (n > 99 ? "99+" : String(n))} />
           </Badge>
         )}
       </a>
@@ -528,8 +576,12 @@ function Shell({
       <aside className="rail">
         <Logo />
         <nav aria-label="Điều hướng chính" className="rail-nav">
-          {links.map(navLink)}
-          {user && <div className="rail-personal">{personalLinks.map(navLink)}</div>}
+          {links.map((link) => navLink(link, "rail-nav-pill"))}
+          {user && (
+            <div className="rail-personal">
+              {personalLinks.map((link) => navLink(link, "rail-nav-pill"))}
+            </div>
+          )}
         </nav>
         {user ? (
           <>

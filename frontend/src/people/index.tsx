@@ -1,3 +1,5 @@
+import { AnimatePresence } from "motion/react";
+import * as m from "motion/react-m";
 import type { ReactNode } from "react";
 import { useEffect, useRef, useState } from "react";
 import { api } from "../api";
@@ -5,6 +7,7 @@ import { Button } from "../components/ui/button";
 import { Icon } from "../icons";
 import { InfiniteScrollSentinel } from "../infinite-scroll";
 import { playSound } from "../lib/feedback";
+import { ICON_SWAP_TRANSITION } from "../lib/motion";
 import {
   SearchHeader,
   SearchPanel,
@@ -156,7 +159,17 @@ function ProfileActions({
         disabled={busy}
         onClick={() => onToggle(profile.id, !profile.isFollowing, profile.isFollowing)}
       >
-        {busy ? "Đang cập nhật…" : profile.isFollowing ? "Bỏ theo dõi" : "Theo dõi"}
+        <AnimatePresence mode="wait" initial={false}>
+          <m.span
+            key={busy ? "busy" : profile.isFollowing ? "following" : "follow"}
+            initial={{ opacity: 0, y: 4 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -4 }}
+            transition={ICON_SWAP_TRANSITION}
+          >
+            {busy ? "Đang cập nhật…" : profile.isFollowing ? "Bỏ theo dõi" : "Theo dõi"}
+          </m.span>
+        </AnimatePresence>
       </Button>
     </>
   );

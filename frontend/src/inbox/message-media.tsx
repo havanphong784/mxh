@@ -1,6 +1,15 @@
+import { AnimatePresence } from "motion/react";
+import * as m from "motion/react-m";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Button } from "../components/ui/button";
+import { EASE_SNAP } from "../lib/motion";
 import type { MessageMedia as Media } from "./data";
+
+const SLIDE_VARIANTS = {
+  enter: (dir: number) => ({ opacity: 0, x: dir > 0 ? 28 : -28, scale: 0.985 }),
+  center: { opacity: 1, x: 0, scale: 1 },
+  exit: (dir: number) => ({ opacity: 0, x: dir > 0 ? -28 : 28, scale: 0.985 }),
+};
 
 export function MessageAttachmentPreview({ file, alt }: { file: File; alt: string }) {
   const [url, setUrl] = useState<string>();
@@ -53,6 +62,12 @@ export function MessageMedia({ items }: { items: Media[] }) {
   }, [close, items.length]);
   const move = (direction: number) =>
     setSelected((value) => ((value ?? 0) + direction + items.length) % items.length);
+  const [slide, setSlide] = useState({ index: selected ?? 0, dir: 1 });
+  let slideDir = slide.dir;
+  if (selected !== null && slide.index !== selected) {
+    slideDir = selected >= slide.index ? 1 : -1;
+    setSlide({ index: selected, dir: slideDir });
+  }
   if (!items.length) return null;
   return (
     <>
@@ -86,7 +101,19 @@ export function MessageMedia({ items }: { items: Media[] }) {
             <Button type="button" className="button" onClick={close} autoFocus>
               Đóng ảnh
             </Button>
-            <img src={items[selected].url} alt={`Ảnh ${selected + 1}`} />
+            <AnimatePresence mode="wait" initial={false} custom={slideDir}>
+              <m.img
+                key={items[selected].id}
+                src={items[selected].url}
+                alt={`Ảnh ${selected + 1}`}
+                custom={slideDir}
+                variants={SLIDE_VARIANTS}
+                initial="enter"
+                animate="center"
+                exit="exit"
+                transition={{ duration: 0.2, ease: EASE_SNAP }}
+              />
+            </AnimatePresence>
             <div className="mx-image-controls">
               <Button
                 className="button"

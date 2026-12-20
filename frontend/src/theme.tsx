@@ -1,5 +1,8 @@
+import { AnimatePresence } from "motion/react";
+import * as m from "motion/react-m";
 import { Icon } from "./icons";
 import { playSound } from "./lib/feedback";
+import { ICON_SWAP_TRANSITION, runThemeTransition } from "./lib/motion";
 import { useSoundStore } from "./stores/sound.store";
 import { useThemeStore } from "./stores/theme.store";
 
@@ -14,9 +17,22 @@ export function ThemeToggle() {
       type="button"
       aria-label={label}
       title={label}
-      onClick={toggleTheme}
+      onClick={(event) => {
+        runThemeTransition(event.currentTarget, toggleTheme);
+      }}
     >
-      <Icon name={theme === "dark" ? "moon" : "sun"} size={20} />
+      <AnimatePresence mode="wait" initial={false}>
+        <m.span
+          key={theme}
+          className="toggle-icon-swap"
+          initial={{ opacity: 0, rotate: -35, scale: 0.72 }}
+          animate={{ opacity: 1, rotate: 0, scale: 1 }}
+          exit={{ opacity: 0, rotate: 35, scale: 0.72 }}
+          transition={ICON_SWAP_TRANSITION}
+        >
+          <Icon name={theme === "dark" ? "moon" : "sun"} size={20} />
+        </m.span>
+      </AnimatePresence>
     </button>
   );
 }
@@ -38,7 +54,18 @@ export function SoundToggle() {
         if (next) playSound("bookmark");
       }}
     >
-      <Icon name={isEnabled ? "volume" : "volumeOff"} size={19} />
+      <AnimatePresence mode="wait" initial={false}>
+        <m.span
+          key={isEnabled ? "on" : "off"}
+          className="toggle-icon-swap"
+          initial={{ opacity: 0, scale: 0.72 }}
+          animate={{ opacity: 1, scale: 1 }}
+          exit={{ opacity: 0, scale: 0.72 }}
+          transition={ICON_SWAP_TRANSITION}
+        >
+          <Icon name={isEnabled ? "volume" : "volumeOff"} size={19} />
+        </m.span>
+      </AnimatePresence>
     </button>
   );
 }

@@ -1,3 +1,5 @@
+import { AnimatePresence } from "motion/react";
+import * as m from "motion/react-m";
 import type { ReactNode } from "react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Avatar as SharedAvatar } from "../components/ui/Avatar";
@@ -9,6 +11,7 @@ import {
   SelectValue,
 } from "../components/ui/select";
 import { Icon as SharedIcon } from "../icons";
+import { EASE_SNAP } from "../lib/motion";
 import type { Author, Media, Visibility } from "./model";
 import { formatMediaDuration, resolveMediaLayout, splitPostMedia, VISIBILITIES } from "./model";
 
@@ -194,6 +197,17 @@ function MediaLightbox({
   const label = current
     ? `${current.type === "VIDEO" ? "Video" : "Ảnh"} đính kèm ${(selected ?? 0) + 1}`
     : "";
+  const [slide, setSlide] = useState({ index: selected ?? 0, dir: 1 });
+  let slideDir = slide.dir;
+  if (selected !== null && slide.index !== selected) {
+    slideDir = selected >= slide.index ? 1 : -1;
+    setSlide({ index: selected, dir: slideDir });
+  }
+  const slideVariants = {
+    enter: (dir: number) => ({ opacity: 0, x: dir > 0 ? 28 : -28, scale: 0.985 }),
+    center: { opacity: 1, x: 0, scale: 1 },
+    exit: (dir: number) => ({ opacity: 0, x: dir > 0 ? -28 : 28, scale: 0.985 }),
+  };
 
   return (
     <dialog ref={dialog} className="social-lightbox" aria-label="Trình xem ảnh và video">
@@ -241,26 +255,37 @@ function MediaLightbox({
               </button>
             )}
             <div className="social-lightbox-frame">
-              {current.type === "VIDEO" ? (
-                // biome-ignore lint/a11y/useMediaCaption: User-uploaded video has no supplied caption track; controls and an accessible label remain available.
-                <video
+              <AnimatePresence mode="wait" initial={false} custom={slideDir}>
+                <m.div
                   key={current.id}
-                  controls
-                  playsInline
-                  preload="metadata"
-                  aria-label={label}
-                  src={current.url}
-                />
-              ) : (
-                <MediaImage
-                  key={current.id}
-                  src={current.url}
-                  alt={label}
-                  width={current.width}
-                  height={current.height}
-                  eager
-                />
-              )}
+                  className="social-lightbox-slide"
+                  custom={slideDir}
+                  variants={slideVariants}
+                  initial="enter"
+                  animate="center"
+                  exit="exit"
+                  transition={{ duration: 0.2, ease: EASE_SNAP }}
+                >
+                  {current.type === "VIDEO" ? (
+                    // biome-ignore lint/a11y/useMediaCaption: User-uploaded video has no supplied caption track; controls and an accessible label remain available.
+                    <video
+                      controls
+                      playsInline
+                      preload="metadata"
+                      aria-label={label}
+                      src={current.url}
+                    />
+                  ) : (
+                    <MediaImage
+                      src={current.url}
+                      alt={label}
+                      width={current.width}
+                      height={current.height}
+                      eager
+                    />
+                  )}
+                </m.div>
+              </AnimatePresence>
             </div>
             {items.length > 1 && (
               <button

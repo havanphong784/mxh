@@ -409,6 +409,14 @@
   background: var(--nav-hover-bg);
 }
 
+@media (max-width: 730px) {
+  .people-panel {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    background-color: color-mix(in oklab, var(--pane-bg-solid) 94%, transparent);
+  }
+}
+
 @media (max-width: 480px) {
   .people-section-head,
   .people-setting-section,
@@ -749,6 +757,8 @@
 
 /* Profile loading skeleton */
 .people-skeleton-avatar {
+  position: relative;
+  overflow: hidden;
   display: block;
   width: 6.25rem;
   height: 6.25rem;
@@ -756,26 +766,44 @@
   border-radius: var(--radius-pill);
   border: 4px solid var(--pane-bg-solid);
   background: var(--color-paper-2);
-  animation: people-pulse 1.4s ease-in-out infinite;
 }
 
 .people-skeleton-btn {
+  position: relative;
+  overflow: hidden;
   display: block;
   width: 120px;
   height: 38px;
   margin-top: var(--space-sm);
   border-radius: var(--radius-pill);
   background: var(--inset-bg);
-  animation: people-pulse 1.4s ease-in-out infinite;
 }
 
 .people-skeleton-line {
+  position: relative;
+  overflow: hidden;
   display: block;
   height: 14px;
   margin-top: var(--space-xs);
   border-radius: var(--radius-pill);
   background: var(--inset-bg);
-  animation: people-pulse 1.4s ease-in-out infinite;
+}
+
+.people-skeleton-avatar::after,
+.people-skeleton-btn::after,
+.people-skeleton-line::after,
+.people-skeleton-sm-avatar::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    color-mix(in oklab, var(--color-card) 58%, transparent) 50%,
+    transparent 100%
+  );
+  transform: translateX(-100%);
+  animation: fx-shimmer 1.5s var(--ease-in-out) infinite;
 }
 
 .people-skeleton-line.is-title {
@@ -790,16 +818,6 @@
 .people-skeleton-line.is-bio {
   width: 72%;
   margin-bottom: var(--space-xs);
-}
-
-@keyframes people-pulse {
-  0%,
-  100% {
-    opacity: 0.55;
-  }
-  50% {
-    opacity: 1;
-  }
 }
 
 /* Connections page header & pill tabs */
@@ -857,11 +875,12 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .people-skeleton-avatar,
-  .people-skeleton-btn,
-  .people-skeleton-line,
-  .people-skeleton-sm-avatar {
+  .people-skeleton-avatar::after,
+  .people-skeleton-btn::after,
+  .people-skeleton-line::after,
+  .people-skeleton-sm-avatar::after {
     animation: none;
+    display: none;
   }
 }
 
@@ -885,11 +904,12 @@
 }
 
 .people-skeleton-sm-avatar {
+  position: relative;
+  overflow: hidden;
   width: 44px;
   height: 44px;
   border-radius: var(--radius-pill);
   background: var(--inset-bg);
-  animation: people-pulse 1.4s ease-in-out infinite;
 }
 
 .people-skeleton-lines {

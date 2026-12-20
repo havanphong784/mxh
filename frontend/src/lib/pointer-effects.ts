@@ -15,15 +15,32 @@ export function usePointerEffects(): void {
     if (!finePointer.matches || reducedMotion.matches) return;
 
     const root = document.documentElement;
+    let softOrb: HTMLElement | null = null;
+    let coreOrb: HTMLElement | null = null;
     let rafId = 0;
     let activeCard: HTMLElement | null = null;
     let activeButton: HTMLElement | null = null;
     let hasStagePosition = false;
+    let stageActive = false;
     let targetX = -999;
     let targetY = -999;
     let smoothX = -999;
     let smoothY = -999;
     let pendingTarget: EventTarget | null = null;
+
+    const getOrbs = () => {
+      if (!softOrb?.isConnected) {
+        softOrb = document.querySelector<HTMLElement>('[data-pointer-orb="soft"]');
+      }
+      if (!coreOrb?.isConnected) {
+        coreOrb = document.querySelector<HTMLElement>('[data-pointer-orb="core"]');
+      }
+    };
+
+    const setOrbTransform = (el: HTMLElement | null, x: number, y: number) => {
+      if (!el) return;
+      el.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+    };
 
     const clearCard = (card: HTMLElement | null) => {
       if (!card) return;
@@ -92,11 +109,13 @@ export function usePointerEffects(): void {
         smoothY += (targetY - smoothY) * LERP_FACTOR;
       }
 
-      root.style.setProperty("--mx", `${Math.round(targetX)}px`);
-      root.style.setProperty("--my", `${Math.round(targetY)}px`);
-      root.style.setProperty("--mx-s", `${smoothX.toFixed(1)}px`);
-      root.style.setProperty("--my-s", `${smoothY.toFixed(1)}px`);
-      root.dataset.pointerStage = "active";
+      getOrbs();
+      setOrbTransform(coreOrb, Math.round(targetX), Math.round(targetY));
+      setOrbTransform(softOrb, Number(smoothX.toFixed(1)), Number(smoothY.toFixed(1)));
+      if (!stageActive) {
+        stageActive = true;
+        root.dataset.pointerStage = "active";
+      }
 
       updateTargets();
 
@@ -107,8 +126,7 @@ export function usePointerEffects(): void {
       } else {
         smoothX = targetX;
         smoothY = targetY;
-        root.style.setProperty("--mx-s", `${Math.round(smoothX)}px`);
-        root.style.setProperty("--my-s", `${Math.round(smoothY)}px`);
+        setOrbTransform(softOrb, Math.round(smoothX), Math.round(smoothY));
       }
     };
 
@@ -134,12 +152,11 @@ export function usePointerEffects(): void {
         rafId = 0;
       }
       hasStagePosition = false;
+      stageActive = false;
       pendingTarget = null;
       delete root.dataset.pointerStage;
-      root.style.removeProperty("--mx");
-      root.style.removeProperty("--my");
-      root.style.removeProperty("--mx-s");
-      root.style.removeProperty("--my-s");
+      if (softOrb) softOrb.style.removeProperty("transform");
+      if (coreOrb) coreOrb.style.removeProperty("transform");
       clearCard(activeCard);
       clearButton(activeButton);
       activeCard = null;

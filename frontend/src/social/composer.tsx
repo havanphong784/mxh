@@ -1,3 +1,5 @@
+import { AnimatePresence } from "motion/react";
+import * as m from "motion/react-m";
 import type { FormEvent, RefObject } from "react";
 import { useEffect, useRef, useState } from "react";
 import { api } from "../api";
@@ -5,6 +7,7 @@ import { Button } from "../components/ui/button";
 import { Input } from "../components/ui/input";
 import { Textarea } from "../components/ui/textarea";
 import { playSound } from "../lib/feedback";
+import { SPRING_TACTILE } from "../lib/motion";
 import { LinkPreview } from "../links/preview";
 import type { User } from "../session";
 import type {
@@ -136,7 +139,12 @@ function VisualAttachmentTile({
   }, [item.file]);
 
   return (
-    <li
+    <m.li
+      layout="position"
+      initial={{ opacity: 0, scale: 0.9 }}
+      animate={{ opacity: 1, scale: 1 }}
+      exit={{ opacity: 0, scale: 0.85 }}
+      transition={SPRING_TACTILE}
       className="social-media-cell social-compose-tile"
       data-kind={item.kind}
       data-index={visualIndex}
@@ -208,7 +216,7 @@ function VisualAttachmentTile({
           </Button>
         </div>
       )}
-    </li>
+    </m.li>
   );
 }
 
@@ -322,21 +330,23 @@ function AttachmentList({
             data-overflow-rows={visual.length > 5 || undefined}
             aria-label="Xem trước ảnh và video đính kèm"
           >
-            {visual.map((item, visualIndex) => (
-              <VisualAttachmentTile
-                key={item.id}
-                item={item}
-                visualIndex={visualIndex}
-                visualCount={visual.length}
-                disabled={disabled}
-                onDimensions={handleDimensions}
-                onMove={(direction) => {
-                  const target = visual[visualIndex + direction];
-                  if (target) reorder(item.id, target.id);
-                }}
-                remove={() => remove(item.id)}
-              />
-            ))}
+            <AnimatePresence initial={false}>
+              {visual.map((item, visualIndex) => (
+                <VisualAttachmentTile
+                  key={item.id}
+                  item={item}
+                  visualIndex={visualIndex}
+                  visualCount={visual.length}
+                  disabled={disabled}
+                  onDimensions={handleDimensions}
+                  onMove={(direction) => {
+                    const target = visual[visualIndex + direction];
+                    if (target) reorder(item.id, target.id);
+                  }}
+                  remove={() => remove(item.id)}
+                />
+              ))}
+            </AnimatePresence>
           </ul>
           {visual.length > 5 && (
             <p className="social-compose-media-hint">

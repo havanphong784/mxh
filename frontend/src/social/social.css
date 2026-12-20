@@ -945,11 +945,41 @@
   background: rgb(10 13 13 / 0.92);
   color: #f3f5f4;
   overflow: hidden;
+  opacity: 0;
+  transform: scale(0.97);
+  transition:
+    opacity 200ms var(--ease-snap),
+    transform 240ms var(--ease-snap),
+    display 240ms allow-discrete,
+    overlay 240ms allow-discrete;
+}
+.social-slice .social-lightbox[open] {
+  opacity: 1;
+  transform: scale(1);
+}
+@starting-style {
+  .social-slice .social-lightbox[open] {
+    opacity: 0;
+    transform: scale(0.97);
+  }
 }
 .social-slice .social-lightbox::backdrop {
   background: rgb(8 10 10 / 0.76);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
+  opacity: 0;
+  transition:
+    opacity 200ms var(--ease-out),
+    display 200ms allow-discrete,
+    overlay 200ms allow-discrete;
+}
+.social-slice .social-lightbox[open]::backdrop {
+  opacity: 1;
+}
+@starting-style {
+  .social-slice .social-lightbox[open]::backdrop {
+    opacity: 0;
+  }
 }
 .social-slice .social-lightbox-shell {
   display: grid;
@@ -1019,6 +1049,12 @@
   min-width: 0;
   min-height: 0;
   overflow: hidden;
+}
+.social-slice .social-lightbox-slide {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
 }
 .social-slice .social-lightbox-frame :is(img, video) {
   display: block;
@@ -1558,6 +1594,14 @@
 .social-slice .social-filters :is(a, button):hover {
   color: var(--green);
 }
+@media (max-width: 730px) {
+  /* Lighten blur on long scrollable feed cards on mobile GPUs */
+  .social-slice .social-post {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    background-color: color-mix(in oklab, var(--pane-bg-solid) 92%, transparent);
+  }
+}
 @media (max-width: 520px) {
   .social-slice .social-dialog-backdrop {
     align-items: end;
@@ -1689,8 +1733,16 @@
   color: var(--color-accent);
   animation: fx-bookmark-tuck 420ms var(--ease-spring);
 }
+.social-slice .social-post-list > li:not(:has(.social-post-menu[open])) {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 260px;
+}
 .social-slice .social-post-list > li.fx-post-enter .social-post {
   animation: fx-post-enter 420ms var(--ease-out);
+}
+.social-slice .social-post-list > li.fx-post-stagger .social-post {
+  animation: fx-post-stagger 340ms var(--ease-snap) both;
+  animation-delay: calc(var(--stagger-index, 0) * 38ms);
 }
 
 /* Segmented pill switcher for profile timeline tabs */
@@ -1708,6 +1760,8 @@
   box-shadow: var(--inset-shadow);
 }
 .social-slice.social-embedded > .social-filters > button {
+  position: relative;
+  isolation: isolate;
   min-height: 36px;
   padding: 0 var(--space-md);
   border: 1px solid transparent;
@@ -1719,16 +1773,33 @@
   gap: 6px;
   white-space: nowrap;
 }
+.social-slice.social-embedded > .social-filters > button > :not(.social-tab-pill) {
+  position: relative;
+  z-index: 1;
+}
+.social-slice.social-embedded > .social-filters > button .social-tab-pill {
+  position: absolute;
+  inset: -1px;
+  z-index: 0;
+  border-radius: inherit;
+  background: var(--nav-active-bg);
+  border: 1px solid var(--pane-border);
+  box-shadow: var(--nav-active-shadow);
+  pointer-events: none;
+}
 .social-slice.social-embedded > .social-filters > button:hover {
   background: var(--nav-hover-bg);
   color: var(--color-ink);
 }
 .social-slice.social-embedded > .social-filters > button[aria-pressed="true"] {
-  background: var(--nav-active-bg);
-  border: 1px solid var(--pane-border);
-  box-shadow: var(--nav-active-shadow);
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
   color: var(--color-ink);
   font-weight: 600;
+}
+.social-slice.social-embedded > .social-filters > button[aria-pressed="true"]:hover {
+  background: transparent;
 }
 .social-slice.social-embedded > .social-filters > button[aria-pressed="true"] svg {
   color: var(--color-accent);
@@ -1786,9 +1857,20 @@
     transform: translateY(0) scale(1);
   }
 }
+@keyframes fx-post-stagger {
+  0% {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   .social-slice .social-post-action[data-fx] svg,
-  .social-slice .social-post-list > li.fx-post-enter .social-post {
+  .social-slice .social-post-list > li.fx-post-enter .social-post,
+  .social-slice .social-post-list > li.fx-post-stagger .social-post {
     animation: none;
   }
 }

@@ -384,11 +384,27 @@
 }
 
 .msg-skeleton-avatar {
+  position: relative;
+  overflow: hidden;
   width: 44px;
   height: 44px;
   border-radius: var(--radius-pill);
   background: var(--inset-bg);
-  animation: msg-pulse 1.4s ease-in-out infinite;
+}
+
+.msg-skeleton-avatar::after,
+.msg-skeleton-line::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    color-mix(in oklab, var(--color-card) 58%, transparent) 50%,
+    transparent 100%
+  );
+  transform: translateX(-100%);
+  animation: fx-shimmer 1.5s var(--ease-in-out) infinite;
 }
 
 .msg-skeleton-lines {
@@ -397,10 +413,11 @@
 }
 
 .msg-skeleton-line {
+  position: relative;
+  overflow: hidden;
   height: 12px;
   border-radius: var(--radius-pill);
   background: var(--inset-bg);
-  animation: msg-pulse 1.4s ease-in-out infinite;
 }
 
 .msg-skeleton-line.is-name {
@@ -412,13 +429,11 @@
   height: 10px;
 }
 
-@keyframes msg-pulse {
-  0%,
-  100% {
-    opacity: 0.55;
-  }
-  50% {
-    opacity: 1;
+@media (prefers-reduced-motion: reduce) {
+  .msg-skeleton-avatar::after,
+  .msg-skeleton-line::after {
+    animation: none;
+    display: none;
   }
 }
 
@@ -869,10 +884,44 @@
   box-shadow: var(--pane-shadow-lift);
   color: var(--color-ink);
   padding: var(--space-sm);
+  opacity: 0;
+  transform: scale(0.95);
+  transition:
+    opacity 200ms var(--ease-snap),
+    transform 240ms var(--ease-snap),
+    display 240ms allow-discrete,
+    overlay 240ms allow-discrete;
+}
+
+.mx-image-viewer[open] {
+  opacity: 1;
+  transform: scale(1);
+}
+
+@starting-style {
+  .mx-image-viewer[open] {
+    opacity: 0;
+    transform: scale(0.95);
+  }
 }
 
 .mx-image-viewer::backdrop {
   background: var(--color-overlay);
+  opacity: 0;
+  transition:
+    opacity 200ms var(--ease-out),
+    display 200ms allow-discrete,
+    overlay 200ms allow-discrete;
+}
+
+.mx-image-viewer[open]::backdrop {
+  opacity: 1;
+}
+
+@starting-style {
+  .mx-image-viewer[open]::backdrop {
+    opacity: 0;
+  }
 }
 
 .mx-image-viewer-content {
@@ -1241,6 +1290,14 @@
 }
 
 /* Responsive single-pane master/detail below 58rem */
+@media (max-width: 730px) {
+  .msg-shell {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    background-color: color-mix(in oklab, var(--pane-bg-solid) 94%, transparent);
+  }
+}
+
 @media (max-width: 58rem) {
   .msg-shell {
     grid-template-columns: minmax(0, 1fr);

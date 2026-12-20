@@ -438,6 +438,13 @@
   min-height: 36px;
 }
 
+.notif-unread-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  transform-origin: center right;
+}
+
 .notif-unread-dot {
   width: 8px;
   height: 8px;
@@ -543,11 +550,27 @@
 }
 
 .notif-skeleton-avatar {
+  position: relative;
+  overflow: hidden;
   width: 44px;
   height: 44px;
   border-radius: var(--radius-pill);
   background: var(--inset-bg);
-  animation: notif-pulse 1.4s ease-in-out infinite;
+}
+
+.notif-skeleton-avatar::after,
+.notif-skeleton-line::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    color-mix(in oklab, var(--color-card) 58%, transparent) 50%,
+    transparent 100%
+  );
+  transform: translateX(-100%);
+  animation: fx-shimmer 1.5s var(--ease-in-out) infinite;
 }
 
 .notif-skeleton-lines {
@@ -556,10 +579,11 @@
 }
 
 .notif-skeleton-line {
+  position: relative;
+  overflow: hidden;
   height: 13px;
   border-radius: var(--radius-pill);
   background: var(--inset-bg);
-  animation: notif-pulse 1.4s ease-in-out infinite;
 }
 
 .notif-skeleton-line.is-wide {
@@ -571,13 +595,11 @@
   height: 11px;
 }
 
-@keyframes notif-pulse {
-  0%,
-  100% {
-    opacity: 0.55;
-  }
-  50% {
-    opacity: 1;
+@media (prefers-reduced-motion: reduce) {
+  .notif-skeleton-avatar::after,
+  .notif-skeleton-line::after {
+    animation: none;
+    display: none;
   }
 }
 
@@ -598,6 +620,14 @@
 .notif-page :where(a, button):focus-visible {
   outline: 2px solid var(--color-focus);
   outline-offset: 2px;
+}
+
+@media (max-width: 730px) {
+  .notif-panel {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    background-color: color-mix(in oklab, var(--pane-bg-solid) 94%, transparent);
+  }
 }
 
 @media (max-width: 520px) {
