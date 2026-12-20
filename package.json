@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "turbo run dev",
     "build": "turbo run build",
+    "start": "turbo run start",
     "format": "biome format --write .",
     "format:check": "biome format .",
     "check": "biome check --error-on-warnings .",
