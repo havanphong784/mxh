@@ -16,14 +16,7 @@ import {
 import type { User } from "../session";
 import { Composer } from "./composer";
 import type { Post, PostChange, SocialRoute, Toggle } from "./model";
-import {
-  composePath,
-  isActive,
-  mergePostChange,
-  postPath,
-  resolveSocial,
-  timelinePath,
-} from "./model";
+import { isActive, mergePostChange, postPath, resolveSocial, timelinePath } from "./model";
 import { PostCard } from "./post";
 import { usePostPages, useQuery } from "./requests";
 import { Icon, Loading, Message } from "./ui";
@@ -67,17 +60,7 @@ function isListingRoute(route: SocialRoute): route is SocialRoute & { view: List
   return route.view in listing;
 }
 
-function Heading({
-  title,
-  text,
-  actions,
-  back,
-}: {
-  title: string;
-  text?: string;
-  actions?: ReactNode;
-  back?: string;
-}) {
+function Heading({ title, text, back }: { title: string; text?: string; back?: string }) {
   return (
     <header className="social-heading">
       <div>
@@ -89,7 +72,6 @@ function Heading({
         <h1>{title}</h1>
         {text && <p>{text}</p>}
       </div>
-      {actions && <div className="social-heading-actions">{actions}</div>}
     </header>
   );
 }
@@ -578,13 +560,6 @@ function ListingScreen({
   const { title, description } = listing[view];
   const endpoint = route.endpoint;
   const heading = view === "home" && !user ? "Bài viết công khai mới từ cộng đồng." : description;
-  const headingActions = view === "home" && user && (
-    <Button asChild className="button">
-      <a href={composePath({})}>
-        <Icon name="pen" /> Viết bài mới
-      </a>
-    </Button>
-  );
   if (view === "search" || view === "explore") {
     return (
       <div className="social-slice" key={routeKey}>
@@ -610,7 +585,7 @@ function ListingScreen({
   }
   return (
     <div className="social-slice" key={routeKey}>
-      <Heading title={title} text={heading} actions={headingActions} />
+      <Heading title={title} text={heading} />
       <ListingBody route={route} user={user} />
     </div>
   );

@@ -1,14 +1,14 @@
 export const SPRING_TACTILE = {
   type: "spring",
-  stiffness: 460,
-  damping: 32,
-  mass: 0.7,
+  stiffness: 420,
+  damping: 34,
+  mass: 0.8,
 } as const;
 
 export const EASE_SNAP = [0.22, 1, 0.36, 1] as const;
 
 export const ICON_SWAP_TRANSITION = {
-  duration: 0.22,
+  duration: 0.16,
   ease: EASE_SNAP,
 } as const;
 

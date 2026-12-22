@@ -21,11 +21,11 @@ export function ThemeToggle() {
         runThemeTransition(event.currentTarget, toggleTheme);
       }}
     >
-      <AnimatePresence mode="wait" initial={false}>
+      <AnimatePresence initial={false}>
         <m.span
           key={theme}
           className="toggle-icon-swap"
-          initial={{ opacity: 0, rotate: -35, scale: 0.72 }}
+          initial={{ opacity: 0.35, rotate: -25, scale: 0.84 }}
           animate={{ opacity: 1, rotate: 0, scale: 1 }}
           exit={{ opacity: 0, rotate: 35, scale: 0.72 }}
           transition={ICON_SWAP_TRANSITION}
@@ -54,11 +54,11 @@ export function SoundToggle() {
         if (next) playSound("bookmark");
       }}
     >
-      <AnimatePresence mode="wait" initial={false}>
+      <AnimatePresence initial={false}>
         <m.span
           key={isEnabled ? "on" : "off"}
           className="toggle-icon-swap"
-          initial={{ opacity: 0, scale: 0.72 }}
+          initial={{ opacity: 0.35, scale: 0.84 }}
           animate={{ opacity: 1, scale: 1 }}
           exit={{ opacity: 0, scale: 0.72 }}
           transition={ICON_SWAP_TRANSITION}

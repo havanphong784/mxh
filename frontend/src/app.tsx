@@ -300,9 +300,9 @@ export function App() {
           <m.div
             key={viewKey}
             className="fx-view-stage"
-            initial={{ opacity: 0, y: 8 }}
+            initial={{ opacity: 0, y: 5 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -4 }}
+            exit={{ opacity: 0, transition: { duration: 0.08 } }}
             transition={VIEW_TRANSITION}
           >
             <ErrorBoundary resetKey={route.path}>
@@ -372,7 +372,7 @@ function WorkspaceSearch({ route, navigate }: { route: string; navigate: (path: 
         ref={input}
         aria-label="Tìm bài viết và tài khoản"
         type="search"
-        placeholder="Tìm bài viết, tài khoản…"
+        placeholder="Tìm kiếm"
         defaultValue={query}
         maxLength={100}
       />
@@ -623,11 +623,17 @@ function Shell({
             <Logo />
           </div>
           <WorkspaceSearch key={route} route={route} navigate={navigate} />
-          <SoundToggle />
-          <ThemeToggle />
-          <a className="top-profile" href={profile}>
-            {user ? <Avatar user={user} /> : "Đăng nhập"}
-            <span className="sr-only">{user ? "Hồ sơ của bạn" : ""}</span>
+          <div className="workspace-toggles">
+            <SoundToggle />
+            <ThemeToggle />
+          </div>
+          <a
+            className="top-profile"
+            href={profile}
+            aria-label={user ? "Hồ sơ của bạn" : "Đăng nhập"}
+            title={user ? "Hồ sơ của bạn" : "Đăng nhập"}
+          >
+            {user ? <Avatar user={user} /> : <Icon name="person" />}
           </a>
         </header>
         <div className="workspace-grid">
@@ -644,10 +650,10 @@ function Shell({
               <Card asChild className="side-block side-feature">
                 <section>
                   <span className="side-symbol">
-                    <Icon name="compass" size={23} />
+                    <Icon name="person" size={20} />
                   </span>
-                  <h2>Tìm người để theo dõi</h2>
-                  <p>Bảng tin sẽ có bài mới khi những người bạn theo dõi đăng bài.</p>
+                  <h2>Kết nối bạn bè</h2>
+                  <p>Theo dõi bạn bè để xem bài viết mới của họ trong bảng tin.</p>
                   <a href="/people">
                     Tìm tài khoản <Icon name="arrow" size={16} />
                   </a>
@@ -656,10 +662,13 @@ function Shell({
               {user && (
                 <Card asChild className="side-block side-saved">
                   <section>
-                    <h2>Đọc lại lúc rảnh</h2>
-                    <p>Lưu một bài viết để mở lại bất cứ lúc nào.</p>
+                    <span className="side-symbol">
+                      <Icon name="bookmark" size={20} />
+                    </span>
+                    <h2>Bài viết đã lưu</h2>
+                    <p>Đọc lại những bài viết bạn đã đánh dấu.</p>
                     <a href="/bookmarks">
-                      Mở bài viết đã lưu <Icon name="arrow" size={16} />
+                      Xem tất cả <Icon name="arrow" size={16} />
                     </a>
                   </section>
                 </Card>

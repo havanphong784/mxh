@@ -72,6 +72,22 @@ async function capture(name) {
     await page.screenshot({ path: `${shots}/${name}.png`, fullPage: true, animations: "disabled" });
   }
 }
+async function assertSearchFits() {
+  const fits = await page.locator(".workspace-search input").evaluate((input) => {
+    const style = getComputedStyle(input);
+    const label = document.createElement("span");
+    label.style.cssText = "position:fixed;width:max-content;visibility:hidden";
+    label.style.font = style.font;
+    label.textContent = input.placeholder;
+    document.body.append(label);
+    const width = label.offsetWidth;
+    label.remove();
+    return (
+      input.clientWidth >= width + parseFloat(style.paddingRight) + parseFloat(style.paddingLeft)
+    );
+  });
+  assert.ok(fits, `Search placeholder clipped at ${page.viewportSize().width}px`);
+}
 async function assertContrast() {
   const results = await page.evaluate(() => {
     function rgb(value) {
@@ -159,6 +175,22 @@ try {
     assert.equal(await icon.innerHTML(), outline);
   }
   await capture("desktop-light");
+  await assertSearchFits();
+  const rail = page.locator(".rail");
+  await rail.hover();
+  await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(resolve)));
+  assert.equal(await rail.getAttribute("data-pointer-active"), "true");
+  const overflow = await rail.evaluate((el) => [
+    el.scrollWidth - el.clientWidth,
+    el.scrollHeight - el.clientHeight,
+  ]);
+  assert.deepEqual(overflow, [0, 0], "Hover reflection must not enlarge the sidebar");
+  await page.setViewportSize({ width: 1440, height: 440 });
+  await rail.hover();
+  assert.equal(await rail.evaluate((el) => getComputedStyle(el).scrollbarWidth), "none");
+  await rail.getByRole("button", { name: "Đăng xuất" }).scrollIntoViewIfNeeded();
+  assert.ok(await rail.evaluate((el) => el.scrollTop > 0), "Short sidebar can still scroll");
+  await page.setViewportSize({ width: 1440, height: 900 });
   const lightLayout = await page
     .locator(".workspace")
     .evaluate((el) => getComputedStyle(el).gridTemplateColumns);
@@ -191,6 +223,7 @@ try {
       `Overflow at ${width}px`,
     );
     assert.equal(await button("Chuyển sang giao diện tối").isVisible(), true);
+    await assertSearchFits();
     if (width === 390) await capture("phone-light");
   }
   await button("Chuyển sang giao diện tối").click();
@@ -198,12 +231,35 @@ try {
   await assertContrast();
   await capture("phone-dark");
   await page.emulateMedia({ reducedMotion: "reduce" });
+  await card().hover();
+  await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(resolve)));
+  assert.equal(await card().getAttribute("data-pointer-active"), null);
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await card().hover({ position: { x: 24, y: 24 } });
+  await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(resolve)));
+  assert.equal(await card().getAttribute("data-pointer-active"), "true");
+  await page.emulateMedia({ reducedMotion: "reduce" });
   assert.ok(
     await page
       .locator(".social-post-action")
       .first()
       .evaluate((el) => parseFloat(getComputedStyle(el).transitionDuration) <= 0.001),
   );
+  await page.setViewportSize({ width: 320, height: 740 });
+  const draft = page.locator(".social-composer textarea");
+  const audience = page.getByRole("combobox");
+  await draft.fill("Bản nháp riêng");
+  await audience.click();
+  await page.getByRole("option", { name: "Người theo dõi" }).click();
+  const expand = button("Mở rộng ô soạn");
+  assert.ok(await expand.isVisible(), "Inline composer can expand without navigating");
+  const height = (await draft.boundingBox()).height;
+  await expand.click();
+  assert.ok((await draft.boundingBox()).height > height);
+  await button("Thu gọn ô soạn").click();
+  assert.equal(await draft.inputValue(), "Bản nháp riêng");
+  assert.match(await audience.textContent(), /Người theo dõi/);
+  await capture("phone-draft");
   await button("Chuyển sang giao diện sáng").focus();
   // Enter keyboard navigation before checking :focus-visible after pointer clicks.
   await page.keyboard.press("Tab");

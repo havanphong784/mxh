@@ -4,15 +4,15 @@ const SPOTLIGHT_SELECTOR =
   ".rail, .side-block, .social-post, .social-composer, .notif-panel, .msg-panel, .mx-inbox-panel, .mx-search-card, .people-panel, .gate-main";
 const BUTTON_SELECTOR = '.button, [data-slot="button"]';
 const MAGNETIC_SELECTOR = ".button-primary, .msg-send-btn, .mx-search-submit";
-const MAX_MAGNET_PX = 2.5;
-const LERP_FACTOR = 0.16;
+const MAX_MAGNET_PX = 1.5;
+const LERP_FACTOR = 0.22;
 const SETTLE_EPSILON = 0.4;
 
 export function usePointerEffects(): void {
   useEffect(() => {
-    const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)");
-    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-    if (!finePointer.matches || reducedMotion.matches) return;
+    const enabled = window.matchMedia(
+      "(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)",
+    );
 
     const root = document.documentElement;
     let softOrb: HTMLElement | null = null;
@@ -45,11 +45,15 @@ export function usePointerEffects(): void {
     const clearCard = (card: HTMLElement | null) => {
       if (!card) return;
       card.removeAttribute("data-pointer-active");
+      card.style.removeProperty("--px");
+      card.style.removeProperty("--py");
     };
 
     const clearButton = (button: HTMLElement | null) => {
       if (!button) return;
       button.removeAttribute("data-pointer-btn");
+      button.style.removeProperty("--bx");
+      button.style.removeProperty("--by");
       button.style.removeProperty("--mag-x");
       button.style.removeProperty("--mag-y");
     };
@@ -64,8 +68,14 @@ export function usePointerEffects(): void {
       activeCard = nextCard;
       if (activeCard) {
         const rect = activeCard.getBoundingClientRect();
-        activeCard.style.setProperty("--px", `${Math.round(targetX - rect.left)}px`);
-        activeCard.style.setProperty("--py", `${Math.round(targetY - rect.top)}px`);
+        activeCard.style.setProperty(
+          "--px",
+          `${Math.round(targetX - rect.left + activeCard.scrollLeft)}px`,
+        );
+        activeCard.style.setProperty(
+          "--py",
+          `${Math.round(targetY - rect.top + activeCard.scrollTop)}px`,
+        );
         activeCard.dataset.pointerActive = "true";
       }
 
@@ -117,7 +127,11 @@ export function usePointerEffects(): void {
         root.dataset.pointerStage = "active";
       }
 
-      updateTargets();
+      // Trailing frames only move the background reflection, without measuring layout.
+      if (pendingTarget) {
+        updateTargets();
+        pendingTarget = null;
+      }
 
       const dx = Math.abs(targetX - smoothX);
       const dy = Math.abs(targetY - smoothY);
@@ -131,7 +145,7 @@ export function usePointerEffects(): void {
     };
 
     const onPointerMove = (event: PointerEvent) => {
-      if (event.pointerType === "touch") return;
+      if (!enabled.matches || event.pointerType === "touch") return;
       targetX = event.clientX;
       targetY = event.clientY;
       pendingTarget = event.target;
@@ -163,15 +177,12 @@ export function usePointerEffects(): void {
       activeButton = null;
     };
 
-    const onReducedMotionChange = (event: MediaQueryListEvent) => {
-      if (event.matches) resetAll();
-    };
-
     window.addEventListener("pointermove", onPointerMove, { passive: true });
     window.addEventListener("pointerdown", onPointerDown, { passive: true });
     document.addEventListener("pointerleave", resetAll);
     window.addEventListener("blur", resetAll);
-    reducedMotion.addEventListener("change", onReducedMotionChange);
+    enabled.addEventListener("change", resetAll);
+    window.addEventListener("scroll", resetAll, { passive: true, capture: true });
 
     return () => {
       resetAll();
@@ -179,7 +190,8 @@ export function usePointerEffects(): void {
       window.removeEventListener("pointerdown", onPointerDown);
       document.removeEventListener("pointerleave", resetAll);
       window.removeEventListener("blur", resetAll);
-      reducedMotion.removeEventListener("change", onReducedMotionChange);
+      enabled.removeEventListener("change", resetAll);
+      window.removeEventListener("scroll", resetAll, true);
     };
   }, []);
 }

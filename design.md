@@ -1,6 +1,6 @@
 # Quy tắc giao diện MXH
 
-Giao diện đặt nội dung bài viết và cuộc trò chuyện ở vùng chính. Nền sáng ngà ấm hoặc than ấm giúp phân biệt các thẻ với khung trang. Tông màu chủ đạo san hô – hổ phách (Coral Ember) đánh dấu thao tác chính, nút gradient và mục đang chọn. Màu đỏ dành cho lỗi hoặc thao tác có thể làm mất dữ liệu.
+Giao diện đặt nội dung bài viết và cuộc trò chuyện ở vùng chính. Nền xám trung tính kết hợp các đường cong trong [tide.svg](frontend/public/backgrounds/tide.svg) bên dưới lớp họa tiết. Tông màu chủ đạo san hô – hổ phách (Coral Ember) đánh dấu thao tác chính, nút gradient và mục đang chọn. Màu đỏ dành cho lỗi hoặc thao tác có thể làm mất dữ liệu.
 
 ## Chế độ màu và chữ
 
@@ -8,12 +8,12 @@ Giao diện đặt nội dung bài viết và cuộc trò chuyện ở vùng ch�
 
 | Vai trò   | Biến CSS         | Sáng      | Tối       |
 | --------- | ---------------- | --------- | --------- |
-| Nền trang | `--color-paper`  | `#faf7f4` | `#151212` |
-| Nền thẻ   | `--color-card`   | `#fffdfa` | `#1c1818` |
-| Chữ chính | `--color-ink`    | `#231c19` | `#f3ede8` |
-| Chữ phụ   | `--color-muted`  | `#63564f` | `#b2a398` |
-| Viền      | `--color-rule`   | `#e5dcd4` | `#352d2b` |
-| Thao tác  | `--color-accent` | `#bd3a28` | `#ff9a76` |
+| Nền trang | `--color-paper`  | `#f7f7f8` | `#121216` |
+| Nền thẻ   | `--color-card`   | `#ffffff` | `#202026` |
+| Chữ chính | `--color-ink`    | `#212129` | `#faf9fa` |
+| Chữ phụ   | `--color-muted`  | `#595966` | `#bcbcc7` |
+| Viền      | `--color-rule`   | `#dfdfe6` | `#393942` |
+| Thao tác  | `--color-accent` | `#bd3041` | `#ff897c` |
 
 Nút thao tác chính dùng biến `--btn-gradient` (đỏ san hô → cam cháy ở chế độ sáng; san hô đào → hổ phách sáng ở chế độ tối) bảo đảm độ tương phản chữ tối thiểu 4,5:1 trên mọi điểm dừng màu. Nền trang dùng wallpaper SVG trong [public/backgrounds/](frontend/public/backgrounds/) (`wallpaper.svg` và `wallpaper-dark.svg`) kết hợp lớp phủ kính mờ (glass sidebar/pane; giảm `backdrop-filter` trên thẻ nội dung ở màn hình ≤ 730 px để giữ mượt GPU di động). Hiệu ứng con trỏ trong [pointer-effects.ts](frontend/src/lib/pointer-effects.ts) di chuyển hào quang nền (`.pointer-aura`) bằng GPU `transform: translate3d(...)`, chiếu sáng bề mặt thẻ/viền và tạo ánh phản chiếu + lực hút nhẹ trên nút chính khi thiết bị dùng chuột; tự động tắt khi bật `prefers-reduced-motion` hoặc trên thiết bị cảm ứng. Chuyển động UI dùng chung `motion` (`LazyMotion` + `domMax` + `MotionConfig reducedMotion="user"`) cùng preset trong [motion.ts](frontend/src/lib/motion.ts) và [RollingCount.tsx](frontend/src/components/ui/RollingCount.tsx) (pill trượt điều hướng/tab hồ sơ, chuyển trang nhẹ, số cuộn tương tác/chưa đọc, radial ripple đổi giao diện sáng/tối, banner bài mới, menu mobile, chấm chưa đọc thông báo, trượt lightbox, shimmer skeleton và transition `<dialog>`).
 
@@ -27,12 +27,14 @@ Noto Sans được phục vụ từ [thư mục phông chữ](frontend/public/fo
 
 | Chiều rộng khung nhìn | Bố cục trang chính                                                                                               |
 | --------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| Từ 1.180 px           | Khung rộng tối đa 1.360 px. Thanh điều hướng trái rộng 208 px, nội dung ở giữa, vùng gợi ý bên phải rộng 280 px. |
+| Từ 1.180 px           | Khung rộng tối đa 1.344 px. Thanh điều hướng trái rộng 232 px, nội dung ở giữa, vùng gợi ý bên phải rộng 296 px. |
 | 961–1.179 px          | Ẩn vùng gợi ý để dành chiều rộng cho nội dung.                                                                   |
-| 731–960 px            | Thu thanh bên còn 72 px và dùng biểu tượng điều hướng.                                                           |
+| 731–960 px            | Thu thanh bên còn 76 px và dùng biểu tượng điều hướng.                                                           |
 | Đến 730 px            | Hiển thị một cột, thanh điều hướng cố định ở đáy và chừa khoảng trống cho vùng an toàn của thiết bị.             |
 
 [Khung ứng dụng](frontend/src/app.tsx) dành vùng rộng cho `/messages` và từng cuộc trò chuyện. Ở chiều rộng tối đa 58 rem, [tin nhắn](frontend/src/messages/messages.css) hiển thị danh sách hoặc nội dung cuộc trò chuyện. Nút quay lại đưa người đọc về danh sách. Trang [thông báo](frontend/src/notifications/notifications.css) dùng bố cục thông thường.
+
+Viền phản sáng nằm trong thanh bên để không làm tràn khung khi rê chuột. Thanh bên ẩn cả hai thanh cuộn nhưng vẫn cho phép cuộn dọc khi cửa sổ thấp.
 
 ## Kiểm tra khi sửa giao diện
 

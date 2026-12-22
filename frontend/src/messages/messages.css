@@ -1,4 +1,4 @@
-/* Standalone Messages page — MXH full-height frosted teal split chat workspace */
+/* Standalone Messages page */
 .msg-page {
   min-width: 0;
   color: var(--ink);
@@ -33,7 +33,7 @@
   display: grid;
   grid-template-columns: minmax(276px, 340px) minmax(0, 1fr);
   min-width: 0;
-  height: calc(100dvh - 84px);
+  height: calc(100dvh - 92px);
   min-height: 520px;
   max-height: 920px;
   border: 1px solid var(--pane-border-strong);
@@ -155,7 +155,6 @@
   font-size: var(--text-2xl);
   font-weight: 600;
   line-height: 1.25;
-  letter-spacing: -0.025em;
 }
 
 .msg-list-actions {

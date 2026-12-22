@@ -392,6 +392,16 @@ export function Auth({
               Đọc điều bạn quan tâm. Viết điều bạn muốn chia sẻ. Nối tiếp câu chuyện trong tin nhắn.
             </p>
           </div>
+          <div className="story-chat" aria-hidden="true">
+            <span className="story-bubble">
+              <Icon name="heart" active size={58} />
+            </span>
+            <span className="story-bubble story-reply">
+              <i />
+              <i />
+              <i />
+            </span>
+          </div>
         </aside>
         <AuthPanel
           route={route}

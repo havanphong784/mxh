@@ -159,9 +159,9 @@ Phông Noto Sans có ba độ đậm 400, 500 và 600, được phục vụ từ
 
 | Vùng giao diện                                       | Điều kiện     | Thay đổi                                                                                                    |
 | ---------------------------------------------------- | ------------- | ----------------------------------------------------------------------------------------------------------- |
-| [Khung trang](../../frontend/src/app.tsx)            | Từ 1.180 px   | Trong khung tối đa 1.360 px, thanh bên chiếm 208 px, cột gợi ý chiếm 280 px và nội dung dùng phần còn lại.  |
+| [Khung trang](../../frontend/src/app.tsx)            | Từ 1.180 px   | Trong khung tối đa 1.344 px, thanh bên chiếm 232 px, cột gợi ý chiếm 296 px và nội dung dùng phần còn lại.  |
 | Trang chính                                          | 961–1.179 px  | Ẩn gợi ý, đưa ô tìm kiếm lên trên nội dung.                                                                 |
-| Thanh điều hướng                                     | 731–960 px    | Thu thanh bên còn 72 px. Biểu tượng vẫn có nhãn dành cho trình đọc màn hình.                                |
+| Thanh điều hướng                                     | 731–960 px    | Thu thanh bên còn 76 px. Biểu tượng vẫn có nhãn dành cho trình đọc màn hình.                                |
 | Thanh điều hướng                                     | Tối đa 730 px | Chuyển xuống đáy, gom thao tác phụ vào mục Thêm và chừa vùng an toàn cho thiết bị.                          |
 | [Tin nhắn](../../frontend/src/messages/messages.css) | Tối đa 58 rem | Mở hội thoại thì ẩn danh sách. Khi chiều rộng từ 520 px trở xuống, thu gọn khoảng đệm và bố cục khung chat. |
 | [Bài viết](../../frontend/src/social/social.css)     | Tối đa 520 px | Giảm khoảng đệm và thu nhỏ tiêu đề còn 22 px.                                                               |

@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 960" preserveAspectRatio="none" fill="none">
+  <defs>
+    <linearGradient id="silk" x1="0" y1="0" x2="1" y2=".35">
+      <stop stop-color="#ff646e" stop-opacity=".35"/>
+      <stop offset=".32" stop-color="#ff9985" stop-opacity=".22"/>
+      <stop offset=".56" stop-color="#ea95c6" stop-opacity=".12"/>
+      <stop offset=".8" stop-color="#7ebfdb" stop-opacity=".28"/>
+      <stop offset="1" stop-color="#47c8bd" stop-opacity=".14"/>
+    </linearGradient>
+    <linearGradient id="light" x2="0" y2="1">
+      <stop stop-color="white" stop-opacity=".22"/>
+      <stop offset="1" stop-color="white" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="rim">
+      <stop stop-color="#fff" stop-opacity=".5"/>
+      <stop offset=".24" stop-color="#fff" stop-opacity="0"/>
+      <stop offset=".7" stop-color="#fff" stop-opacity=".42"/>
+      <stop offset="1" stop-color="#fff" stop-opacity=".06"/>
+    </linearGradient>
+    <filter id="blur" x="-30%" y="-40%" width="160%" height="180%">
+      <feGaussianBlur stdDeviation="42"/>
+    </filter>
+  </defs>
+  <g filter="url(#blur)" stroke="url(#silk)">
+    <path d="M-80 300C320 620 280 990 778 835S1190 380 1540 512" stroke-width="210"/>
+    <path d="M-90 114Q354 -94 703 45T1590 64" stroke-width="144" opacity=".52"/>
+  </g>
+  <path d="M-20 255C355 592 303 1035 778 835S1180 365 1480 477V980H-20Z" fill="url(#silk)" opacity=".44"/>
+  <path d="M-20 405C340 542 472 1004 950 726S1210 550 1480 518V980H-20Z" fill="url(#light)" opacity=".36"/>
+  <path d="M-20 255C355 592 303 1035 778 835S1180 365 1480 477M-20 405C340 542 472 1004 950 726S1210 550 1480 518" stroke="url(#rim)" stroke-width="1.5"/>
+</svg>

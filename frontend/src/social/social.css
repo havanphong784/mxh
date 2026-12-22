@@ -1,7 +1,3 @@
-/* Hallmark · shape: app screen · social controls · theme: monochrome (by request) · layout: preserved · v2.0.0 */
-/* Hallmark · pre-emit critique: P4 H4 E4 S4 R4 V3 · weakest: V, compact headings put the existing post content first */
-/* Hallmark · waive 28b · social media video appears below the fold · the media contract supplies no poster URL for social uploads */
-/* Hallmark · dismissed 28a · first static image is an avatar; first post media receives eager loading and high fetch priority */
 .social-slice {
   --social-edge: clamp(0.9rem, 3vw, 1.65rem);
   --social-serif: var(--font-display);
@@ -67,14 +63,8 @@
   text-align: center;
 }
 .social-slice .social-heading {
-  display: flex;
-  justify-content: space-between;
-  align-items: end;
-  flex-wrap: wrap;
-  gap: 1rem;
-  padding: clamp(1.65rem, 5vw, 3.2rem) var(--social-edge) 1.45rem;
-  border-bottom: 1px solid var(--line);
-  background: var(--paper);
+  padding: var(--space-2xs) 0 0;
+  margin-bottom: var(--space-md);
 }
 .social-slice .social-back {
   display: inline-flex;
@@ -86,10 +76,6 @@
 }
 .social-slice .social-back {
   margin-bottom: 0.85rem;
-}
-.social-slice .social-heading-actions {
-  display: flex;
-  flex-wrap: wrap;
 }
 .social-slice .social-discovery-tools {
   padding: 1.15rem var(--social-edge) 0;
@@ -221,8 +207,17 @@
 .social-slice .social-post-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.15rem 0.4rem;
-  margin: 0.55rem 0 0 2.75rem;
+  gap: 0.15rem var(--space-md);
+  margin: var(--space-sm) 0 0 3.15rem;
+  padding-top: var(--space-2xs);
+  border-top: 1px solid var(--pane-border-strong);
+}
+.social-slice .social-post-action:where(:last-child) {
+  margin-left: auto;
+}
+.social-slice .social-post-action svg {
+  width: 19px;
+  height: 19px;
 }
 .social-slice .social-post-action,
 .social-slice .social-icon-button {
@@ -303,7 +298,9 @@
   align-items: flex-end;
   flex-wrap: wrap;
   gap: 0.55rem;
-  margin-top: 0.75rem;
+  margin-top: var(--space-xs);
+  padding-top: var(--space-sm);
+  border-top: 1px solid var(--pane-border-strong);
 }
 .social-slice .social-file {
   position: relative;
@@ -391,7 +388,7 @@
 }
 .social-slice .social-dialog-backdrop {
   position: fixed;
-  z-index: 20;
+  z-index: var(--z-modal);
   inset: 0;
   display: grid;
   place-items: center;
@@ -438,14 +435,6 @@
   padding: 1.5rem var(--social-edge);
   color: var(--muted);
 }
-.social-slice .social-heading {
-  min-height: 80px;
-  padding: var(--space-xs) 0 var(--space-md);
-  background: transparent;
-  border-bottom: 1px solid var(--pane-border-strong);
-  border-radius: 0;
-  margin-bottom: var(--space-md);
-}
 .social-slice .social-discovery-tools {
   padding: 0 0 var(--space-sm);
   margin-bottom: var(--space-md);
@@ -456,16 +445,17 @@
 }
 .social-slice .social-post-list {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-md);
 }
 .social-slice .social-post {
   border: 1px solid var(--pane-border);
   border-radius: var(--radius-pane);
-  padding: var(--space-md) var(--space-lg);
+  padding: 20px var(--space-lg) var(--space-xs);
   background-color: var(--pane-bg);
   box-shadow: var(--pane-shadow);
-  backdrop-filter: blur(8px) saturate(135%);
-  -webkit-backdrop-filter: blur(8px) saturate(135%);
+  backdrop-filter: blur(14px) saturate(125%);
+  -webkit-backdrop-filter: blur(14px) saturate(125%);
   transition:
     border-color var(--dur-short) var(--ease-out),
     box-shadow var(--dur-short) var(--ease-out);
@@ -490,8 +480,14 @@
   padding: var(--space-md) var(--space-lg);
   background-color: var(--pane-bg);
   box-shadow: var(--pane-shadow);
-  backdrop-filter: blur(8px) saturate(135%);
-  -webkit-backdrop-filter: blur(8px) saturate(135%);
+  backdrop-filter: blur(18px) saturate(135%);
+  -webkit-backdrop-filter: blur(18px) saturate(135%);
+  transition: box-shadow var(--dur-short) var(--ease-out);
+}
+.social-slice .social-composer:focus-within {
+  box-shadow:
+    0 0 0 3px var(--focus-halo),
+    var(--pane-shadow-lift);
 }
 .social-slice .social-composer[data-pointer-active="true"] {
   border-color: var(--pointer-border-glow);
@@ -553,16 +549,9 @@
 }
 .social-slice .social-heading h1 {
   margin: 0;
-  color: var(--green);
-  font-family: var(--social-serif);
-  font-size: clamp(2.2rem, 5vw, 3.6rem);
-  font-weight: 500;
-  letter-spacing: -0.035em;
-  line-height: 1.06;
-  text-wrap: balance;
 }
 .social-slice .social-heading p {
-  margin: 0.65rem 0 0;
+  margin: var(--space-2xs) 0 0;
   color: var(--muted);
   line-height: 1.5;
   max-width: 62ch;
@@ -858,7 +847,6 @@
   font-size: clamp(1.35rem, 3.2vw, 1.85rem);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
-  letter-spacing: -0.02em;
   text-shadow: 0 1px 10px rgb(0 0 0 / 0.45);
   pointer-events: none;
 }
@@ -1393,9 +1381,10 @@
   }
   .social-slice .social-post-actions {
     justify-content: space-between;
+    column-gap: var(--space-3xs);
   }
-  .social-slice .social-heading {
-    align-items: start;
+  .social-slice .social-post-action:last-child {
+    margin-left: 0;
   }
   .social-slice .social-byline {
     gap: 0.5rem;
@@ -1496,6 +1485,38 @@
   box-shadow:
     0 0 0 3px var(--focus-halo),
     var(--inset-shadow);
+}
+.social-slice .social-composer[data-inline="true"] .social-compose-text textarea {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  min-height: 48px;
+  max-height: 40dvh;
+  resize: none;
+  padding: 7px 0;
+}
+.social-slice
+  .social-composer[data-inline="true"]
+  .social-compose-text:has([aria-expanded="true"])
+  textarea {
+  min-height: min(216px, 40dvh);
+}
+.social-slice .social-compose-tools .social-visibility-select {
+  background: var(--inset-bg);
+  border-color: transparent;
+  border-radius: var(--radius-pill);
+  box-shadow: none;
+  font-weight: 500;
+}
+.social-slice .social-compose-tools .social-file {
+  background: var(--nav-hover-bg);
+  color: var(--accent);
+}
+.social-slice :where(.social-compose-tools) .button:disabled {
+  background: var(--color-paper-2);
+  color: var(--muted);
+  box-shadow: none;
+  opacity: 1;
 }
 .social-slice .social-post-menu summary::-webkit-details-marker {
   display: none;
@@ -1613,15 +1634,40 @@
     border-radius: var(--radius-stock) var(--radius-stock) 0 0;
   }
   .social-slice .social-heading {
-    min-height: 0;
-    padding: var(--space-xs) 0 var(--space-md);
-    margin-bottom: var(--space-md);
+    padding: var(--space-xs) var(--space-2xs) 0;
+    margin-bottom: var(--space-sm);
   }
   .social-slice .social-post {
-    padding: var(--space-md);
+    padding: var(--space-md) var(--space-md) var(--space-2xs);
   }
   .social-slice .social-composer {
-    padding: var(--space-md);
+    padding: var(--space-sm);
+  }
+  .social-slice .social-compose-tools {
+    position: relative;
+    gap: var(--space-2xs);
+    padding-top: var(--space-xs);
+  }
+  .social-slice .social-compose-tools .button {
+    margin-left: auto;
+    padding-inline: var(--space-sm);
+  }
+  .social-slice .social-compose-tools .social-visibility-select {
+    padding-inline: var(--space-xs);
+    gap: var(--space-2xs);
+  }
+  .social-slice .social-count {
+    position: absolute;
+    top: -18px;
+    right: 0;
+    min-height: 0;
+    font-size: 0.6875rem;
+  }
+  .social-slice .social-composer:has(textarea:placeholder-shown) .social-count {
+    visibility: hidden;
+  }
+  .social-slice .social-composer:has(textarea:not(:placeholder-shown)) .social-compose-tools {
+    margin-top: 20px;
   }
   .social-slice .social-post-actions {
     margin-inline-start: 0;
@@ -1657,6 +1703,16 @@
     flex-basis: 3rem;
     width: 3rem;
     height: 3rem;
+  }
+}
+@media (max-width: 359px) {
+  .social-slice .social-compose-tools .button {
+    padding-inline: var(--space-xs);
+    font-size: var(--text-xs);
+  }
+  .social-slice .social-compose-tools .social-visibility-select {
+    font-size: var(--text-xs);
+    padding-inline: 6px;
   }
 }
 @media (prefers-reduced-transparency: reduce) {
@@ -1735,6 +1791,7 @@
 }
 .social-slice .social-post-list > li:not(:has(.social-post-menu[open])) {
   content-visibility: auto;
+  overflow-clip-margin: 16px;
   contain-intrinsic-size: auto 260px;
 }
 .social-slice .social-post-list > li.fx-post-enter .social-post {

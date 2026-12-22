@@ -34,7 +34,7 @@ export function VisibilityPicker({
 }) {
   return (
     <label className="social-visibility" htmlFor="social-visibility-select">
-      <span>Ai có thể xem?</span>
+      <span className="social-sr">Ai có thể xem?</span>
       <Select value={value} onValueChange={(next) => onChange(next as Visibility)}>
         <SelectTrigger
           id="social-visibility-select"

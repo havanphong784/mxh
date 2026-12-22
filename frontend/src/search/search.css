@@ -1,4 +1,4 @@
-/* Unified Search & Explore design system — MXH frosted teal */
+/* Unified Search & Explore */
 .mx-search-header {
   display: grid;
   gap: 4px;
@@ -12,7 +12,6 @@
   font-size: var(--text-2xl);
   font-weight: 600;
   line-height: 1.25;
-  letter-spacing: -0.025em;
   color: var(--color-ink);
 }
 

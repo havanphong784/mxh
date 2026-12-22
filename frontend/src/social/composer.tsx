@@ -1,3 +1,5 @@
+import MaximizeIcon from "lucide-react/icons/maximize-2";
+import MinimizeIcon from "lucide-react/icons/minimize-2";
 import { AnimatePresence } from "motion/react";
 import * as m from "motion/react-m";
 import type { FormEvent, RefObject } from "react";
@@ -524,6 +526,8 @@ function ComposerForm({
   reorder: (fromId: number, toId: number) => void;
   submit: (event: FormEvent<HTMLFormElement>) => void;
 }) {
+  const [expanded, setExpanded] = useState(false);
+  const expandLabel = expanded ? "Thu gọn ô soạn" : "Mở rộng ô soạn";
   return (
     <form className="social-composer" data-inline={inline} onSubmit={submit}>
       {!inline && (
@@ -545,6 +549,18 @@ function ComposerForm({
           onChange={(event) => setText(event.currentTarget.value)}
           disabled={Boolean(progress)}
         />
+        {inline && (
+          <button
+            type="button"
+            className="social-icon-button"
+            title={expandLabel}
+            aria-label={expandLabel}
+            aria-expanded={expanded}
+            onClick={() => setExpanded(!expanded)}
+          >
+            {expanded ? <MinimizeIcon size={17} /> : <MaximizeIcon size={17} />}
+          </button>
+        )}
       </div>
       <LinkPreview text={text} />
       <AttachmentList

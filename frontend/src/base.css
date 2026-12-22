@@ -111,27 +111,6 @@ td.num {
   clip-path: inset(50%);
   white-space: nowrap;
 }
-[data-slot] {
-  position: relative;
-  overflow: hidden;
-  background: linear-gradient(
-    160deg,
-    var(--color-paper-2, var(--color-paper)),
-    var(--color-paper-3, var(--color-paper))
-  );
-}
-[data-slot] > img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  z-index: 1;
-}
-[data-slot]:has(> img) > :not(img):not([data-keep]) {
-  /* biome-ignore lint/complexity/noImportantStyles: Real slot images must hide placeholder content regardless of component display. */
-  display: none !important;
-}
 @media (max-width: 60rem) {
   :root {
     --gutter: 24px;
@@ -162,8 +141,4 @@ td.num {
     /* biome-ignore lint/complexity/noImportantStyles: Respect the user's reduced-motion preference over smooth scrolling. */
     scroll-behavior: auto !important;
   }
-}
-/* photographs: natural vib=12 exp=4 */
-[data-slot] > img {
-  filter: saturate(1.06) brightness(1.04);
 }

@@ -61,11 +61,7 @@ export function SearchPanel({
   const action = isPeople ? "/people" : "/search";
   const inputId = isPeople ? "mx-search-people-input" : "mx-search-posts-input";
   const errorId = `${inputId}-error`;
-  const placeholder = isPeople
-    ? "Tìm theo tên hiển thị hoặc @username…"
-    : isExplore
-      ? "Tìm bài viết trong cộng đồng…"
-      : "Tìm theo nội dung bài viết…";
+  const placeholder = isPeople ? "Tên hoặc @username" : "Từ khóa bài viết";
 
   const nextHref = isPeople
     ? searchPeopleHref(input)
