@@ -10,13 +10,21 @@ import {
   SelectTrigger,
   SelectValue,
 } from "../components/ui/select";
-import { Icon as SharedIcon } from "../icons";
+import { type IconName, Icon as SharedIcon } from "../icons";
 import { EASE_SNAP } from "../lib/motion";
 import type { Author, Media, Visibility } from "./model";
 import { formatMediaDuration, resolveMediaLayout, splitPostMedia, VISIBILITIES } from "./model";
 
-export function Icon({ name, active = false }: { name: string; active?: boolean }) {
-  return <SharedIcon name={name} size={20} active={active} />;
+export function Icon({
+  name,
+  active = false,
+  size = 20,
+}: {
+  name: IconName;
+  active?: boolean;
+  size?: number;
+}) {
+  return <SharedIcon name={name} size={size} active={active} />;
 }
 
 export function Avatar({ user }: { user: Author }) {

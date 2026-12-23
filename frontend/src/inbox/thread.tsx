@@ -224,7 +224,7 @@ function ThreadReplyForm({
               disabled={sending}
               onClick={() => attachments.remove(item.id)}
             >
-              ×
+              <SharedIcon name="close" size={16} />
             </Button>
             {item.state === "uploading" && (
               <progress

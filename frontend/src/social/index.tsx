@@ -650,7 +650,7 @@ export function UserTimeline({
               transition={SPRING_TACTILE}
             />
           )}
-          <Icon name="post" />
+          <Icon name="post" active={!replies} />
           <span>Bài viết</span>
         </Button>
         <Button
@@ -666,7 +666,7 @@ export function UserTimeline({
               transition={SPRING_TACTILE}
             />
           )}
-          <Icon name="reply" />
+          <Icon name="reply" active={Boolean(replies)} />
           <span>Trả lời</span>
         </Button>
       </div>

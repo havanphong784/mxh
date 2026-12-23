@@ -36,6 +36,8 @@ TanStack Query được cấu hình tại `src/lib/query-client.ts` và dùng ch
 
 `components.json` giữ cấu hình shadcn cho Vite app. Các component source `Button`, `Input`, `Textarea`, `Select`, `Card` và `Badge` nằm trong `src/components/ui/`, có thể chỉnh sửa trực tiếp trong repo; `Avatar` và `ErrorBoundary` là component dùng chung của dự án. Tailwind CSS v4 được gắn qua Vite plugin và dùng semantic CSS variables trong `tokens.css`; cấu hình không nhập preflight để giữ bố cục CSS theo feature.
 
+Biểu tượng giao diện dùng [Solar Icons](https://solar-icons.dev/) của 480 Design ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)), với màu và kích thước theo giao diện MXH. Dùng `Icon` trong `src/icons.tsx` cho cả component mới từ shadcn: mặc định là Linear, trạng thái đang chọn dùng Bold.
+
 ## Kiểm thử và đóng gói
 
 Các lệnh sau chạy từ thư mục gốc. Ba lệnh đầu dùng trực tiếp mã nguồn. Hai lệnh cuối cần Vite đang chạy và Chromium của Playwright. Nếu chưa có Chromium, chạy `npx playwright install chromium --only-shell`.

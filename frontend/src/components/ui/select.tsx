@@ -1,8 +1,6 @@
 import * as SelectPrimitive from "@radix-ui/react-select";
-import CheckIcon from "lucide-react/icons/check";
-import ChevronDownIcon from "lucide-react/icons/chevron-down";
-import ChevronUpIcon from "lucide-react/icons/chevron-up";
 import type * as React from "react";
+import { Icon } from "@/icons";
 import { cn } from "@/lib/utils";
 
 function Select({ ...props }: React.ComponentProps<typeof SelectPrimitive.Root>) {
@@ -43,7 +41,11 @@ function SelectTrigger({
     >
       {children}
       <SelectPrimitive.Icon asChild>
-        <ChevronDownIcon className="pointer-events-none size-4 text-muted-foreground" />
+        <Icon
+          name="chevronDown"
+          size={16}
+          className="pointer-events-none size-4 text-muted-foreground"
+        />
       </SelectPrimitive.Icon>
     </SelectPrimitive.Trigger>
   );
@@ -113,7 +115,7 @@ function SelectItem({
     >
       <span className="pointer-events-none absolute right-2 flex size-4 items-center justify-center">
         <SelectPrimitive.ItemIndicator>
-          <CheckIcon className="pointer-events-none" />
+          <Icon name="check" size={16} className="pointer-events-none" />
         </SelectPrimitive.ItemIndicator>
       </span>
       <SelectPrimitive.ItemText>{children}</SelectPrimitive.ItemText>
@@ -147,7 +149,7 @@ function SelectScrollUpButton({
       )}
       {...props}
     >
-      <ChevronUpIcon />
+      <Icon name="chevronUp" size={16} />
     </SelectPrimitive.ScrollUpButton>
   );
 }
@@ -165,7 +167,7 @@ function SelectScrollDownButton({
       )}
       {...props}
     >
-      <ChevronDownIcon />
+      <Icon name="chevronDown" size={16} />
     </SelectPrimitive.ScrollDownButton>
   );
 }

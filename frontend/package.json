@@ -20,10 +20,10 @@
   "dependencies": {
     "@radix-ui/react-select": "^2.5.1",
     "@radix-ui/react-slot": "^1.5.4",
+    "@solar-icons/react": "^2.8.0",
     "@tanstack/react-query": "^5.108.9",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
-    "lucide-react": "^1.94.0",
     "motion": "^15.0.3",
     "react": "^19.2.8",
     "react-dom": "^19.2.8",

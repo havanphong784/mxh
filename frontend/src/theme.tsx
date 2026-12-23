@@ -63,7 +63,7 @@ export function SoundToggle() {
           exit={{ opacity: 0, scale: 0.72 }}
           transition={ICON_SWAP_TRANSITION}
         >
-          <Icon name={isEnabled ? "volume" : "volumeOff"} size={19} />
+          <Icon name={isEnabled ? "volume" : "volumeOff"} size={19} active={isEnabled} />
         </m.span>
       </AnimatePresence>
     </button>

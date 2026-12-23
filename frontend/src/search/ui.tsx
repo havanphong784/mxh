@@ -2,7 +2,7 @@ import type { FormEvent, ReactNode } from "react";
 import { useRef, useState } from "react";
 import { Button } from "../components/ui/button";
 import { Input } from "../components/ui/input";
-import { Icon } from "../icons";
+import { Icon, type IconName } from "../icons";
 import "./search.css";
 
 export function searchPostsHref(q: string, mediaOnly = false, base = "/search") {
@@ -169,7 +169,7 @@ export function SearchPanel({
               href={searchPostsHref("", true, "/explore")}
               aria-current={mediaOnly ? "page" : undefined}
             >
-              <Icon name="image" size={15} />
+              <Icon name="image" size={15} active={mediaOnly} />
               <span>Có tệp đính kèm</span>
             </a>
           </nav>
@@ -199,7 +199,7 @@ export function SearchPanel({
               href={searchPostsHref(effectiveQuery, !mediaOnly, "/search")}
               aria-current={mediaOnly ? "true" : undefined}
             >
-              <Icon name="image" size={15} />
+              <Icon name="image" size={15} active={mediaOnly} />
               <span>Có tệp đính kèm</span>
             </a>
           )}
@@ -248,7 +248,7 @@ export function SearchStateCard({
   error,
   actions,
 }: {
-  icon: string;
+  icon: IconName;
   title: string;
   description?: string;
   error?: boolean;

@@ -12,6 +12,7 @@ import { Card } from "./components/ui/card";
 import { ErrorBoundary } from "./components/ui/ErrorBoundary";
 import { Input } from "./components/ui/input";
 import { RollingCount } from "./components/ui/RollingCount";
+import type { IconName } from "./icons";
 import { SPRING_TACTILE, VIEW_TRANSITION } from "./lib/motion";
 import { usePointerEffects } from "./lib/pointer-effects";
 import { queryClient } from "./lib/query-client";
@@ -32,13 +33,14 @@ const NotificationsPage = lazy(() =>
 const MessagesPage = lazy(() =>
   import("./messages/index").then((m) => ({ default: m.MessagesPage })),
 );
-const topLinks = [
+type NavItem = [url: string, label: string, icon: IconName];
+const topLinks: NavItem[] = [
   ["/", "Bảng tin", "home"],
   ["/explore", "Khám phá", "compass"],
   ["/notifications", "Thông báo", "bell"],
   ["/messages", "Tin nhắn", "mail"],
 ];
-const personalLinks = [
+const personalLinks: NavItem[] = [
   ["/bookmarks", "Đã lưu", "bookmark"],
   ["/likes", "Đã thích", "heart"],
   ["/settings", "Cài đặt", "settings"],
@@ -392,8 +394,8 @@ function PhoneMoreMenu({
   profile: string;
   logout: () => void;
   ending: boolean;
-  links: string[][];
-  navLink: (link: string[], pillGroup?: "rail-nav-pill" | "phone-nav-pill") => ReactNode;
+  links: NavItem[];
+  navLink: (link: NavItem, pillGroup?: "rail-nav-pill" | "phone-nav-pill") => ReactNode;
 }) {
   const [more, setMore] = useState(false);
   const morePanel = useRef<HTMLDivElement>(null);
@@ -537,7 +539,7 @@ function Shell({
   const links = user ? topLinks : topLinks.slice(0, 2);
   const profile = user ? `/profile/${encodeURIComponent(user.username)}` : "/login";
   const wide = pathname.startsWith("/messages");
-  function navLink([url, label, icon]: string[], pillGroup?: "rail-nav-pill" | "phone-nav-pill") {
+  function navLink([url, label, icon]: NavItem, pillGroup?: "rail-nav-pill" | "phone-nav-pill") {
     const active = pathname === url || (url !== "/" && pathname.startsWith(`${url}/`));
     const count = counts[icon as keyof typeof counts];
     return (

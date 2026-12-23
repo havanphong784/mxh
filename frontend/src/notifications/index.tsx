@@ -2,7 +2,7 @@ import { AnimatePresence } from "motion/react";
 import * as m from "motion/react-m";
 import { useCallback, useMemo, useState } from "react";
 import { Button } from "../components/ui/button";
-import { Icon as SharedIcon } from "../icons";
+import { type IconName, Icon as SharedIcon } from "../icons";
 import type { Notice } from "../inbox/data";
 import { markAllNoticesRead, markNoticeRead, readNotices, unreadCount } from "../inbox/data";
 import { Avatar, Pager, Status, Time } from "../inbox/ui";
@@ -14,7 +14,7 @@ import "./notifications.css";
 
 type FilterKey = "all" | "unread" | "LIKE" | "REPLY" | "SHARE" | "FOLLOW";
 
-const filterOptions: Array<{ key: FilterKey; label: string; icon?: string }> = [
+const filterOptions: Array<{ key: FilterKey; label: string; icon?: IconName }> = [
   { key: "all", label: "Tất cả" },
   { key: "unread", label: "Chưa đọc" },
   { key: "LIKE", label: "Thích", icon: "heart" },
@@ -31,7 +31,7 @@ const actionCopy: Record<Notice["type"], string> = {
   FOLLOW: "đã theo dõi bạn",
 };
 
-const badgeIcon: Record<Notice["type"], { name: string; kind: string; label: string }> = {
+const badgeIcon: Record<Notice["type"], { name: IconName; kind: string; label: string }> = {
   LIKE: { name: "heart", kind: "like", label: "Lượt thích" },
   REPLY: { name: "reply", kind: "reply", label: "Trả lời" },
   REPOST: { name: "repost", kind: "repost", label: "Chia sẻ" },

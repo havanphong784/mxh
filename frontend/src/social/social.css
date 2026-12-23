@@ -1767,14 +1767,8 @@
 .social-slice .social-quote .social-media-grid {
   border-radius: 12px;
 }
-.social-slice .social-post-action[aria-pressed="true"] svg {
-  stroke-width: 2.2;
-}
 .social-slice .social-post-menu button:hover {
   background: var(--green-soft);
-}
-.social-slice .social-post-action[aria-pressed="true"] svg {
-  stroke-width: 1.75;
 }
 /* Tactile pop, spin, tuck, and entry animations for social interactions */
 .social-slice .social-post-action[data-fx="like"] svg {

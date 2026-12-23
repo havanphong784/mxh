@@ -163,11 +163,25 @@ try {
     const icon = control.locator(`[data-icon="${name}"]`);
     const outline = await icon.innerHTML();
     assert.equal(await icon.getAttribute("data-variant"), "outline");
+    assert.equal(
+      await icon
+        .locator("path")
+        .first()
+        .evaluate((path) => getComputedStyle(path).fill),
+      "none",
+    );
     await control.click();
     const pressed = card().getByRole("button", { name: `${on}: 1`, exact: true });
     await pressed.waitFor();
     assert.equal(await pressed.getAttribute("aria-pressed"), "true");
     assert.equal(await pressed.locator("svg").getAttribute("data-variant"), "selected");
+    assert.ok(
+      await pressed
+        .locator("svg path")
+        .first()
+        .evaluate((path) => getComputedStyle(path).fill !== "none"),
+      `${name} should be filled when selected`,
+    );
     assert.notEqual(await pressed.locator("svg").innerHTML(), outline);
     await pressed.click();
     await control.waitFor();

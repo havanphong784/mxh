@@ -1,10 +1,10 @@
 import { Avatar as SharedAvatar } from "../components/ui/Avatar";
 import { Button } from "../components/ui/button";
-import { Icon as SharedIcon } from "../icons";
+import { type IconName, Icon as SharedIcon } from "../icons";
 import { InfiniteScrollSentinel } from "../infinite-scroll";
 import type { User } from "../session";
 
-export function Icon({ name, active = false }: { name: string; active?: boolean }) {
+export function Icon({ name, active = false }: { name: IconName; active?: boolean }) {
   return <SharedIcon name={name} size={19} active={active} />;
 }
 
