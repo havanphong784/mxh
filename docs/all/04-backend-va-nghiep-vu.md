@@ -13,9 +13,9 @@
 | Facade liên module  | UsersService, UsersAuthService, PostsService, EventsGateway                            | Sử dụng hàm public; ghi rõ dữ liệu tối thiểu cần trả                                                 |
 | Media / Mail        | Adapter Cloudinary và Nodemailer                                                       | Không tạo transaction chung với DB; mức verifier khác nhau theo nghiệp vụ                            |
 
-[UsersModule](../../backend/src/users/users.module.ts) giữ repository User/Follow/Session/OtpVerification; [PostsModule](../../backend/src/posts/posts.module.ts) giữ repository Post và quan hệ; [NotificationsModule](../../backend/src/notifications/notifications.module.ts) giữ Notification. Messaging có repository/facade/typing nội bộ. Đây là quy ước ownership, không phải cô lập query tự động: [MessagingRepository](../../backend/src/messaging/messaging.repository.ts) còn lookup User trực tiếp, và ORM include đọc quan hệ liên bảng. Bản đồ imports/exports/forwardRef ở [03](03-kien-truc-va-luong-du-lieu.md).
+[UsersModule](../../backend/src/modules/users/users.module.ts) giữ repository User/Follow/Session/OtpVerification; [PostsModule](../../backend/src/modules/posts/posts.module.ts) giữ repository Post và quan hệ; [NotificationsModule](../../backend/src/modules/notifications/notifications.module.ts) giữ Notification. Messaging có repository/facade/typing nội bộ. Đây là quy ước ownership, không phải cô lập query tự động: [MessagingRepository](../../backend/src/modules/messaging/messaging.repository.ts) còn lookup User trực tiếp, và ORM include đọc quan hệ liên bảng. Bản đồ imports/exports ở [03](03-kien-truc-va-luong-du-lieu.md).
 
-Nguồn tầng HTTP: [PostsController](../../backend/src/posts/posts.controller.ts), [UsersController](../../backend/src/users/users.controller.ts), [post mapper](../../backend/src/posts/dto/post-response.dto.ts), [notification mapper](../../backend/src/notifications/dto/notification-response.dto.ts).
+Nguồn tầng HTTP: [PostsController](../../backend/src/modules/posts/posts.controller.ts), [UsersController](../../backend/src/modules/users/http/users.controller.ts), [post mapper](../../backend/src/modules/posts/dto/post-response.dto.ts), [notification mapper](../../backend/src/modules/notifications/dto/notification-response.dto.ts).
 
 ## 2. Quyền bài viết và hình dạng response
 
@@ -32,7 +32,7 @@ Nguồn tầng HTTP: [PostsController](../../backend/src/posts/posts.controller.
 
 Author của reply không tự có quyền đọc khi root thuộc người khác. Follow tác giả reply cũng không thay follow tác giả root. `canViewMany` tải roots và tập follow theo batch, trả boolean theo đúng thứ tự đầu vào; source/author phải được nạp trong projection. Hàm batch không có fallback lookup từng author như hàm đơn; không truyền object thiếu author rồi suy ra kết quả giống hệt.
 
-Nguồn: [PostsService.canView/canViewMany](../../backend/src/posts/posts.service.ts), [PostsRepository.findManyWithAuthors](../../backend/src/posts/posts.repository.ts), [UsersService facade](../../backend/src/users/users.service.ts), [regression quyền root](../../backend/src/posts/posts.service.test.ts).
+Nguồn: [PostsService.canView/canViewMany](../../backend/src/modules/posts/posts.service.ts), [PostsRepository.findManyWithAuthors](../../backend/src/modules/posts/posts.repository.ts), [UsersService facade](../../backend/src/modules/users/users.service.ts), [regression quyền root](../../backend/src/modules/posts/posts.service.test.ts).
 
 ### 2.2. Đọc chi tiết, thread và nguồn nhúng
 
@@ -47,7 +47,7 @@ Nguồn: [PostsService.canView/canViewMany](../../backend/src/posts/posts.servic
 
 Vì nhánh detail tombstone và nhánh thiếu root của replies khác nhau, không khẳng định mọi entrypoint đều đi qua cùng một check. FK/retention bảo vệ cấu trúc dữ liệu hợp lệ; dữ liệu legacy hỏng cần đánh giá riêng, xem [16](16-gioi-han-va-huong-phat-trien.md).
 
-Nguồn: [PostsService](../../backend/src/posts/posts.service.ts), [PostsRepository.listReplies/findAncestorsForResponse](../../backend/src/posts/posts.repository.ts), [PostResponseMapper](../../backend/src/posts/dto/post-response.dto.ts). Các test nguồn về root đã xóa, quote chuyển private và nguồn nhúng có trong [posts.service.test.ts](../../backend/src/posts/posts.service.test.ts).
+Nguồn: [PostsService](../../backend/src/modules/posts/posts.service.ts), [PostsRepository.listReplies/findAncestorsForResponse](../../backend/src/modules/posts/posts.repository.ts), [PostResponseMapper](../../backend/src/modules/posts/dto/post-response.dto.ts). Các test nguồn về root đã xóa, quote chuyển private và nguồn nhúng có trong [posts.service.test.ts](../../backend/src/modules/posts/posts.service.test.ts).
 
 ## 3. Tạo và sửa nội dung
 
@@ -61,7 +61,7 @@ Nguồn: [PostsService](../../backend/src/posts/posts.service.ts), [PostsReposit
 6. Unique `PostMedia.publicId` chặn dùng lại asset giữa các bài. Service nhận lỗi uniqueness trong nhánh có verified media thì chuyển thành `400` báo media đã dùng; không diễn giải mọi lỗi DB khác là lỗi này.
 7. Sau repository commit mới emit: REPLIED tới author parent nếu khác actor; QUOTED tới author nguồn nếu khác actor; CREATED nếu không parent và visibility không PRIVATE. Một request có quote có thể còn phát CREATED nếu đủ điều kiện.
 
-Nguồn: [CreatePostDto](../../backend/src/posts/dto/create-post.dto.ts), [PostsService.createPost](../../backend/src/posts/posts.service.ts), [PostsRepository.createPostWithMedia](../../backend/src/posts/posts.repository.ts), [MediaService.verifyMediaItems](../../backend/src/media/media.service.ts), [contract](../../backend/src/prisma/contract.prisma).
+Nguồn: [CreatePostDto](../../backend/src/modules/posts/dto/create-post.dto.ts), [PostsService.createPost](../../backend/src/modules/posts/posts.service.ts), [PostsRepository.createPostWithMedia](../../backend/src/modules/posts/posts.repository.ts), [MediaService.verifyMediaItems](../../backend/src/modules/media/media.service.ts), [contract](../../backend/src/prisma/contract.prisma).
 
 ### 3.2. updatePost → updatePostAndReplies
 
@@ -70,7 +70,7 @@ Nguồn: [CreatePostDto](../../backend/src/posts/dto/create-post.dto.ts), [Posts
 - Reply có `parentId` bị từ chối nếu truyền visibility (`400`). Đổi quyền root cập nhật row gốc và toàn bộ row có `rootId=postId` trong một transaction, không chỉ direct children.
 - Sau commit, service gọi `getPostById` để lấy response. Kiểm quyền sửa dựa trên author, còn kiểm quyền đọc theo root diễn ra khi reload: author reply đã mất quyền root có thể ghi content xong rồi nhận `403` lúc trả response. Đây là ranh giới hiện có cần nhớ khi retry, không phải transaction rollback tự động.
 
-Nguồn: [UpdatePostDto](../../backend/src/posts/dto/update-post.dto.ts), [PostsService.updatePost](../../backend/src/posts/posts.service.ts), [PostsRepository.updatePostAndReplies](../../backend/src/posts/posts.repository.ts), [test edit/root propagation](../../backend/src/posts/posts.repository.test.ts). Các check quyền/tình trạng trước mutation không nằm trong một transaction serializable chung với mọi thay đổi concurrent của user/follow/visibility; không suy ra tính nguyên tử toàn luồng từ transaction ghi dữ liệu.
+Nguồn: [UpdatePostDto](../../backend/src/modules/posts/dto/update-post.dto.ts), [PostsService.updatePost](../../backend/src/modules/posts/posts.service.ts), [PostsRepository.updatePostAndReplies](../../backend/src/modules/posts/posts.repository.ts), [test edit/root propagation](../../backend/src/modules/posts/posts.repository.test.ts). Các check quyền/tình trạng trước mutation không nằm trong một transaction serializable chung với mọi thay đổi concurrent của user/follow/visibility; không suy ra tính nguyên tử toàn luồng từ transaction ghi dữ liệu.
 
 ## 4. Xóa bài, tombstone và giữ quyền thread
 
@@ -106,7 +106,7 @@ flowchart TD
 
 Counter like/bookmark/repost cũ trên tombstone không được reset hết ngay trong nhánh xóa; response tombstone không lộ chúng. Reconciler có thể sửa từ quan hệ thực. Retention có luồng dọn tombstone mồ côi theo batch/lock riêng; không chạy tự động chỉ vì file script tồn tại, và không phục hồi liên kết đã bị dữ liệu cũ làm mất.
 
-Nguồn: [PostsService.deletePost](../../backend/src/posts/posts.service.ts), [PostsRepository.deletePostRecord/cleanupParentTombstone](../../backend/src/posts/posts.repository.ts), [MediaService.deleteFile](../../backend/src/media/media.service.ts), [retention script](../../backend/src/scripts/purge-retention.ts). [Integration source](../../backend/src/posts/posts-retention.integration.ts) có các tình huống middle/root bị xóa, root-only reference, counter cũ và concurrent reply; chưa chạy lại các ca DB này.
+Nguồn: [PostsService.deletePost](../../backend/src/modules/posts/posts.service.ts), [PostsRepository.deletePostRecord/cleanupParentTombstone](../../backend/src/modules/posts/posts.repository.ts), [MediaService.deleteFile](../../backend/src/modules/media/media.service.ts), [retention script](../../backend/src/scripts/purge-retention.ts). [Integration source](../../backend/src/testing/integration/posts-retention.integration.ts) có các tình huống middle/root bị xóa, root-only reference, counter cũ và concurrent reply; chưa chạy lại các ca DB này.
 
 ## 5. Tương tác, lặp yêu cầu và counters
 
@@ -121,7 +121,7 @@ Nguồn: [PostsService.deletePost](../../backend/src/posts/posts.service.ts), [P
 
 Cặp thêm/bỏ tương tác có semantics gần idempotent ở tầng nghiệp vụ, khác follow (`400` khi lặp) và khác HTTP response cache. Service có thể trả object trong khi DELETE controller trả `204`, vì vậy không dùng return type nội bộ để suy ra body trên wire. Fast path insert like/repost trả count đã đọc +1; atomic SQL bảo vệ count DB nhưng không hứa response là tổng mới nhất dưới mọi request cạnh tranh.
 
-Nguồn: [PostsService](../../backend/src/posts/posts.service.ts), [PostsRepository](../../backend/src/posts/posts.repository.ts), [PostsController](../../backend/src/posts/posts.controller.ts), [tests concurrent like/unlike](../../backend/src/posts/posts.service.test.ts).
+Nguồn: [PostsService](../../backend/src/modules/posts/posts.service.ts), [PostsRepository](../../backend/src/modules/posts/posts.repository.ts), [PostsController](../../backend/src/modules/posts/posts.controller.ts), [tests concurrent like/unlike](../../backend/src/modules/posts/posts.service.test.ts).
 
 ### Đối soát counters
 
@@ -137,7 +137,7 @@ Nguồn: [PostsService](../../backend/src/posts/posts.service.ts), [PostsReposit
 
 Repository dùng aggregate/groupBy và batch update raw SQL. Danh sách đầu vào vẫn được tải vào bộ nhớ; chia 500 không có nghĩa toàn quá trình streaming/bounded-memory hoặc một snapshot DB duy nhất. Reads/counts/writes tách nhau nên ghi concurrent có thể gây lệch mới. Script `reconcile:counters` ghi thật; không chạy khi soạn tài liệu. Seed có cách đếm reply khác, xem [16](16-gioi-han-va-huong-phat-trien.md).
 
-Nguồn: [PostsService.reconcileCounters](../../backend/src/posts/posts.service.ts), [countPostRelationsForPosts/updatePostCountersForPosts](../../backend/src/posts/posts.repository.ts), [script](../../backend/src/scripts/reconcile-counters.ts), [regression batch](../../backend/src/posts/posts.service.test.ts).
+Nguồn: [PostsService.reconcileCounters](../../backend/src/modules/posts/posts.service.ts), [countPostRelationsForPosts/updatePostCountersForPosts](../../backend/src/modules/posts/posts.repository.ts), [script](../../backend/src/scripts/reconcile-counters.ts), [regression batch](../../backend/src/modules/posts/posts.service.test.ts).
 
 ## 6. Các luồng đọc và phân trang bài viết
 
@@ -156,7 +156,7 @@ Các list chính chặn limit 1–50, mặc định 20. Cursor do từng service
 
 Marked list dùng `{createdAt,postId}`; post list dùng `{createdAt,id}`; list người thích dùng `{createdAt,userId}`. Khi marked có hơn limit kết quả hợp lệ, cursor dùng marker cuối trang; khi chạm giới hạn scan, dùng marker đã quét cuối để tiến tiếp. Đây là lý do có thể trả `items=[]` nhưng cursor khác null. Không được đổi thành dừng ngay khi trang không đủ limit.
 
-Nguồn: [PostsService](../../backend/src/posts/posts.service.ts), [PostsRepository](../../backend/src/posts/posts.repository.ts), [search helper](../../backend/src/common/search.ts), [DTO pagination](../../backend/src/posts/dto/cursor-pagination.dto.ts). Các regression bookmark bounded-scan, quyền sau unfollow, wildcard, khử trùng repost (`deduplicateReposts`) và Temporal cursor có trong [test source](../../backend/src/posts/posts.service.test.ts); chưa đo query plan hay latency.
+Nguồn: [PostsService](../../backend/src/modules/posts/posts.service.ts), [PostsRepository](../../backend/src/modules/posts/posts.repository.ts), [search helper](../../backend/src/common/search.ts), [DTO pagination](../../backend/src/common/dto/cursor-pagination.dto.ts). Các regression bookmark bounded-scan, quyền sau unfollow, wildcard, khử trùng repost (`deduplicateReposts`) và Temporal cursor có trong [test source](../../backend/src/modules/posts/posts.service.test.ts); chưa đo query plan hay latency.
 
 ## 7. Hồ sơ, tìm người và follow
 
@@ -176,7 +176,7 @@ Profile DTO trim displayName (1–50) và bio (≤250). Avatar/banner nếu đ�
 
 Đổi password và revoke thuộc một transaction; có currentSessionId thì loại nó khỏi bulk revoke, thiếu ID thì không loại phiên nào. Nếu logoutOtherDevices=false thì không revoke/emit. Đây không phải cơ chế thu hồi socket đa process; gateway xử lý event trong process hiện tại.
 
-Nguồn: [UsersService](../../backend/src/users/users.service.ts), [UsersRepository](../../backend/src/users/users.repository.ts), [UpdateProfileDto](../../backend/src/users/dto/update-profile.dto.ts), [MediaService.verifyProfileImageReference](../../backend/src/media/media.service.ts), [UsersController](../../backend/src/users/users.controller.ts), [tests profile/password/follow/search](../../backend/src/users/users.service.test.ts).
+Nguồn: [UsersService](../../backend/src/modules/users/users.service.ts), [UsersRepository](../../backend/src/modules/users/users.repository.ts), [UpdateProfileDto](../../backend/src/modules/users/dto/update-profile.dto.ts), [MediaService.verifyProfileImageReference](../../backend/src/modules/media/media.service.ts), [UsersController](../../backend/src/modules/users/http/users.controller.ts), [tests profile/password/follow/search](../../backend/src/modules/users/users.service.test.ts).
 
 ### Facade công khai và dữ liệu tối thiểu
 
@@ -191,7 +191,7 @@ Nguồn: [UsersService](../../backend/src/users/users.service.ts), [UsersReposit
 | `getActiveFollowingIds`      | Feed; lọc following active/verified                                                                   |
 | `getFollowerIds`             | Feed alert listener; trả ID follower, query này không lọc active/verified riêng                       |
 
-[UsersAuthService](../../backend/src/users/users-auth.service.ts) là facade khác dành cho lookup/verifyPassword, OTP/session mutation của Auth. Lookup chọn projection tài khoản và create session trả ID; verifyPassword dùng hash nội bộ để so mật khẩu rồi chỉ trả boolean. Repository giữ query và transaction: create pending User+OTP; consume OTP+activate+Session; reset password+revoke; refresh rotation claim một lần. Không đưa raw passwordHash ra auth controller. Nguồn: [UsersRepository](../../backend/src/users/users.repository.ts), [AccessSessionService](../../backend/src/auth/access-session.service.ts), [AuthService](../../backend/src/auth/auth.service.ts). Hạn/lượt OTP và cookie/reuse policy thuộc [07](07-xac-thuc-va-bao-mat.md).
+[UsersAuthService](../../backend/src/modules/users/users-auth.service.ts) là facade khác dành cho lookup/verifyPassword, OTP/session mutation của Auth. Lookup chọn projection tài khoản và create session trả ID; verifyPassword dùng hash nội bộ để so mật khẩu rồi chỉ trả boolean. Repository giữ query và transaction: create pending User+OTP; consume OTP+activate+Session; reset password+revoke; refresh rotation claim một lần. Không đưa raw passwordHash ra auth controller. Nguồn: [UsersRepository](../../backend/src/modules/users/users.repository.ts), [AccessSessionService](../../backend/src/modules/auth/access-session.service.ts), [AuthService](../../backend/src/modules/auth/auth.service.ts). Hạn/lượt OTP và cookie/reuse policy thuộc [07](07-xac-thuc-va-bao-mat.md).
 
 ## 8. Domain event và thông báo
 
@@ -210,7 +210,7 @@ Các handler tương tác/follow bỏ trường hợp tự thông báo. Với LI
 
 `markAsRead` chỉ cho recipient, row thiếu/sai người →404; nếu chưa đọc thì cập nhật rồi push count mới, nếu đã đọc thì trả success không push thêm. `markAllAsRead` bulk update trong transaction, trả affectedRows và push count=0; đó không phải snapshot bảo đảm không có thông báo mới ghi đồng thời.
 
-Nguồn: [event contract](../../backend/src/events/event-types.ts), [NotificationsListener](../../backend/src/notifications/notifications.listener.ts), [NotificationsRepository](../../backend/src/notifications/notifications.repository.ts), [NotificationsService](../../backend/src/notifications/notifications.service.ts), [mapper](../../backend/src/notifications/dto/notification-response.dto.ts), [privacy regression](../../backend/src/notifications/notifications.privacy.test.ts). Chi tiết transport/reconnect ở [08](08-realtime-va-thong-bao.md).
+Nguồn: [event contract](../../backend/src/common/events/event-types.ts), [NotificationsListener](../../backend/src/modules/notifications/notifications.listener.ts), [NotificationsRepository](../../backend/src/modules/notifications/notifications.repository.ts), [NotificationsService](../../backend/src/modules/notifications/notifications.service.ts), [mapper](../../backend/src/modules/notifications/dto/notification-response.dto.ts), [privacy regression](../../backend/src/modules/notifications/notifications.privacy.test.ts). Chi tiết transport/reconnect ở [08](08-realtime-va-thong-bao.md).
 
 ## 9. HTTP idempotency khác uniqueness nghiệp vụ
 
@@ -224,7 +224,7 @@ IdempotencyInterceptor được đăng ký global nhưng không cache mọi requ
 
 Cache chỉ giữ status/body, không phát lại mọi response header/cookie. TTL/restart/replica khác hoặc crash sau commit trước cache có thể khiến request thực thi lần nữa; request đang chạy vượt TTL cũng không còn được Map khóa vô hạn. Vì vậy vẫn cần DB unique/transaction của like/repost/media/message. HTTP idempotency có fingerprint payload, còn clientMessageId của chat trả tin cũ theo sender/ID/cùng hội thoại và không so body/media; hai cơ chế không thay thế nhau.
 
-Nguồn: [IdempotencyInterceptor](../../backend/src/common/idempotency/idempotency.interceptor.ts), [IdempotencyService](../../backend/src/common/idempotency/idempotency.service.ts), [regression source](../../backend/src/common/idempotency/idempotency.interceptor.test.ts), [MessagingService.sendMessage](../../backend/src/messaging/messaging.service.ts). Rate và error envelope đầy đủ tại [06](06-api-http.md)/[07](07-xac-thuc-va-bao-mat.md).
+Nguồn: [IdempotencyInterceptor](../../backend/src/common/idempotency/idempotency.interceptor.ts), [IdempotencyService](../../backend/src/common/idempotency/idempotency.service.ts), [regression source](../../backend/src/common/idempotency/idempotency.interceptor.test.ts), [MessagingService.sendMessage](../../backend/src/modules/messaging/messaging.service.ts). Rate và error envelope đầy đủ tại [06](06-api-http.md)/[07](07-xac-thuc-va-bao-mat.md).
 
 ## 10. Transaction và lỗi sau commit
 
@@ -241,22 +241,22 @@ Nguồn: [IdempotencyInterceptor](../../backend/src/common/idempotency/idempoten
 
 SMTP và Cloudinary không tham gia transaction PostgreSQL. Register hiện gửi mail sau khi tạo pending User+OTP, gửi thất bại có bước xóa bù; cách bù này cũng có thể lỗi, không tương đương rollback một transaction phân tán. Một response lỗi sau commit không đủ để kết luận DB chưa ghi. Phục hồi cần theo semantics từng endpoint/key và nạp lại dữ liệu.
 
-Nguồn: [AuthService](../../backend/src/auth/auth.service.ts), [UsersRepository](../../backend/src/users/users.repository.ts), [PostsRepository](../../backend/src/posts/posts.repository.ts), [MessagingService](../../backend/src/messaging/messaging.service.ts), [MessagingRepository](../../backend/src/messaging/messaging.repository.ts), [giới hạn](16-gioi-han-va-huong-phat-trien.md).
+Nguồn: [AuthService](../../backend/src/modules/auth/auth.service.ts), [UsersRepository](../../backend/src/modules/users/users.repository.ts), [PostsRepository](../../backend/src/modules/posts/posts.repository.ts), [MessagingService](../../backend/src/modules/messaging/messaging.service.ts), [MessagingRepository](../../backend/src/modules/messaging/messaging.repository.ts), [giới hạn](16-gioi-han-va-huong-phat-trien.md).
 
 ## Xem trước liên kết web — bổ sung 17/12/2026
 
-[LinksController](../../backend/src/links/links.controller.ts) nhận URL, [LinksService](../../backend/src/links/links.service.ts) gộp lượt tải và cache, [fetchPreview/parsePreview](../../backend/src/links/link-preview.ts) xử lý mạng/HTML. Không có repository vì metadata chỉ nằm trong RAM. Post/Message vẫn lưu nội dung và media như trước, không gọi mạng để lấy metadata trong transaction. Cache thành công 1 giờ, thất bại 1 phút, tối đa 500 mục/8 URL đang tải trong mỗi process; khi hết suất mới, trả preview null. Xem [chuyên đề](link-previews.md) và [API](06-api-http.md).
+[LinksController](../../backend/src/modules/links/links.controller.ts) nhận URL, [LinksService](../../backend/src/modules/links/links.service.ts) gộp lượt tải và cache, [fetchPreview/parsePreview](../../backend/src/modules/links/link-preview.ts) xử lý mạng/HTML. Không có repository vì metadata chỉ nằm trong RAM. Post/Message vẫn lưu nội dung và media như trước, không gọi mạng để lấy metadata trong transaction. Cache thành công 1 giờ, thất bại 1 phút, tối đa 500 mục/8 URL đang tải trong mỗi process; khi hết suất mới, trả preview null. Xem [chuyên đề](link-previews.md) và [API](06-api-http.md).
 
 ## 11. Bằng chứng kiểm tra và cách cập nhật
 
-| Quy tắc cần giữ                                                                     | Test/source đã đọc để truy vết                                                                                                                                                                                                 | Mức bằng chứng lượt này                                         |
-| ----------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------- |
-| Root quyết định quyền, reply không tự đổi visibility; embedded nguồn private bị che | [posts.service.test.ts](../../backend/src/posts/posts.service.test.ts)                                                                                                                                                         | Đọc regression/source; chưa chạy suite                          |
-| Bulk root update và đầy đủ include quote/repost                                     | [posts.repository.test.ts](../../backend/src/posts/posts.repository.test.ts)                                                                                                                                                   | Có ORM test client/fake driver, không suy ra nghiệm thu DB thật |
-| Lock/recheck, tombstone nhiều tầng, root-only reference, concurrent reply           | [posts-retention.integration.ts](../../backend/src/posts/posts-retention.integration.ts)                                                                                                                                       | Có kịch bản DB integration; chưa kết nối/chạy                   |
-| Profile update trước cleanup, password/revoke rollback, facade không lộ hash        | [users.service.test.ts](../../backend/src/users/users.service.test.ts), [users.repository.test.ts](../../backend/src/users/users.repository.test.ts)                                                                           | Đối chiếu source và transaction, chưa có run mới                |
-| Notification privacy/dedup/read                                                     | [privacy](../../backend/src/notifications/notifications.privacy.test.ts), [service](../../backend/src/notifications/notifications.service.test.ts), [listener](../../backend/src/notifications/notifications.listener.test.ts) | Đọc source, không thử socket/cloud thật                         |
-| Idempotency scopes, conflict, canonical keys, anonymous bypass                      | [idempotency.interceptor.test.ts](../../backend/src/common/idempotency/idempotency.interceptor.test.ts)                                                                                                                        | Đối chiếu source; chưa chạy lại                                 |
+| Quy tắc cần giữ                                                                     | Test/source đã đọc để truy vết                                                                                                                                                                                                                         | Mức bằng chứng lượt này                                         |
+| ----------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------- |
+| Root quyết định quyền, reply không tự đổi visibility; embedded nguồn private bị che | [posts.service.test.ts](../../backend/src/modules/posts/posts.service.test.ts)                                                                                                                                                                         | Đọc regression/source; chưa chạy suite                          |
+| Bulk root update và đầy đủ include quote/repost                                     | [posts.repository.test.ts](../../backend/src/modules/posts/posts.repository.test.ts)                                                                                                                                                                   | Có ORM test client/fake driver, không suy ra nghiệm thu DB thật |
+| Lock/recheck, tombstone nhiều tầng, root-only reference, concurrent reply           | [posts-retention.integration.ts](../../backend/src/testing/integration/posts-retention.integration.ts)                                                                                                                                                 | Có kịch bản DB integration; chưa kết nối/chạy                   |
+| Profile update trước cleanup, password/revoke rollback, facade không lộ hash        | [users.service.test.ts](../../backend/src/modules/users/users.service.test.ts), [users.repository.test.ts](../../backend/src/modules/users/users.repository.test.ts)                                                                                   | Đối chiếu source và transaction, chưa có run mới                |
+| Notification privacy/dedup/read                                                     | [privacy](../../backend/src/modules/notifications/notifications.privacy.test.ts), [service](../../backend/src/modules/notifications/notifications.service.test.ts), [listener](../../backend/src/modules/notifications/notifications.listener.test.ts) | Đọc source, không thử socket/cloud thật                         |
+| Idempotency scopes, conflict, canonical keys, anonymous bypass                      | [idempotency.interceptor.test.ts](../../backend/src/common/idempotency/idempotency.interceptor.test.ts)                                                                                                                                                | Đối chiếu source; chưa chạy lại                                 |
 
 Khi thay nghiệp vụ, theo public method từ controller/caller → service → repository/mapper → contract/test; cập nhật điều kiện quyền, status lỗi, semantics lặp, transaction và vị trí side effect cùng nhau. Không sao chép toàn bộ bảng API/schema vào đây. Đồng bộ [03](03-kien-truc-va-luong-du-lieu.md), [06](06-api-http.md), [07](07-xac-thuc-va-bao-mat.md), [08](08-realtime-va-thong-bao.md), [09](09-nhan-tin-va-media.md) khi hợp đồng liên quan đổi; ghi khoảng trống mới tại [16](16-gioi-han-va-huong-phat-trien.md).
 

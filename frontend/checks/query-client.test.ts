@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { QueryClient } from "@tanstack/react-query";
-import { ApiError } from "../src/api.ts";
-import { queryClient } from "../src/lib/query-client.ts";
+import { ApiError } from "../src/shared/api/client.ts";
+import { queryClient } from "../src/shared/lib/query-client.ts";
 
 test("shared query client uses bounded freshness and avoids focus-driven network work", () => {
   const options = queryClient.getDefaultOptions().queries;

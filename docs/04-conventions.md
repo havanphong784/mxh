@@ -10,18 +10,18 @@ Tài liệu này thiết lập các quy chuẩn kỹ thuật bắt buộc cho to
 
 Mọi tệp tin, biến số và thành phần trong codebase phải tuân theo bảng quy ước đặt tên thống nhất dưới đây:
 
-| Thành phần (Target)                  | Quy tắc đặt tên                                    | Ví dụ thực tế trong dự án                                                                             | Ghi chú & Giải thích                                                                             |
-| :----------------------------------- | :------------------------------------------------- | :---------------------------------------------------------------------------------------------------- | :----------------------------------------------------------------------------------------------- |
-| **Thư mục (Directories)**            | chữ thường; nhóm feature theo miền                 | `social/`, `search/`, `people/`, `inbox/`, `messages/`, `notifications/`, `components/ui/`, `stores/` | Feature frontend hiện chia theo miền; thư mục shared dùng tên ngắn mô tả vai trò.                |
-| **Component React (UI/JSX)**         | `PascalCase.tsx`; shadcn files giữ tên lowercase   | `button.tsx`, `card.tsx`, `Avatar.tsx`, `ErrorBoundary.tsx`                                           | Component shared đặt trong `components/ui/`; feature component đặt cùng miền UI.                 |
-| **Tệp logic / service / utils**      | tên mô tả theo pattern của miền                    | `routes.ts`, `query-client.ts`, `auth.store.ts`, `use-inbox.ts`                                       | Frontend đang dùng cả tên kebab-case và hậu tố theo vai trò như `.store.ts`.                     |
-| **Biến số & Thuộc tính (Variables)** | `camelCase`                                        | `currentUserId`, `isEmailVerified`, `replyCount`                                                      | Rõ nghĩa, không viết tắt vô nghĩa (`usr`, `pst`).                                                |
-| **Hàm & Phương thức (Functions)**    | `camelCase` (Động từ)                              | `getPostById()`, `generateUploadSignature()`, `verifyOtp()`                                           | Bắt đầu bằng động từ hành động mô tả chính xác mục đích.                                         |
-| **Interface / Type Alias**           | `PascalCase`                                       | `PostItem`, `Author`, `UploadSignature`, `CursorPage<T>`                                              | **Tuyệt đối không dùng tiền tố `I`** (như `IPostItem` - chuẩn TypeScript hiện đại bỏ tiền tố I). |
-| **DTOs (Data Transfer Object)**      | `PascalCase` + Hậu tố `Dto`                        | `CreatePostDto`, `UpdateProfileDto`, `LoginDto`                                                       | Đóng gói dữ liệu đầu vào tại Controller.                                                         |
-| **Hằng số & Enum Values**            | `UPPER_SNAKE_CASE`                                 | `POST_EVENTS.CREATED`, `MAX_MEDIA_COUNT`, `DEFAULT_PAGE_SIZE`                                         | Viết hoa toàn bộ, phân cách bằng dấu gạch dưới.                                                  |
-| **Trường Boolean**                   | Tiền tố `is`, `has`, `should`, `can`               | `isDeleted`, `hasMore`, `shouldAttemptRefresh`, `canDelete`                                           | Giúp câu lệnh điều kiện đọc tự nhiên như văn nói tiếng Anh.                                      |
-| **Cột Cơ Sở Dữ Liệu (Prisma)**       | `camelCase` (Code) $\rightarrow$ `snake_case` (DB) | Code: `authorId`, `tokenHash` $\leftrightarrow$ DB: `author_id`, `token_hash`                         | Tầng TypeScript dùng camelCase, tầng PostgreSQL lưu trữ snake_case.                              |
+| Thành phần (Target)                  | Quy tắc đặt tên                                    | Ví dụ thực tế trong dự án                                                                         | Ghi chú & Giải thích                                                                             |
+| :----------------------------------- | :------------------------------------------------- | :------------------------------------------------------------------------------------------------ | :----------------------------------------------------------------------------------------------- |
+| **Thư mục (Directories)**            | chữ thường; nhóm feature theo miền                 | `social/`, `search/`, `people/`, `inbox/`, `messages/`, `notifications/`, `shared/ui/`, `stores/` | Feature frontend hiện chia theo miền; thư mục shared dùng tên ngắn mô tả vai trò.                |
+| **Component React (UI/JSX)**         | `PascalCase.tsx`; shadcn files giữ tên lowercase   | `button.tsx`, `card.tsx`, `Avatar.tsx`, `ErrorBoundary.tsx`                                       | Component shared đặt trong `shared/ui/`; feature component đặt cùng miền UI.                     |
+| **Tệp logic / service / utils**      | tên mô tả theo pattern của miền                    | `routes.ts`, `query-client.ts`, `auth.store.ts`, `use-inbox.ts`                                   | Frontend đang dùng cả tên kebab-case và hậu tố theo vai trò như `.store.ts`.                     |
+| **Biến số & Thuộc tính (Variables)** | `camelCase`                                        | `currentUserId`, `isEmailVerified`, `replyCount`                                                  | Rõ nghĩa, không viết tắt vô nghĩa (`usr`, `pst`).                                                |
+| **Hàm & Phương thức (Functions)**    | `camelCase` (Động từ)                              | `getPostById()`, `generateUploadSignature()`, `verifyOtp()`                                       | Bắt đầu bằng động từ hành động mô tả chính xác mục đích.                                         |
+| **Interface / Type Alias**           | `PascalCase`                                       | `PostItem`, `Author`, `UploadSignature`, `CursorPage<T>`                                          | **Tuyệt đối không dùng tiền tố `I`** (như `IPostItem` - chuẩn TypeScript hiện đại bỏ tiền tố I). |
+| **DTOs (Data Transfer Object)**      | `PascalCase` + Hậu tố `Dto`                        | `CreatePostDto`, `UpdateProfileDto`, `LoginDto`                                                   | Đóng gói dữ liệu đầu vào tại Controller.                                                         |
+| **Hằng số & Enum Values**            | `UPPER_SNAKE_CASE`                                 | `POST_EVENTS.CREATED`, `MAX_MEDIA_COUNT`, `DEFAULT_PAGE_SIZE`                                     | Viết hoa toàn bộ, phân cách bằng dấu gạch dưới.                                                  |
+| **Trường Boolean**                   | Tiền tố `is`, `has`, `should`, `can`               | `isDeleted`, `hasMore`, `shouldAttemptRefresh`, `canDelete`                                       | Giúp câu lệnh điều kiện đọc tự nhiên như văn nói tiếng Anh.                                      |
+| **Cột Cơ Sở Dữ Liệu (Prisma)**       | `camelCase` (Code) $\rightarrow$ `snake_case` (DB) | Code: `authorId`, `tokenHash` $\leftrightarrow$ DB: `author_id`, `token_hash`                     | Tầng TypeScript dùng camelCase, tầng PostgreSQL lưu trữ snake_case.                              |
 
 ---
 
@@ -44,21 +44,21 @@ Dự án bật chế độ `"strict": true` trong toàn bộ `tsconfig.json`. M�
      ```
 
 3. **Import frontend**:
-   Dùng alias `@/*` đã khai báo trong `frontend/tsconfig.json` và Vite, hoặc đường dẫn tương đối ngắn trong cùng feature. Import trực tiếp từ file component cần dùng (ví dụ `components/ui/button`), tránh barrel exports của package lớn. Dùng `import type` cho import chỉ chứa kiểu. Nhóm import rõ ràng theo thư viện ngoài, module nội bộ và kiểu khi điều đó giúp đọc file; không yêu cầu nhóm cố định bốn tầng.
+   Dùng alias `@/*` đã khai báo trong `frontend/tsconfig.json` và Vite, hoặc đường dẫn tương đối ngắn trong cùng feature. Import trực tiếp từ file component cần dùng (ví dụ `@/shared/ui/button`), tránh barrel exports của package lớn. Dùng `import type` cho import chỉ chứa kiểu. Nhóm import rõ ràng theo thư viện ngoài, module nội bộ và kiểu khi điều đó giúp đọc file; không yêu cầu nhóm cố định bốn tầng.
 
    ```typescript
    import { useQuery } from "@tanstack/react-query";
-   import { api } from "../api";
+   import { api } from "@/shared/api/client";
    import type { Person } from "./contracts";
    ```
 
 ### 1.3. Ranh giới state và dữ liệu frontend
 
-- Gọi REST qua `frontend/src/api.ts`; không gọi database từ UI.
+- Gọi REST qua `frontend/src/shared/api/client.ts`; không gọi database từ UI.
 - Dùng TanStack Query cho tài nguyên phù hợp với query cache và invalidation. Giữ state phân trang/realtime tùy biến trong hook khi nghiệp vụ cần cursor, merge hoặc reconcile sự kiện.
 - Dùng Zustand cho state chia sẻ qua nhiều vùng UI; state chỉ phục vụ một component hoặc một luồng ngắn nên ở React state/hooks.
 - Không lưu access token vào localStorage/sessionStorage. Session client đang giữ token trong bộ nhớ. Tùy chọn theme (`mxh:theme`) và âm thanh hiệu ứng (`mxh:sound`) là các ngoại lệ được lưu ở localStorage bởi `theme.store.ts` và `sound.store.ts`.
-- Dùng `frontend/components.json` để quản lý cấu hình shadcn/ui; component source được đặt dưới `frontend/src/components/ui/` và chỉnh sửa trực tiếp tại repo. Dùng helper `cn` để ghép class Tailwind. Semantic CSS tokens và theme được định nghĩa trong `tokens.css`; không nhập Tailwind preflight khi stylesheet theo feature còn phụ thuộc reset hiện tại.
+- Dùng `frontend/components.json` để quản lý cấu hình shadcn/ui; component source được đặt dưới `frontend/src/shared/ui/` và chỉnh sửa trực tiếp tại repo. Dùng helper `cn` để ghép class Tailwind. Semantic CSS tokens và theme được định nghĩa trong `tokens.css`; không nhập Tailwind preflight khi stylesheet theo feature còn phụ thuộc reset hiện tại.
 
 ---
 
@@ -244,7 +244,7 @@ Khi có bất kỳ lỗi nào phát sinh (từ validation, logic nghiệp vụ, 
 
 ### 4.1. Phân Tầng Kiểm Thử & Quy Ước Đặt Tên File Test
 
-Các test backend được nhóm cạnh domain (`backend/src/<module>/*.test.ts`); frontend unit tests nằm trong `frontend/checks/`. `backend/src/app.module.test.ts` kiểm tra module graph bằng provider fixtures, còn `backend/src/testing/` kiểm tra helper cho test doubles.
+Các test backend được nhóm cạnh domain (`backend/src/modules/<module>/*.test.ts`); frontend unit tests nằm trong `frontend/checks/`. `backend/src/app/app.module.test.ts` kiểm tra module graph bằng provider fixtures, còn `backend/src/testing/` kiểm tra helper cho test doubles.
 
 `npm test` là default unit/transport gate. Lệnh này không tự chạy PostgreSQL integration, browser/Playwright hoặc live/cloud acceptance; chỉ chạy các suite riêng khi đã chuẩn bị fixture và hạ tầng tương ứng. Không dùng database production cho kiểm thử.
 

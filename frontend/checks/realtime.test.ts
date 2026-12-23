@@ -6,7 +6,7 @@ function required<T>(value: T | undefined | null): T {
 import assert from "node:assert/strict";
 import test from "node:test";
 
-const recoveryModule = () => import("../src/realtime.ts");
+const recoveryModule = () => import("../src/shared/realtime/socket.ts");
 
 test("typing bridge only emits volatile events on its current connected socket", async () => {
   const { bindTypingSocket, emitTyping } = await recoveryModule();

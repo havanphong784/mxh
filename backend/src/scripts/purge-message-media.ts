@@ -1,8 +1,8 @@
 import "dotenv/config";
 import { NestFactory } from "@nestjs/core";
-import { AppModule } from "../app.module.js";
-import { MediaService } from "../media/media.service.js";
-import { MessagingService } from "../messaging/messaging.service.js";
+import { AppModule } from "../app/app.module.js";
+import { MediaService } from "../modules/media/media.service.js";
+import { MessagingService } from "../modules/messaging/messaging.service.js";
 
 const app = await NestFactory.createApplicationContext(AppModule, { logger: ["error", "warn"] });
 try {

@@ -4,6 +4,8 @@
 
 ## Cấu trúc và công cụ
 
+Từ 23/12/2026, theo [bản đồ thư mục](../01-architecture.md) và [kiểm tra kiến trúc](../../tools/check-architecture.mjs). Chạy `npm run check:architecture` ở gốc để kiểm tra import của cả hai workspace. `npm run lint` đã bao gồm bước này. File test, fixture, declaration và `src/testing/` không thuộc đồ thị production.
+
 Npm workspaces tại gốc là luồng cài/build/test chính, `packageManager=npm@11.19.0`; giữ `package-lock.json` đồng bộ. Backend còn pnpm lock/workspace như tài sản có sẵn, nhưng CI và Dockerfile dùng npm. Không đổi hệ package manager chỉ vì thấy nhiều lockfile. Danh mục chính xác ở [phụ lục tooling](reference/tooling.md).
 
 [Biome](../../biome.json) cấu hình 2 spaces, lineWidth 100, double quote, semicolon, trailing comma. Biome check bật recommended rules và organize imports; format chỉ định dạng. Loại trừ node_modules/dist/coverage/migrations/d.ts và contract sinh. Không sửa file generated để “chữa lint”; sửa đầu vào và emit theo công cụ.
@@ -22,13 +24,13 @@ Quy trình làm việc đề nghị: nhánh theo việc cần làm, thay đổi 
 
 ## Đọc quy ước cũ cùng config hiện tại
 
-| Chỉ dẫn trong tài liệu gốc                               | Cách áp dụng theo checkout                                                                                                                                       |
-| -------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Tên file component PascalCase                            | Component hiện có trong các file như `social/post.tsx`, `inbox/thread.tsx`; giữ tên đang được import, không đổi file chỉ để khớp ví dụ cũ                        |
-| Import qua alias `@/`, ví dụ `apiClient`/`PrismaService` | Hai tsconfig không khai báo `paths` alias `@/`; frontend dùng client ở `api.ts`, backend dùng import tương đối đuôi `.js`. Đọc caller thật trước khi thêm import |
-| Nhóm import thành bốn tầng                               | Biome bật organize imports; quy trình format/check hiện có là bằng chứng rule thực thi, không phải mọi ví dụ trong docs cũ đều được linter áp đặt                |
-| Cột DB `snake_case`                                      | Contract/migration hiện dùng tên bảng lowerCamelCase và cột camelCase; kiểm tra [05](05-co-so-du-lieu.md) trước viết SQL                                         |
-| Public API phải có return type tường minh                | Là chỉ dẫn thiết kế trong docs gốc; ESLint hiện không khai báo rule bắt mọi public method ghi return type. Strict typecheck vẫn được build thực thi              |
+| Chỉ dẫn trong tài liệu gốc                | Cách áp dụng theo checkout                                                                                                                                          |
+| ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Tên file component PascalCase             | Component hiện có trong các file như `social/post.tsx`, `inbox/thread.tsx`; giữ tên đang được import, không đổi file chỉ để khớp ví dụ cũ                           |
+| Import qua alias `@/`                     | Frontend Vite và TypeScript ánh xạ `@/` vào `src/`. File được Node test trực tiếp dùng đường dẫn tương đối có đuôi `.ts`. Backend dùng import tương đối đuôi `.js`. |
+| Nhóm import thành bốn tầng                | Biome bật organize imports; quy trình format/check hiện có là bằng chứng rule thực thi, không phải mọi ví dụ trong docs cũ đều được linter áp đặt                   |
+| Cột DB `snake_case`                       | Contract/migration hiện dùng tên bảng lowerCamelCase và cột camelCase; kiểm tra [05](05-co-so-du-lieu.md) trước viết SQL                                            |
+| Public API phải có return type tường minh | Là chỉ dẫn thiết kế trong docs gốc; ESLint hiện không khai báo rule bắt mọi public method ghi return type. Strict typecheck vẫn được build thực thi                 |
 
 Các khác biệt này cần được đọc khi sửa code; giữ nguyên tài liệu gốc theo phạm vi lượt biên soạn. Quy tắc trong config, hành vi source và khuyến nghị phát triển có mức bằng chứng khác nhau.
 
@@ -58,7 +60,7 @@ Khóa và counters cần kiểm tra ở cả mutation, mapper và reconciliation
 
 Theo [design.md](../../design.md) và hệ tokens/theme hiện có: Noto Sans local, teal, light/dark, responsive shell. Kiểm tra CSS rule cuối vì file có override lặp. Dùng nhãn tiếng Việt rõ nghĩa, button/link đúng mục đích, focus nhìn được, dialog có cách đóng, trạng thái lỗi không chỉ dựa màu. Sửa CSS/markup phải quan sát browser khi có môi trường; lint/typecheck không chứng minh hình thức.
 
-URL dùng resolver/history của [routes.ts](../../frontend/src/routes.ts), không thêm phụ thuộc router theo giả định. Component riêng tư phải dọn state khi danh tính thay đổi; draft sessionStorage có khóa theo user/hội thoại nhưng vẫn tồn tại sau logout. Không mô tả token RAM như lưu trữ offline; không ghi secret hoặc nội dung riêng vào log/ảnh kiểm thử công khai.
+URL dùng resolver/history của [routes.ts](../../frontend/src/shared/routing/routes.ts), không thêm phụ thuộc router theo giả định. Component riêng tư phải dọn state khi danh tính thay đổi; draft sessionStorage có khóa theo user/hội thoại nhưng vẫn tồn tại sau logout. Không mô tả token RAM như lưu trữ offline; không ghi secret hoặc nội dung riêng vào log/ảnh kiểm thử công khai.
 
 ## Dependency, cấu hình và giấy phép
 

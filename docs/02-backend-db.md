@@ -306,7 +306,7 @@ flowchart TD
 1.  **Nguyên Tắc Bắt Buộc Transaction**: Bất kỳ nghiệp vụ nào làm biến đổi dữ liệu trên **từ hai bảng trở lên** hoặc yêu cầu tính toán nhất quán giữa bản ghi và bộ đếm (Atomic Counter) đều **bắt buộc** phải bọc trong transaction:
 
     ```typescript
-    // Pattern chuẩn tại backend/src/posts/posts.service.ts
+    // Pattern chuẩn tại backend/src/modules/posts/posts.service.ts
     await this.prismaService.client.transaction(async (tx) => {
         // 1. Tạo bản ghi bài viết
         const post = await tx.orm.public.Post.create({ ... });
@@ -375,7 +375,7 @@ Mọi thao tác chỉnh sửa hoặc xóa dữ liệu nhạy cảm đều đư�
 1.  **Quy Tắc Kiểm Tra Quyền Tác Giả Bài Viết (Post Author)**:
 
     ```typescript
-    // Minh họa từ backend/src/posts/posts.service.ts
+    // Minh họa từ backend/src/modules/posts/posts.service.ts
     const post = await this.prismaService.client.orm.public.Post
         .where({ id: postId })
         .first();
@@ -440,7 +440,7 @@ Avatar cá nhân của người dùng
 Để ngăn chặn việc người dùng ác ý chèn ID ảnh của người khác hoặc gắn đường link độc hại vào bài viết, backend áp dụng cơ chế xác minh kép trước khi lưu DB:
 
 ```typescript
-// backend/src/posts/posts.service.ts (verifyMediaItems)
+// backend/src/modules/posts/posts.service.ts (verifyMediaItems)
 private verifyMediaItems(userId: string, mediaItems: PostMediaItemDto[]) {
     const expectedPrefix = `mxh/${userId}/posts/`;
 
@@ -473,7 +473,7 @@ private verifyMediaItems(userId: string, mediaItems: PostMediaItemDto[]) {
     -   Sau khi DB transaction commit thành công, Service tiến hành gọi `MediaService.deleteFile(publicId, type)` để xóa vĩnh viễn file trên Cloudinary CDN, tránh lãng phí dung lượng lưu trữ:
 
         ```typescript
-        // backend/src/media/media.service.ts
+        // backend/src/modules/media/media.service.ts
         async deleteFile(publicId?: string | null, mediaType: 'IMAGE' | 'VIDEO' | 'AUDIO' = 'IMAGE') {
             if (!publicId) return;
             const resourceType = mediaType === 'IMAGE' ? 'image' : 'video';
@@ -660,4 +660,4 @@ graph TD
 
 ## 8. Metadata liên kết web — cập nhật 17/12/2026
 
-[LinksModule](../backend/src/links/links.module.ts) cung cấp endpoint công khai `GET /api/v1/links/preview?url=...`, throttle 120/phút. Service không dùng repository/Prisma: metadata lưu RAM tối đa 500 mục, thành công 1 giờ, lỗi 1 phút và tối đa 8 URL tải đồng thời. Không thêm bảng/cột/migration; Post/Message và DTO lưu nội dung giữ nguyên. Bộ tải đọc head thay vì toàn body, kiểm URL/DNS/IP ở mỗi đích và giới hạn 6 giây/3 chuyển hướng/1 MiB. [API, response, parser và bảo mật](all/link-previews.md).
+[LinksModule](../backend/src/modules/links/links.module.ts) cung cấp endpoint công khai `GET /api/v1/links/preview?url=...`, throttle 120/phút. Service không dùng repository/Prisma: metadata lưu RAM tối đa 500 mục, thành công 1 giờ, lỗi 1 phút và tối đa 8 URL tải đồng thời. Không thêm bảng/cột/migration; Post/Message và DTO lưu nội dung giữ nguyên. Bộ tải đọc head thay vì toàn body, kiểm URL/DNS/IP ở mỗi đích và giới hạn 6 giây/3 chuyển hướng/1 MiB. [API, response, parser và bảo mật](all/link-previews.md).

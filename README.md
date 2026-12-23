@@ -112,6 +112,8 @@ Endpoint này xác nhận máy chủ HTTP đang phản hồi; nó không kiểm 
 
 ## Kiến trúc
 
+Xem [cấu trúc thư mục và quy tắc phụ thuộc](docs/01-architecture.md#31-cấu-trúc-thư-mục-cấp-cao) trước khi thêm tính năng. Frontend đặt màn hình theo nghiệp vụ trong `src/features/`, ghép ứng dụng trong `src/app/` và dùng lại mã từ `src/shared/`. Backend đặt controller, service, repository, DTO và unit test trong `src/modules/<tên>/`. Chạy `npm run check:architecture` để kiểm tra chiều import và vòng phụ thuộc; lệnh này cũng chạy trong `npm run lint`.
+
 ```mermaid
 flowchart LR
   Browser[Trình duyệt · React SPA] -->|REST /api/v1| Proxy[Vite proxy khi local · reverse proxy khi triển khai]

@@ -10,7 +10,7 @@
 - Trang không có metadata dùng tên miền làm tiêu đề. Trang không truy cập được, bị chặn hoặc tải quá giới hạn vẫn có thẻ tên miền để mở link. Ảnh lỗi được ẩn.
 - Đăng bài và gửi tin không chờ metadata. Văn bản và giới hạn tệp đính kèm giữ nguyên; thẻ web không tính là một ảnh upload của bài/tin.
 
-Nguồn: [tách liên kết](../../frontend/src/links/model.ts), [thẻ và phần chữ](../../frontend/src/links/preview.tsx), [PostCard/EditPost](../../frontend/src/social/post.tsx), [Composer](../../frontend/src/social/composer.tsx), [Thread](../../frontend/src/inbox/thread.tsx).
+Nguồn: [tách liên kết](../../frontend/src/features/links/model.ts), [thẻ và phần chữ](../../frontend/src/features/links/preview.tsx), [PostCard/EditPost](../../frontend/src/features/social/post.tsx), [Composer](../../frontend/src/features/social/composer.tsx), [Thread](../../frontend/src/features/inbox/thread.tsx).
 
 ## Luồng xử lý và lưu trữ
 
@@ -47,7 +47,7 @@ Metadata được tải khi hiển thị và lưu đệm trong RAM, không ghi v
 
 Frontend dùng `IntersectionObserver` với khoảng đệm 200 px và chờ 450 ms trước khi tải, hạn chế request cho thẻ ngoài vùng xem và link đang được gõ. Cleanup bỏ timer và kết quả đến muộn; request đã bắt đầu có thể tiếp tục để thẻ khác dùng cache. `ResizeObserver` trong Thread giữ vị trí ở tin mới nhất khi thẻ lớn lên, chỉ khi người đọc đang ở cuối hội thoại.
 
-Nguồn: [LinksModule](../../backend/src/links/links.module.ts), [controller](../../backend/src/links/links.controller.ts), [service](../../backend/src/links/links.service.ts), [bộ tải/parser](../../backend/src/links/link-preview.ts), [component](../../frontend/src/links/preview.tsx).
+Nguồn: [LinksModule](../../backend/src/modules/links/links.module.ts), [controller](../../backend/src/modules/links/links.controller.ts), [service](../../backend/src/modules/links/links.service.ts), [bộ tải/parser](../../backend/src/modules/links/link-preview.ts), [component](../../frontend/src/features/links/preview.tsx).
 
 ## Hợp đồng API
 
@@ -84,7 +84,7 @@ Mỗi lượt tải có hạn **6 giây cho cả chuỗi**, tối đa **3 chuy�
 
 Ảnh metadata không được backend proxy hoặc lưu Cloudinary; trình duyệt tải trực tiếp với `referrerPolicy="no-referrer"`. URL ảnh được kiểm cú pháp/chính sách URL ở backend, nhưng việc phân giải DNS và tải ảnh do trình duyệt thực hiện. Không coi bước kiểm DNS của trang HTML là kiểm toàn bộ đích tải ảnh; máy chủ ảnh vẫn có thể thấy IP trình duyệt. Thẻ chỉ hiển thị metadata và mở website, không nhúng toàn trang bằng iframe.
 
-Nguồn: [webUrl/isPublicAddress/fetchPreview](../../backend/src/links/link-preview.ts), [throttle tracker](../../backend/src/common/guards/tiered-throttler.guard.ts), [bootstrap/ValidationPipe](../../backend/src/index.ts).
+Nguồn: [webUrl/isPublicAddress/fetchPreview](../../backend/src/modules/links/link-preview.ts), [throttle tracker](../../backend/src/common/guards/tiered-throttler.guard.ts), [bootstrap/ValidationPipe](../../backend/src/index.ts).
 
 ## Vận hành và kiểm chứng
 
@@ -100,6 +100,6 @@ npm run dev -w frontend
 MXH_TEST_URL=http://localhost:3000 npm run test:browser -w frontend
 ```
 
-[Backend unit fixtures](../../backend/src/links/links.test.ts) kiểm IP/URL, parser, redirect, loại/kích thước response, head chia chunk/UTF-8, script/comment giả thẻ đóng, body lớn, cache/gộp request và DNS bị chặn. [Frontend unit](../../frontend/checks/links.test.ts) kiểm tách URL, dấu câu và chọn link đầu. [Browser fixtures](../../frontend/checks/links-browser.mjs), được gọi từ [harness chung](../../frontend/checks/browser.test.mjs), kiểm bảng tin, ô soạn, kết quả cũ, fallback, gửi bài/tin, tin đã xóa và bố cục 390 px. Fixture không chứng minh mọi website bên ngoài hỗ trợ bot hoặc có metadata hợp lệ. Kết quả kiểm tra đã thực hiện và phạm vi cập nhật tài liệu được ghi tại [báo cáo ngày 17/12](verification/2026-12-17-link-previews.md).
+[Backend unit fixtures](../../backend/src/modules/links/links.test.ts) kiểm IP/URL, parser, redirect, loại/kích thước response, head chia chunk/UTF-8, script/comment giả thẻ đóng, body lớn, cache/gộp request và DNS bị chặn. [Frontend unit](../../frontend/checks/links.test.ts) kiểm tách URL, dấu câu và chọn link đầu. [Browser fixtures](../../frontend/checks/links-browser.mjs), được gọi từ [harness chung](../../frontend/checks/browser.test.mjs), kiểm bảng tin, ô soạn, kết quả cũ, fallback, gửi bài/tin, tin đã xóa và bố cục 390 px. Fixture không chứng minh mọi website bên ngoài hỗ trợ bot hoặc có metadata hợp lệ. Kết quả kiểm tra đã thực hiện và phạm vi cập nhật tài liệu được ghi tại [báo cáo ngày 17/12](verification/2026-12-17-link-previews.md).
 
 Khi cập nhật, đối chiếu đồng thời bộ tách URL, component/cache, controller/DTO, bộ tải/parser, service và các test; đồng bộ [06](06-api-http.md), [07](07-xac-thuc-va-bao-mat.md), [10](10-frontend-va-giao-dien.md), [12](12-kiem-thu-va-chat-luong.md) và [phụ lục tooling](reference/tooling.md). Nếu bổ sung lưu bền hoặc proxy ảnh, cần mô tả thêm schema, quyền, vòng đời và giới hạn mạng tương ứng.

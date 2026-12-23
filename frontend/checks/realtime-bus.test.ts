@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { emitRealtime, subscribeRealtime } from "../src/lib/realtime-bus.ts";
+import { emitRealtime, subscribeRealtime } from "../src/shared/realtime/bus.ts";
 
 test("realtime bus delivers event and payload to every active subscriber", () => {
   const first: unknown[] = [];

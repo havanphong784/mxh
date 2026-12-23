@@ -1,6 +1,6 @@
 # Đối chiếu màu giao diện với CSS
 
-Khi đối chiếu bản vẽ, dùng vai trò của thành phần để tra biến trong [tokens.css](../frontend/src/tokens.css). [Bảng màu hiện hành](../design.md) ghi giá trị ở cả hai chế độ. Tên lớp trong bản vẽ có thể khác tên biến trong mã nguồn.
+Khi đối chiếu bản vẽ, dùng vai trò của thành phần để tra biến trong [tokens.css](../frontend/src/shared/styles/tokens.css). [Bảng màu hiện hành](../design.md) ghi giá trị ở cả hai chế độ. Tên lớp trong bản vẽ có thể khác tên biến trong mã nguồn.
 
 | Thành phần cần đối chiếu        | Biến CSS                               |
 | ------------------------------- | -------------------------------------- |

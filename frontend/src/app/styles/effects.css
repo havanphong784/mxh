@@ -1,0 +1,158 @@
+/* Appearance refinements preserve the existing grid, spacing and breakpoints. */
+.theme-toggle,
+.sound-toggle {
+  position: relative;
+  overflow: hidden;
+}
+.toggle-icon-swap {
+  grid-area: 1 / 1;
+  display: grid;
+  place-items: center;
+}
+.theme-toggle:hover {
+  color: var(--color-ink);
+}
+.theme-toggle:active,
+.sound-toggle:active {
+  background: var(--nav-active-bg);
+}
+.sound-toggle:hover {
+  color: var(--color-ink);
+}
+.sound-toggle[aria-pressed="false"] {
+  color: var(--color-muted);
+  opacity: 0.72;
+}
+/* Micro-interaction bursts triggered on like, repost, and bookmark */
+.fx-burst {
+  position: fixed;
+  z-index: var(--z-toast);
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+.fx-burst-ring {
+  position: absolute;
+  width: 32px;
+  height: 32px;
+  translate: -50% -50%;
+  border-radius: var(--radius-pill);
+  border: 2px solid var(--color-accent);
+  opacity: 0;
+  animation: fx-ring-expand 480ms var(--ease-out) forwards;
+}
+.fx-burst-like .fx-burst-ring {
+  border-color: var(--color-accent-rose);
+}
+.fx-burst-repost .fx-burst-ring {
+  border-color: var(--color-accent-warm);
+}
+.fx-burst-dot {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  translate: -50% -50%;
+  border-radius: var(--radius-pill);
+  background: var(--color-accent);
+  opacity: 0;
+  animation: fx-dot-pop 540ms var(--ease-out) forwards;
+}
+.fx-burst-like .fx-burst-dot {
+  background: var(--color-accent-rose);
+}
+.fx-burst-repost .fx-burst-dot {
+  background: var(--color-accent-warm);
+}
+.fx-burst-bookmark .fx-burst-dot {
+  background: var(--color-accent);
+}
+.fx-burst-like .fx-burst-dot:nth-child(even) {
+  background: var(--color-accent-warm);
+}
+@keyframes fx-ring-expand {
+  0% {
+    opacity: 0.78;
+    transform: scale(0.45);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.65);
+  }
+}
+@keyframes fx-dot-pop {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) scale(0.4);
+  }
+  22% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--fx-dx, 0px), var(--fx-dy, -24px)) scale(var(--fx-scale, 0.8));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fx-burst {
+    display: none;
+  }
+}
+/* GPU-composited radial ripple when switching light/dark theme */
+.fx-theme-ripple {
+  position: fixed;
+  z-index: var(--z-tooltip);
+  border-radius: 50%;
+  pointer-events: none;
+  transform: translate3d(-50%, -50%, 0) scale(0.04);
+  opacity: 0.34;
+  background: radial-gradient(circle, var(--color-accent) 0%, transparent 62%);
+  animation: fx-theme-ripple 480ms var(--ease-snap) forwards;
+}
+.fx-theme-ripple[data-to="light"] {
+  background: radial-gradient(circle, rgb(255 214 168 / 0.9) 0%, transparent 62%);
+}
+@keyframes fx-theme-ripple {
+  0% {
+    transform: translate3d(-50%, -50%, 0) scale(0.04);
+    opacity: 0.34;
+  }
+  100% {
+    transform: translate3d(-50%, -50%, 0) scale(1);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fx-theme-ripple {
+    display: none;
+  }
+}
+/* Rolling numeric counter & view transition stage */
+.fx-roll {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  overflow: hidden;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.15;
+}
+.fx-roll-digit {
+  display: inline-block;
+  will-change: transform, opacity;
+}
+.fx-view-stage {
+  min-width: 0;
+}
+/* Shared GPU-composited shimmer sweep for loading skeletons */
+@keyframes fx-shimmer {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fx-roll-digit {
+    will-change: auto;
+  }
+}

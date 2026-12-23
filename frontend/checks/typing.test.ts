@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { createTypingController } from "../src/inbox/typing.ts";
+import { createTypingController } from "../src/features/inbox/typing.ts";
 
 function fixture() {
   let time = 0;

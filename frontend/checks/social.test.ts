@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import type { ActivePost, Media } from "../src/social/model.ts";
+import type { ActivePost, Media } from "../src/features/social/model.ts";
 import {
   appendPage,
   canonicalPostKey,
@@ -20,7 +20,7 @@ import {
   signedUpload,
   splitPostMedia,
   timelinePath,
-} from "../src/social/model.ts";
+} from "../src/features/social/model.ts";
 
 function post(id: string, fields: Partial<ActivePost> = {}): ActivePost {
   return {
@@ -257,7 +257,7 @@ test("visibility changes hide non-public sources from loaded reposts and quotes"
 });
 
 test("reply edit payloads omit visibility because backend rejects it", async () => {
-  const { editPayload } = await import("../src/social/model.ts");
+  const { editPayload } = await import("../src/features/social/model.ts");
   assert.deepEqual(editPayload({ parentId: "parent" }, "Sửa reply", "PRIVATE"), {
     content: "Sửa reply",
   });

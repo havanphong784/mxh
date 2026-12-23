@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-const people = () => import("../src/people/contracts.ts");
+const people = () => import("../src/features/people/contracts.ts");
 
 function transport(...responses: unknown[]) {
   const calls: { path: string; options: unknown }[] = [];

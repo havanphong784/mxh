@@ -1,7 +1,7 @@
 import "dotenv/config";
 import { NestFactory } from "@nestjs/core";
-import { AppModule } from "../app.module.js";
-import { PostsService } from "../posts/posts.service.js";
+import { AppModule } from "../app/app.module.js";
+import { PostsService } from "../modules/posts/posts.service.js";
 
 async function run() {
   console.log("--- BẮT ĐẦU ĐỐI SOÁT BỘ ĐẾM BÀI VIẾT (POST COUNTERS RECONCILIATION) ---");

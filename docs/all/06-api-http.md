@@ -8,7 +8,7 @@ Ngày đối chiếu source: **05/12/2026**. Đây là mô tả tĩnh của chec
 
 ValidationPipe bật transform, whitelist và forbidNonWhitelisted: thuộc tính không khai báo bị từ chối 400; query số được chuyển bằng Type(Number) tại DTO. Param id/username chỉ nhận string, không có pipe CUID/UUID. Trường tùy chọn theo IsOptional có thể bỏ qua kiểm tra khi null; quy tắc service vẫn quyết định có chấp nhận nghiệp vụ hay không. Không xem interface TypeScript output là bộ kiểm tra response runtime.
 
-Ký hiệu guard trong bảng: **J** = JwtAuthGuard, cần Authorization: Bearer ACCESS_TOKEN và phiên hợp lệ; **O** = OptionalJwtAuthGuard, token thiếu/sai/hết hiệu lực được xem là khách; **—** = không có guard danh tính. Mọi route vẫn qua TieredThrottlerGuard toàn cục. Cột rate là số request / 60.000 ms, theo cấu hình handler (100 là mặc định). Tracker dùng user.sub nếu có hoặc JWT xác minh được chữ ký, còn lại dùng IP; tracker không thay cho kiểm tra phiên của J/O. Nguồn: [AppModule](../../backend/src/app.module.ts), [throttle guard](../../backend/src/common/guards/tiered-throttler.guard.ts), [J](../../backend/src/auth/guards/jwt-auth.guard.ts), [O](../../backend/src/auth/guards/optional-jwt-auth.guard.ts).
+Ký hiệu guard trong bảng: **J** = JwtAuthGuard, cần Authorization: Bearer ACCESS_TOKEN và phiên hợp lệ; **O** = OptionalJwtAuthGuard, token thiếu/sai/hết hiệu lực được xem là khách; **—** = không có guard danh tính. Mọi route vẫn qua TieredThrottlerGuard toàn cục. Cột rate là số request / 60.000 ms, theo cấu hình handler (100 là mặc định). Tracker dùng user.sub nếu có hoặc JWT xác minh được chữ ký, còn lại dùng IP; tracker không thay cho kiểm tra phiên của J/O. Nguồn: [AppModule](../../backend/src/app/app.module.ts), [throttle guard](../../backend/src/common/guards/tiered-throttler.guard.ts), [J](../../backend/src/modules/auth/guards/jwt-auth.guard.ts), [O](../../backend/src/modules/auth/guards/optional-jwt-auth.guard.ts).
 
 Mọi request có x-request-id (dùng giá trị header không rỗng hoặc UUID sinh mới), response công bố header này. CORS bật credentials cho CORS_ORIGIN; allowed headers gồm Content-Type, Authorization, x-request-id, Idempotency-Key; exposed header là x-request-id. Cookie refresh cần credentials: include khi gọi từ trình duyệt.
 
@@ -18,7 +18,7 @@ Tên input/output dưới đây được định nghĩa đầy đủ ở các m�
 
 ### Hệ thống và xác thực
 
-Nguồn: [AppController](../../backend/src/app.controller.ts), [AppService](../../backend/src/app.service.ts), [AuthController](../../backend/src/auth/auth.controller.ts), [AuthService](../../backend/src/auth/auth.service.ts).
+Nguồn: [AppController](../../backend/src/app/app.controller.ts), [AppService](../../backend/src/app/app.service.ts), [AuthController](../../backend/src/modules/auth/auth.controller.ts), [AuthService](../../backend/src/modules/auth/auth.service.ts).
 
 | Method | Path chính xác               | Status thành công | Guard | Rate | Input → output                      |
 | ------ | ---------------------------- | ----------------- | ----- | ---- | ----------------------------------- |
@@ -37,7 +37,7 @@ Logout/refresh đọc cookie đã ký, không nhận refreshToken trong JSON. Lo
 
 ### Hồ sơ và quan hệ theo dõi
 
-Nguồn: [UsersController](../../backend/src/users/users.controller.ts), [UsersService](../../backend/src/users/users.service.ts), [UsersRepository](../../backend/src/users/users.repository.ts).
+Nguồn: [UsersController](../../backend/src/modules/users/http/users.controller.ts), [UsersService](../../backend/src/modules/users/users.service.ts), [UsersRepository](../../backend/src/modules/users/users.repository.ts).
 
 | Method | Path chính xác                    | Status thành công | Guard | Rate | Input → output                        |
 | ------ | --------------------------------- | ----------------- | ----- | ---- | ------------------------------------- |
@@ -58,7 +58,7 @@ Search không có O: token gửi kèm không tạo viewer cho handler. Hồ sơ 
 
 ### Bài viết và tương tác
 
-Nguồn: [PostsController](../../backend/src/posts/posts.controller.ts), [PostsService](../../backend/src/posts/posts.service.ts), [PostsRepository](../../backend/src/posts/posts.repository.ts).
+Nguồn: [PostsController](../../backend/src/modules/posts/posts.controller.ts), [PostsService](../../backend/src/modules/posts/posts.service.ts), [PostsRepository](../../backend/src/modules/posts/posts.repository.ts).
 
 | Method | Path chính xác              | Status thành công | Guard | Rate | Input → output                               |
 | ------ | --------------------------- | ----------------- | ----- | ---- | -------------------------------------------- |
@@ -85,7 +85,7 @@ Service yêu cầu nội dung trim không rỗng hoặc media; reply kế thừa
 
 ### Hội thoại, thông báo và media
 
-Nguồn: [MessagingController](../../backend/src/messaging/messaging.controller.ts), [NotificationsController](../../backend/src/notifications/notifications.controller.ts), [MediaController](../../backend/src/media/media.controller.ts).
+Nguồn: [MessagingController](../../backend/src/modules/messaging/messaging.controller.ts), [NotificationsController](../../backend/src/modules/notifications/notifications.controller.ts), [MediaController](../../backend/src/modules/media/http/media.controller.ts).
 
 | Method | Path chính xác                                   | Status thành công | Guard | Rate | Input → output                                                   |
 | ------ | ------------------------------------------------ | ----------------- | ----- | ---- | ---------------------------------------------------------------- |
@@ -107,7 +107,7 @@ POST direct tạo hoặc trả lại cùng hội thoại cho cặp user nhưng �
 
 ### Xem trước liên kết web
 
-Cập nhật **17/12/2026**. Nguồn: [LinksController và query DTO](../../backend/src/links/links.controller.ts), [LinksService](../../backend/src/links/links.service.ts), [bộ tải/parser](../../backend/src/links/link-preview.ts).
+Cập nhật **17/12/2026**. Nguồn: [LinksController và query DTO](../../backend/src/modules/links/links.controller.ts), [LinksService](../../backend/src/modules/links/links.service.ts), [bộ tải/parser](../../backend/src/modules/links/link-preview.ts).
 
 | Method | Path chính xác        | Status thành công | Guard | Rate | Input → output                                      |
 | ------ | --------------------- | ----------------- | ----- | ---- | --------------------------------------------------- |
@@ -138,7 +138,7 @@ Tên trong bảng route là tên rút gọn cho các class sau. Bắt buộc tr�
 | MessageMediaInput | publicId string không rỗng ≤512; version integer ≥1; signature string ≤128 (DTO không có IsNotEmpty, verifier vẫn đối chiếu chữ ký)                                                                                                                      |
 | UploadQuery       | folder bắt buộc avatars/banners/posts; mediaType image/video/audio tùy chọn, mặc định image; video và audio cùng dùng resourceType=video                                                                                                                 |
 
-Nguồn DTO: [auth](../../backend/src/auth/dto/register.dto.ts), [login](../../backend/src/auth/dto/login.dto.ts), [verify OTP](../../backend/src/auth/dto/verify-otp.dto.ts), [reset](../../backend/src/auth/dto/reset-password.dto.ts), [resend](../../backend/src/auth/dto/resend-otp.dto.ts), [forgot](../../backend/src/auth/dto/forgot-password.dto.ts), [profile](../../backend/src/users/dto/update-profile.dto.ts), [password](../../backend/src/users/dto/change-password.dto.ts), [create post](../../backend/src/posts/dto/create-post.dto.ts), [update post](../../backend/src/posts/dto/update-post.dto.ts), [direct](../../backend/src/messaging/dto/create-direct-conversation.dto.ts), [send](../../backend/src/messaging/dto/send-message.dto.ts), [ảnh message](../../backend/src/messaging/dto/message-media.dto.ts), [upload](../../backend/src/media/dto/upload-signature-query.dto.ts).
+Nguồn DTO: [auth](../../backend/src/modules/auth/dto/register.dto.ts), [login](../../backend/src/modules/auth/dto/login.dto.ts), [verify OTP](../../backend/src/modules/auth/dto/verify-otp.dto.ts), [reset](../../backend/src/modules/auth/dto/reset-password.dto.ts), [resend](../../backend/src/modules/auth/dto/resend-otp.dto.ts), [forgot](../../backend/src/modules/auth/dto/forgot-password.dto.ts), [profile](../../backend/src/modules/users/dto/update-profile.dto.ts), [password](../../backend/src/modules/users/dto/change-password.dto.ts), [create post](../../backend/src/modules/posts/dto/create-post.dto.ts), [update post](../../backend/src/modules/posts/dto/update-post.dto.ts), [direct](../../backend/src/modules/messaging/dto/create-direct-conversation.dto.ts), [send](../../backend/src/modules/messaging/dto/send-message.dto.ts), [ảnh message](../../backend/src/modules/messaging/dto/message-media.dto.ts), [upload](../../backend/src/modules/media/dto/upload-signature-query.dto.ts).
 
 ## Phân trang và tìm kiếm
 
@@ -153,11 +153,11 @@ Nguồn DTO: [auth](../../backend/src/auth/dto/register.dto.ts), [login](../../b
 | FollowPage                    | ItemsPage(UserSummary) + meta {total,page,limit,totalPages}; nhánh cursor trả meta.page=1                                                    |
 | PostLikesPage                 | items là user kèm likedAt; nextCursor; pagination {page,limit,total,totalPages} chỉ có ở nhánh offset, nhánh cursor bỏ pagination            |
 
-Nguồn: [cursor chung](../../backend/src/common/dto/cursor-page.dto.ts), [query posts](../../backend/src/posts/dto/cursor-pagination.dto.ts), [explore](../../backend/src/posts/dto/explore-query.dto.ts), [search](../../backend/src/common/dto/search-query.dto.ts), [follow](../../backend/src/users/dto/follow-pagination.dto.ts), [offset](../../backend/src/posts/dto/offset-pagination.dto.ts), [query messaging](../../backend/src/messaging/dto/conversation-pagination.dto.ts), [query notification](../../backend/src/notifications/dto/notification-pagination.dto.ts).
+Nguồn: [cursor chung](../../backend/src/common/dto/cursor-page.dto.ts), [query posts](../../backend/src/common/dto/cursor-pagination.dto.ts), [explore](../../backend/src/common/dto/explore-query.dto.ts), [search](../../backend/src/common/dto/search-query.dto.ts), [follow](../../backend/src/modules/users/dto/follow-pagination.dto.ts), [offset](../../backend/src/modules/posts/dto/offset-pagination.dto.ts), [query messaging](../../backend/src/modules/messaging/dto/conversation-pagination.dto.ts), [query notification](../../backend/src/modules/notifications/dto/notification-pagination.dto.ts).
 
 Post thông thường: base64url JSON {createdAt,id}; bookmarks/liked: base64url {createdAt,postId} theo thời gian đánh dấu; likes: base64url {createdAt,userId}; follower/following: base64url {createdAt,id} với id là đối tác follow. Users search dùng username thô làm cursor và sắp username tăng dần. Conversation: base64 JSON {updatedAt,id}, mới cập nhật trước; message/notification: base64 {createdAt,id}. Message query lấy bản mới trước nhưng đảo mỗi trang thành cũ → mới; cursor tiếp theo trỏ message đầu trang trả về. Cursor decode sai ở các service được bỏ qua (về trang đầu hoặc nhánh offset), không phải 400 validation. Limit sai kiểu/ngoài miền vẫn 400 qua DTO. Hãy chuyển nguyên nextCursor và URL-encode; không dùng chung cursor giữa endpoint.
 
-Feed/replies có thể lọc quyền sau khi lấy ứng viên; trang ít hơn limit hoặc rỗng vẫn có nextCursor. Không kết luận hết trang chỉ từ items.length. DTO message đặt limit=20 nên HTTP mặc định 20 dù service fallback nội bộ là 30 nếu gọi thiếu giá trị. Không có tổng số trên các DataPage. Nguồn thực thi: [posts](../../backend/src/posts/posts.service.ts), [users](../../backend/src/users/users.service.ts), [messaging](../../backend/src/messaging/messaging.service.ts), [notifications](../../backend/src/notifications/notifications.service.ts).
+Feed/replies có thể lọc quyền sau khi lấy ứng viên; trang ít hơn limit hoặc rỗng vẫn có nextCursor. Không kết luận hết trang chỉ từ items.length. DTO message đặt limit=20 nên HTTP mặc định 20 dù service fallback nội bộ là 30 nếu gọi thiếu giá trị. Không có tổng số trên các DataPage. Nguồn thực thi: [posts](../../backend/src/modules/posts/posts.service.ts), [users](../../backend/src/modules/users/users.service.ts), [messaging](../../backend/src/modules/messaging/messaging.service.ts), [notifications](../../backend/src/modules/notifications/notifications.service.ts).
 
 ## Output DTO
 
@@ -187,7 +187,7 @@ Thời gian được serialize qua Date/Temporal thành chuỗi thời gian; ví
 | Notification                 | id,type LIKE/REPLY/REPOST/QUOTE/FOLLOW,isRead,createdAt,actor nullable,post nullable; actor: id,username,displayName,avatarUrl; post: id,content nullable được cắt 100 ký tự                                                                     |
 | UploadSignature              | signature,timestamp (giây Unix),apiKey,cloudName,folder,resourceType; TypeScript cho phép apiKey/cloudName undefined, cấu hình startup yêu cầu chúng                                                                                             |
 
-Nguồn mapper/interface: [auth response](../../backend/src/auth/dto/auth-response.dto.ts), [user response](../../backend/src/users/dto/user-response.dto.ts), [post response](../../backend/src/posts/dto/post-response.dto.ts), [messaging response](../../backend/src/messaging/dto/messaging-response.dto.ts), [notification response](../../backend/src/notifications/dto/notification-response.dto.ts), [media service](../../backend/src/media/media.service.ts). Message đã deleted trả body=null, media=[]; hiện chưa có endpoint xóa message.
+Nguồn mapper/interface: [auth response](../../backend/src/modules/auth/dto/auth-response.dto.ts), [user response](../../backend/src/modules/users/dto/user-response.dto.ts), [post response](../../backend/src/modules/posts/dto/post-response.dto.ts), [messaging response](../../backend/src/modules/messaging/dto/messaging-response.dto.ts), [notification response](../../backend/src/modules/notifications/dto/notification-response.dto.ts), [media service](../../backend/src/modules/media/media.service.ts). Message đã deleted trả body=null, media=[]; hiện chưa có endpoint xóa message.
 
 ## Lỗi, idempotency và ví dụ tích hợp
 
@@ -268,7 +268,7 @@ Response minh họa:
 }
 ```
 
-Ví dụ một trang notification rỗng là {"data":[],"nextCursor":null,"hasMore":false}; trang posts rỗng là {"items":[],"nextCursor":null}. Không thay thế data bằng items khi tích hợp. Client chuẩn tại [frontend/api.ts](../../frontend/src/api.ts) đọc 204, giữ ApiError.status/code/errors/requestId và chỉ replay request gặp 401 tối đa một lần sau refresh phù hợp.
+Ví dụ một trang notification rỗng là {"data":[],"nextCursor":null,"hasMore":false}; trang posts rỗng là {"items":[],"nextCursor":null}. Không thay thế data bằng items khi tích hợp. Client chuẩn tại [frontend/api.ts](../../frontend/src/shared/api/client.ts) đọc 204, giữ ApiError.status/code/errors/requestId và chỉ replay request gặp 401 tối đa một lần sau refresh phù hợp.
 
 ## Nguồn và cách cập nhật
 

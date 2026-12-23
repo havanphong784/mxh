@@ -132,6 +132,6 @@ Retention OTP/session/notification chạy một transaction, sau đó các batch
 
 ## 9. Nguồn và cập nhật
 
-[Schema](../../backend/src/prisma/contract.prisma), [contract JSON](../../backend/src/prisma/contract.json), [db client](../../backend/src/prisma/db.ts), [Prisma config](../../backend/prisma.config.ts), [migrations](../../backend/migrations/app), [snapshots](../../backend/migrations/snapshots), [seed](../../backend/src/scripts/seed.ts), [retention](../../backend/src/scripts/purge-retention.ts), [reconcile](../../backend/src/scripts/reconcile-counters.ts), [PostsRepository](../../backend/src/posts/posts.repository.ts).
+[Schema](../../backend/src/prisma/contract.prisma), [contract JSON](../../backend/src/prisma/contract.json), [db client](../../backend/src/prisma/db.ts), [Prisma config](../../backend/prisma.config.ts), [migrations](../../backend/migrations/app), [snapshots](../../backend/migrations/snapshots), [seed](../../backend/src/scripts/seed.ts), [retention](../../backend/src/scripts/purge-retention.ts), [reconcile](../../backend/src/scripts/reconcile-counters.ts), [PostsRepository](../../backend/src/modules/posts/posts.repository.ts).
 
 Khi đổi schema, sinh lại [từ điển](reference/schema.md), kiểm diff contract và migration, thêm test cho dữ liệu cũ/concurrency, cập nhật ma trận ownership/retention. Không coi tài liệu sinh là bằng chứng đã áp dụng migration trên DB thực.

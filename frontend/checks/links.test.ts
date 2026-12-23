@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { firstLink, linkParts } from "../src/links/model.ts";
+import { firstLink, linkParts } from "../src/features/links/model.ts";
 
 test("recognizes HTTP, HTTPS and www links while preserving text and punctuation", () => {
   const text = "Xem https://vi.wikipedia.org/wiki/React_(JavaScript). Và www.openai.com!";

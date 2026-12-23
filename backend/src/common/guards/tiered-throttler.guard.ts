@@ -8,7 +8,7 @@ import {
   ThrottlerGuard,
   type ThrottlerStorage,
 } from "@nestjs/throttler";
-import type { AuthenticatedRequest } from "../../auth/authenticated-request.js";
+import type { AuthenticatedRequest } from "../http/authenticated-request.js";
 
 /**
  * TieredThrottlerGuard

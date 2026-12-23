@@ -1,0 +1,291 @@
+@media (max-width: 1179px) {
+  .workspace {
+    max-width: 1040px;
+    padding-inline: var(--space-sm);
+  }
+  .workspace-body {
+    display: block;
+    padding-top: 0;
+    padding-inline: 0;
+  }
+  .workspace-top {
+    top: 0;
+    z-index: var(--z-sticky-nav);
+    min-height: 76px;
+    padding-inline: var(--space-sm);
+    margin-inline: calc(var(--space-sm) * -1);
+    background: var(--pane-bg-strong);
+    border-bottom: 1px solid var(--pane-border-strong);
+    border-radius: 0 0 var(--radius-pane) var(--radius-pane);
+    backdrop-filter: blur(20px) saturate(145%);
+    -webkit-backdrop-filter: blur(20px) saturate(145%);
+    margin-bottom: var(--space-sm);
+  }
+  .workspace-side {
+    display: none;
+  }
+  .workspace-top .workspace-search {
+    flex: 0 1 385px;
+  }
+  .workspace-wide .workspace-top {
+    position: sticky;
+  }
+}
+@media (min-width: 731px) and (max-width: 960px) {
+  .workspace {
+    grid-template-columns: 76px minmax(0, 1fr);
+    padding-inline: var(--space-md);
+  }
+  .rail {
+    padding: var(--space-md) var(--space-xs);
+    align-items: center;
+  }
+  .rail .brand {
+    padding-inline: 0;
+  }
+  .rail-nav,
+  .rail-write {
+    width: 100%;
+  }
+  .rail-write {
+    position: relative;
+    justify-content: center;
+    width: 44px;
+    min-height: 44px;
+    padding: 0;
+  }
+  .rail-account {
+    flex-direction: column;
+    gap: var(--space-xs);
+    width: 100%;
+  }
+  .rail-write > span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .rail .nav-link {
+    position: relative;
+    justify-content: center;
+    width: 44px;
+    min-height: 44px;
+    margin-inline: auto;
+    padding: 0;
+  }
+  .rail .nav-count {
+    position: absolute;
+    inset: -3px -6px auto auto;
+    padding-inline: 4px;
+    font-size: 0.625rem;
+    min-width: 16px;
+    min-height: 16px;
+    height: 16px;
+  }
+  .rail .nav-link > span:where(:not(.nav-count, .nav-active-pill)) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .rail-account a > span:last-child {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .rail .brand > span:last-child {
+    display: none;
+  }
+}
+@media (max-width: 730px) {
+  .workspace {
+    display: block;
+    padding-inline: var(--space-sm);
+  }
+  .rail {
+    display: none;
+  }
+  .workspace-top {
+    min-height: 64px;
+    justify-content: space-between;
+    gap: var(--space-2xs);
+    margin-bottom: var(--space-xs);
+    border-radius: 0;
+    margin-inline: calc(var(--space-sm) * -1);
+    padding-inline: var(--space-sm);
+  }
+  .top-profile {
+    display: grid;
+  }
+  .workspace-toggles {
+    border: 0;
+    background: none;
+    box-shadow: none;
+  }
+  .workspace-search {
+    box-shadow: var(--inset-shadow);
+    background: var(--inset-bg);
+  }
+  .mobile-brand {
+    display: block;
+  }
+  .workspace-search {
+    flex: 1;
+    max-width: 325px;
+  }
+  .workspace-content {
+    padding-bottom: calc(88px + env(safe-area-inset-bottom));
+  }
+  .phone-nav {
+    position: fixed;
+    z-index: var(--z-sticky-nav);
+    bottom: calc(8px + env(safe-area-inset-bottom));
+    inset-inline: 8px;
+    display: flex;
+    justify-content: space-around;
+    gap: var(--space-3xs);
+    border: 1px solid var(--pane-border-strong);
+    border-radius: 22px;
+    box-shadow: var(--pane-shadow-lift);
+    padding: 5px;
+  }
+  .phone-more {
+    display: grid;
+    position: fixed;
+    z-index: var(--z-sticky-nav);
+    right: 9px;
+    bottom: calc(76px + env(safe-area-inset-bottom));
+    width: min(245px, 100% - 18px);
+    gap: var(--space-2xs);
+    padding: var(--space-xs);
+    border-radius: 12px;
+    border: 1px solid var(--line);
+    box-shadow: var(--shadow-card);
+  }
+  .gate-page {
+    width: calc(100% - 32px);
+  }
+  .gate-head {
+    min-height: 65px;
+  }
+  .gate-main {
+    grid-template-columns: 1fr;
+    min-height: 0;
+    margin: var(--space-md) 0 var(--space-lg);
+    border-radius: 12px;
+  }
+  .gate-story {
+    padding: var(--space-lg) var(--space-md);
+  }
+  .story-title {
+    font-size: 2rem;
+    margin-bottom: var(--space-xs);
+  }
+  .story-chat {
+    display: none;
+  }
+  .gate-form {
+    width: min(100% - 36px, 400px);
+    margin: var(--space-lg) auto;
+  }
+  .gate-helper {
+    font-size: 0.91rem;
+  }
+  .gate-caption {
+    min-height: 44px;
+  }
+  .workspace-search button {
+    min-width: 34px;
+  }
+  .workspace-search input {
+    font-size: var(--text-body);
+  }
+  .story-title br {
+    display: none;
+  }
+  .mobile-brand .brand {
+    font-size: 23px;
+    gap: var(--space-2xs);
+  }
+  .workspace-top .workspace-search {
+    flex: 1;
+  }
+  .phone-nav .nav-link {
+    position: relative;
+    flex: 1;
+    flex-direction: column;
+    gap: var(--space-3xs);
+    justify-content: center;
+    min-height: 48px;
+    padding: var(--space-3xs) var(--space-3xs);
+    font-size: 0.6875rem;
+    max-width: 125px;
+  }
+  .phone-nav .nav-count {
+    position: absolute;
+    z-index: 2;
+    top: -2px;
+    left: calc(50% + 5px);
+    margin: 0;
+    padding-inline: 4px;
+    height: 16px;
+    min-width: 16px;
+    font-size: 0.64rem;
+  }
+  .phone-more .button {
+    justify-content: flex-start;
+  }
+  .gate-head .brand {
+    font-size: 25px;
+  }
+  .gate-head .text-link {
+    font-size: 0.78rem;
+    gap: var(--space-2xs);
+  }
+  .mobile-brand .brand svg {
+    width: 29px;
+    height: 29px;
+  }
+  .gate-head .brand svg {
+    width: 31px;
+    height: 31px;
+  }
+  .gate-story p:last-child {
+    font-size: 0.8rem;
+    max-width: 45ch;
+  }
+}
+@media (max-width: 440px) {
+  .mobile-brand .brand > span:last-child {
+    display: none;
+  }
+  .mobile-brand {
+    margin-right: 4px;
+  }
+}
+@media (max-width: 359px) {
+  .phone-nav .nav-count {
+    top: 0;
+  }
+  .workspace-top {
+    gap: 0;
+    padding-inline: 6px;
+  }
+  .workspace-search input {
+    padding-right: 2px;
+  }
+  .phone-nav .nav-link > span:not(.nav-active-pill, .nav-count) {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+}

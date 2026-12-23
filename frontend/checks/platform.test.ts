@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import type { AuthSyncMessage } from "../src/api.ts";
+import type { AuthSyncMessage } from "../src/shared/api/client.ts";
 import { createArrivalBarrier } from "./async-barrier.mjs";
 
 test("arrival barrier holds the first request until its peer arrives", async () => {
@@ -23,8 +23,8 @@ test("arrival barrier rejects a missing peer within its configured timeout", {
   await assert.rejects(arrive(), /arrival barrier.*timed out/i);
 });
 
-const loadApi = () => import("../src/api.ts");
-const loadRoutes = () => import("../src/routes.ts");
+const loadApi = () => import("../src/shared/api/client.ts");
+const loadRoutes = () => import("../src/shared/routing/routes.ts");
 
 test("peer login invalidates the existing identity before the next write", async () => {
   const { createClient } = await loadApi();

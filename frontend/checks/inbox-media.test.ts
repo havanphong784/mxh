@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { validateMessageImages } from "../src/inbox/media.ts";
-import { messageDraft } from "../src/inbox/model.ts";
+import { validateMessageImages } from "../src/features/inbox/media.ts";
+import { messageDraft } from "../src/features/inbox/model.ts";
 
 const image = (size: number, type = "image/png") => ({ size, type }) as File;
 test("message image selection enforces count, real byte boundary and supported types", () => {

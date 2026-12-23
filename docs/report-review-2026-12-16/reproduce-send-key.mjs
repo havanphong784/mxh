@@ -2,7 +2,7 @@
 // Isolates the service branch after a repository transaction discovers a prior message.
 // Uses no real repository or gateway instance and makes no service calls to DB/cloud.
 import assert from "node:assert/strict";
-import { MessagingService } from "../../backend/src/messaging/messaging.service.ts";
+import { MessagingService } from "../../backend/src/modules/messaging/messaging.service.ts";
 
 const stored = {
   id: "message-A",

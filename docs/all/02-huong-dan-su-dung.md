@@ -20,7 +20,7 @@ Mở trang riêng khi chưa có phiên sẽ chuyển tới `/login?next=...`. Đ
 
 Các liên kết cũ vẫn được chuẩn hóa: `/home` và `/feed` → `/`; `/liked` → `/likes`; `/settings/security` → `/settings`; `/post/{id}` → `/posts/{id}`; `/{username}` → `/profile/{username}` nếu khớp định dạng và chưa trùng route được dành riêng. Dùng các URL chính trong bảng khi chia sẻ hoặc viết tài liệu.
 
-Nguồn: [resolveRoute/safeReturn](../../frontend/src/routes.ts), [App/Shell](../../frontend/src/app.tsx), [Auth](../../frontend/src/auth.tsx), [theme](../../frontend/src/theme.tsx).
+Nguồn: [resolveRoute/safeReturn](../../frontend/src/shared/routing/routes.ts), [App/Shell](../../frontend/src/app/app.tsx), [Auth](../../frontend/src/features/auth/index.tsx), [theme](../../frontend/src/shared/ui/theme.tsx).
 
 ## 2. Đăng ký, đăng nhập và khôi phục
 
@@ -49,7 +49,7 @@ Chọn “Đăng xuất” ở khu tài khoản hoặc phần “Phiên đăng n
 
 Văn bản nháp trong `sessionStorage` không được xóa toàn bộ khi logout; khóa nháp tách theo người dùng/ngữ cảnh. Người dùng chung thiết bị cần lưu ý nội dung còn trên tab. Xem mục bản nháp bên dưới và [các sai khác hiện tại](16-gioi-han-va-huong-phat-trien.md).
 
-Nguồn: [Auth UI](../../frontend/src/auth.tsx), [DTO đăng ký](../../backend/src/auth/dto/register.dto.ts), [AuthService](../../backend/src/auth/auth.service.ts), [logout ở App](../../frontend/src/app.tsx), [client hồ sơ](../../frontend/src/people/contracts.ts).
+Nguồn: [Auth UI](../../frontend/src/features/auth/index.tsx), [DTO đăng ký](../../backend/src/modules/auth/dto/register.dto.ts), [AuthService](../../backend/src/modules/auth/auth.service.ts), [logout ở App](../../frontend/src/app/app.tsx), [client hồ sơ](../../frontend/src/features/people/contracts.ts).
 
 ## 3. Đọc và tìm bài
 
@@ -68,7 +68,7 @@ Cuộn gần cuối kích hoạt tải; “Xem thêm bài viết”, “Xem thê
 
 Mở bài bằng thời gian đăng hoặc liên kết bài. Trang chi tiết tải bài trước đó và các lời trả lời; chọn nhánh để đọc tiếp. Bài bị xóa hoặc mất quyền có thể biến mất, còn dấu bài đã xóa hoặc hiện không khả dụng. Việc từng thấy bài hoặc từng lưu bài không giữ lại quyền xem sau khi tác giả đổi quyền.
 
-Nguồn: [Social/PageRows/SearchForm](../../frontend/src/social/index.tsx), [route/model](../../frontend/src/social/model.ts), [lọc media tại repository](../../backend/src/posts/posts.repository.ts).
+Nguồn: [Social/PageRows/SearchForm](../../frontend/src/features/social/index.tsx), [route/model](../../frontend/src/features/social/model.ts), [lọc media tại repository](../../backend/src/modules/posts/posts.repository.ts).
 
 ## 4. Đăng và tương tác bài
 
@@ -111,7 +111,7 @@ Nếu trang chặn truy cập, không có ảnh hoặc tải lỗi, thẻ có th
 
 Nếu mất phản hồi sau khi máy chủ đã lưu, thử lại ngay cùng nội dung trong màn hình hiện tại. Reload/rời màn hình làm mất khóa gửi chờ; nháp văn bản phục hồi không bảo đảm lần gửi tiếp theo chống trùng với lần trước. Đổi tài khoản bỏ state của tài khoản cũ nhưng không xóa mọi văn bản nháp đã lưu trên tab. Storage bị chặn/đầy có thể khiến nháp không phục hồi.
 
-Nguồn: [Composer](../../frontend/src/social/composer.tsx), [createRequest/classifyMedia/editPayload](../../frontend/src/social/model.ts), [PostCard](../../frontend/src/social/post.tsx), [Thread](../../frontend/src/inbox/thread.tsx), [media hook](../../frontend/src/inbox/use-message-media.ts).
+Nguồn: [Composer](../../frontend/src/features/social/composer.tsx), [createRequest/classifyMedia/editPayload](../../frontend/src/features/social/model.ts), [PostCard](../../frontend/src/features/social/post.tsx), [Thread](../../frontend/src/features/inbox/thread.tsx), [media hook](../../frontend/src/features/inbox/use-message-media.ts).
 
 ## 5. Thành viên và cài đặt
 
@@ -126,7 +126,7 @@ Trong `/settings`, phần “Hồ sơ công khai” cho sửa tên hiển thị 
 
 Phần “Đổi mật khẩu” yêu cầu mật khẩu hiện tại, mật khẩu mới khác cũ và nhập lại khớp. Chính sách mật khẩu mới như đăng ký; “Đăng xuất trên các thiết bị khác” mặc định bật. Thành công xóa các ô mật khẩu; lỗi giữ form để sửa/thử lại.
 
-Nguồn: [People](../../frontend/src/people/index.tsx), [Settings](../../frontend/src/people/settings.tsx), [profilePatch/passwordProblem](../../frontend/src/people/contracts.ts), [UpdateProfileDto](../../backend/src/users/dto/update-profile.dto.ts).
+Nguồn: [People](../../frontend/src/features/people/index.tsx), [Settings](../../frontend/src/features/people/settings.tsx), [profilePatch/passwordProblem](../../frontend/src/features/people/contracts.ts), [UpdateProfileDto](../../backend/src/modules/users/dto/update-profile.dto.ts).
 
 ## 6. Thông báo
 
@@ -137,7 +137,7 @@ Nguồn: [People](../../frontend/src/people/index.tsx), [Settings](../../fronten
 
 Tương tác với chính mình không tạo thông báo tương ứng. Preview bài mất quyền được che; bản ghi thông báo và unread vẫn có thể còn. Unread thông báo khác unread tin nhắn; “Đọc tất cả” trên màn này chỉ đánh dấu thông báo của mình.
 
-Nguồn: [Notifications UI](../../frontend/src/notifications/index.tsx), [NotificationsService](../../backend/src/notifications/notifications.service.ts), [mapper](../../backend/src/notifications/dto/notification-response.dto.ts).
+Nguồn: [Notifications UI](../../frontend/src/features/inbox/notifications/index.tsx), [NotificationsService](../../backend/src/modules/notifications/notifications.service.ts), [mapper](../../backend/src/modules/notifications/dto/notification-response.dto.ts).
 
 ## 7. Nhắn tin trực tiếp
 
@@ -159,7 +159,7 @@ Văn bản nháp phục hồi trong phiên trình duyệt nếu storage dùng đ
 
 **Ảnh qua URL công khai:** người có link có thể xem không cần login MXH; quyền hội thoại không bảo vệ URL CDN đã chia sẻ.
 
-Nguồn: [MessagesPage](../../frontend/src/messages/index.tsx), [Compose](../../frontend/src/inbox/compose.tsx), [Thread](../../frontend/src/inbox/thread.tsx), [messageDraft](../../frontend/src/inbox/model.ts), [media hook](../../frontend/src/inbox/use-message-media.ts), [viewer](../../frontend/src/inbox/message-media.tsx), [MessagingService](../../backend/src/messaging/messaging.service.ts).
+Nguồn: [MessagesPage](../../frontend/src/features/inbox/messages/index.tsx), [Compose](../../frontend/src/features/inbox/compose.tsx), [Thread](../../frontend/src/features/inbox/thread.tsx), [messageDraft](../../frontend/src/features/inbox/model.ts), [media hook](../../frontend/src/features/inbox/use-message-media.ts), [viewer](../../frontend/src/features/inbox/message-media.tsx), [MessagingService](../../backend/src/modules/messaging/messaging.service.ts).
 
 ## 8. Xử lý lỗi
 
@@ -179,6 +179,6 @@ Nếu lỗi lặp lại, người vận hành đối chiếu [cấu hình](11-ca
 
 ## 9. Nguồn và cập nhật
 
-[Auth UI](../../frontend/src/auth.tsx), [social](../../frontend/src/social/index.tsx), [composer](../../frontend/src/social/composer.tsx), [people](../../frontend/src/people/index.tsx), [settings](../../frontend/src/people/settings.tsx), [messages](../../frontend/src/messages/index.tsx), [notifications](../../frontend/src/notifications/index.tsx), [routes](../../frontend/src/routes.ts).
+[Auth UI](../../frontend/src/features/auth/index.tsx), [social](../../frontend/src/features/social/index.tsx), [composer](../../frontend/src/features/social/composer.tsx), [people](../../frontend/src/features/people/index.tsx), [settings](../../frontend/src/features/people/settings.tsx), [messages](../../frontend/src/features/inbox/messages/index.tsx), [notifications](../../frontend/src/features/inbox/notifications/index.tsx), [routes](../../frontend/src/shared/routing/routes.ts).
 
 Khi nhãn/form/route/retry đổi, đối chiếu UI với [API](06-api-http.md), service/DTO và các [tiêu chí nghiệm thu](01-tong-quan-va-yeu-cau.md), rồi sửa bước thao tác, giới hạn và nhánh lỗi tương ứng. Chạy qua luồng trên môi trường test riêng để ghi bằng chứng UI nếu cần; chỉ cập nhật kết quả thực sự đã chạy. Xem [báo cáo thực hiện plan 1](verification/2026-12-05-plan-01-review.md) về kiểm chứng tài liệu ngày 05/12/2026.

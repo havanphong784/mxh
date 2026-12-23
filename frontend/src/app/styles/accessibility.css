@@ -1,0 +1,54 @@
+.workspace-search:has(input:focus-visible) {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+.workspace-search input:focus,
+.workspace-search input:focus-visible {
+  border: 0;
+  outline: none;
+  box-shadow: none;
+  background: transparent;
+}
+.workspace-search button:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: -2px;
+  box-shadow: none;
+}
+.gate-story p:last-child {
+  max-width: 32ch;
+  margin: 0;
+  color: var(--muted);
+  font-size: 1rem;
+}
+.rail-account a span:last-child {
+  min-width: 0;
+}
+.button:disabled:hover,
+.button:disabled:active {
+  transform: none;
+  box-shadow: none;
+}
+.button:not(.button-primary):active {
+  transform: scale(0.97);
+}
+.phone-nav .nav-link.active {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+  color: var(--color-ink);
+}
+.phone-nav .nav-link.active svg {
+  color: var(--color-accent);
+}
+@media (max-width: 400px) {
+  .gate-head {
+    gap: var(--space-2xs);
+  }
+  .gate-head-actions {
+    gap: 0;
+  }
+  .gate-head-actions .text-link {
+    font-size: var(--text-xs);
+    white-space: nowrap;
+  }
+}

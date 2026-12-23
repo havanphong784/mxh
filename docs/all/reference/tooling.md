@@ -1,6 +1,6 @@
 # Tham chiếu scripts và dependencies
 
-Đọc ba manifest ngày **05/12/2026**. Giữ nguyên lệnh và version/range khai báo, không đồng nghĩa phiên bản đã cài hoặc đã audit. [package-lock.json](../../../package-lock.json) khóa cây npm. Đọc [11](../11-cai-dat-va-cau-hinh.md), [12](../12-kiem-thu-va-chat-luong.md), [13](../13-trien-khai-va-van-hanh.md) trước lệnh có tác dụng dữ liệu.
+Sinh từ ba manifest trong checkout. Giữ nguyên lệnh và version/range khai báo, không đồng nghĩa phiên bản đã cài hoặc đã audit. [package-lock.json](../../../package-lock.json) khóa cây npm. Đọc [11](../11-cai-dat-va-cau-hinh.md), [12](../12-kiem-thu-va-chat-luong.md), [13](../13-trien-khai-va-van-hanh.md) trước lệnh có tác dụng dữ liệu.
 
 ## package.json
 
@@ -8,17 +8,19 @@ Nguồn: [package.json](../../../package.json). Name `mxh`, version `1.0.0`; typ
 
 ### Scripts
 
-| Tên            | Lệnh nguyên văn                     |
-| -------------- | ----------------------------------- |
-| `dev`          | `turbo run dev`                     |
-| `build`        | `turbo run build`                   |
-| `format`       | `biome format --write .`            |
-| `format:check` | `biome format .`                    |
-| `check`        | `biome check --error-on-warnings .` |
-| `check:write`  | `biome check --write .`             |
-| `lint`         | `npm run check && turbo run lint`   |
-| `test`         | `turbo run test`                    |
-| `prepare`      | `husky`                             |
+| Tên                  | Lệnh nguyên văn                                                 |
+| -------------------- | --------------------------------------------------------------- |
+| `dev`                | `turbo run dev`                                                 |
+| `build`              | `turbo run build`                                               |
+| `start`              | `turbo run start`                                               |
+| `format`             | `biome format --write .`                                        |
+| `format:check`       | `biome format .`                                                |
+| `check`              | `biome check --error-on-warnings .`                             |
+| `check:write`        | `biome check --write .`                                         |
+| `check:architecture` | `node tools/check-architecture.mjs`                             |
+| `lint`               | `npm run check && npm run check:architecture && turbo run lint` |
+| `test`               | `turbo run test`                                                |
+| `prepare`            | `husky`                                                         |
 
 ### devDependencies
 
@@ -77,35 +79,36 @@ Nguồn: [backend/package.json](../../../backend/package.json). Name `backend`, 
 
 ### Scripts
 
-| Tên                                | Lệnh nguyên văn                                                                                                                                                                                                                                                                                                                               |
-| ---------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `build`                            | `npm run contract:emit && tsc --noEmit`                                                                                                                                                                                                                                                                                                       |
-| `lint`                             | `eslint --max-warnings=0`                                                                                                                                                                                                                                                                                                                     |
-| `dev`                              | `node --watch --import @swc-node/register/esm-register src/index.ts`                                                                                                                                                                                                                                                                          |
-| `test`                             | `npm run test:links && npm run test:posts && npm run test:auth && npm run test:notifications && npm run test:messaging && npm run test:media && npm run test:mail && npm run test:users && npm run test:gateway && npm run test:search && npm run test:retention && npm run test:idempotency && npm run test:module && npm run test:fixtures` |
-| `test:links`                       | `node --import @swc-node/register/esm-register --test src/links/*.test.ts`                                                                                                                                                                                                                                                                    |
-| `test:module`                      | `node --import @swc-node/register/esm-register --test src/app.module.test.ts`                                                                                                                                                                                                                                                                 |
-| `test:fixtures`                    | `node --import @swc-node/register/esm-register --test src/testing/*.test.ts`                                                                                                                                                                                                                                                                  |
-| `test:search`                      | `node --import @swc-node/register/esm-register src/common/search.test.ts`                                                                                                                                                                                                                                                                     |
-| `test:idempotency`                 | `node --import @swc-node/register/esm-register --test src/common/idempotency/*.test.ts src/common/guards/*.test.ts src/common/filters/*.test.ts`                                                                                                                                                                                              |
-| `test:auth`                        | `node --import @swc-node/register/esm-register --test src/auth/*.test.ts`                                                                                                                                                                                                                                                                     |
-| `test:auth:integration`            | `node --import @swc-node/register/esm-register src/auth/auth.integration.ts`                                                                                                                                                                                                                                                                  |
-| `test:gateway`                     | `node --import @swc-node/register/esm-register src/gateway/events.gateway.test.ts`                                                                                                                                                                                                                                                            |
-| `test:mail`                        | `node --import @swc-node/register/esm-register src/mail/mail.service.test.ts`                                                                                                                                                                                                                                                                 |
-| `test:media`                       | `node --import @swc-node/register/esm-register src/media/media.service.test.ts`                                                                                                                                                                                                                                                               |
-| `test:notifications`               | `node --import @swc-node/register/esm-register --test src/notifications/*.test.ts`                                                                                                                                                                                                                                                            |
-| `test:posts`                       | `node --import @swc-node/register/esm-register --test src/posts/*.test.ts`                                                                                                                                                                                                                                                                    |
-| `test:posts:retention:integration` | `node --import @swc-node/register/esm-register src/posts/posts-retention.integration.ts`                                                                                                                                                                                                                                                      |
-| `test:users`                       | `node --import @swc-node/register/esm-register --test src/users/*.test.ts`                                                                                                                                                                                                                                                                    |
-| `purge:message-media`              | `node --import @swc-node/register/esm-register src/scripts/purge-message-media.ts`                                                                                                                                                                                                                                                            |
-| `test:retention`                   | `node --import @swc-node/register/esm-register --test src/scripts/purge-retention.test.ts src/scripts/purge-message-media.test.ts`                                                                                                                                                                                                            |
-| `contract:emit`                    | `prisma contract emit`                                                                                                                                                                                                                                                                                                                        |
-| `purge:retention`                  | `node --import @swc-node/register/esm-register src/scripts/purge-retention.ts`                                                                                                                                                                                                                                                                |
-| `reconcile:counters`               | `node --import @swc-node/register/esm-register src/scripts/reconcile-counters.ts`                                                                                                                                                                                                                                                             |
-| `seed`                             | `node --import @swc-node/register/esm-register src/scripts/seed.ts`                                                                                                                                                                                                                                                                           |
-| `seed:check`                       | `node --import @swc-node/register/esm-register src/scripts/seed-data.test.ts`                                                                                                                                                                                                                                                                 |
-| `test:messaging`                   | `node --import @swc-node/register/esm-register --test src/messaging/*.test.ts`                                                                                                                                                                                                                                                                |
-| `test:messaging:integration`       | `node --import @swc-node/register/esm-register src/messaging/messaging.integration.ts`                                                                                                                                                                                                                                                        |
+| Tên                                | Lệnh nguyên văn                                                                                                                                  |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `build`                            | `npm run contract:emit && tsc --noEmit`                                                                                                          |
+| `start`                            | `node --import @swc-node/register/esm-register src/index.ts`                                                                                     |
+| `lint`                             | `eslint --max-warnings=0`                                                                                                                        |
+| `dev`                              | `node --watch --import @swc-node/register/esm-register src/index.ts`                                                                             |
+| `test`                             | `node --import @swc-node/register/esm-register --test "src/**/*.test.ts"`                                                                        |
+| `test:links`                       | `node --import @swc-node/register/esm-register --test src/modules/links/*.test.ts`                                                               |
+| `test:module`                      | `node --import @swc-node/register/esm-register --test src/app/app.module.test.ts`                                                                |
+| `test:fixtures`                    | `node --import @swc-node/register/esm-register --test src/testing/*.test.ts`                                                                     |
+| `test:search`                      | `node --import @swc-node/register/esm-register src/common/search.test.ts`                                                                        |
+| `test:idempotency`                 | `node --import @swc-node/register/esm-register --test src/common/idempotency/*.test.ts src/common/guards/*.test.ts src/common/filters/*.test.ts` |
+| `test:auth`                        | `node --import @swc-node/register/esm-register --test src/modules/auth/*.test.ts`                                                                |
+| `test:auth:integration`            | `node --import @swc-node/register/esm-register src/testing/integration/auth.integration.ts`                                                      |
+| `test:gateway`                     | `node --import @swc-node/register/esm-register src/modules/gateway/events.gateway.test.ts`                                                       |
+| `test:mail`                        | `node --import @swc-node/register/esm-register src/infrastructure/mail/mail.service.test.ts`                                                     |
+| `test:media`                       | `node --import @swc-node/register/esm-register src/modules/media/media.service.test.ts`                                                          |
+| `test:notifications`               | `node --import @swc-node/register/esm-register --test src/modules/notifications/*.test.ts`                                                       |
+| `test:posts`                       | `node --import @swc-node/register/esm-register --test src/modules/posts/*.test.ts`                                                               |
+| `test:posts:retention:integration` | `node --import @swc-node/register/esm-register src/testing/integration/posts-retention.integration.ts`                                           |
+| `test:users`                       | `node --import @swc-node/register/esm-register --test src/modules/users/*.test.ts`                                                               |
+| `purge:message-media`              | `node --import @swc-node/register/esm-register src/scripts/purge-message-media.ts`                                                               |
+| `test:retention`                   | `node --import @swc-node/register/esm-register --test src/scripts/purge-retention.test.ts src/scripts/purge-message-media.test.ts`               |
+| `contract:emit`                    | `prisma contract emit`                                                                                                                           |
+| `purge:retention`                  | `node --import @swc-node/register/esm-register src/scripts/purge-retention.ts`                                                                   |
+| `reconcile:counters`               | `node --import @swc-node/register/esm-register src/scripts/reconcile-counters.ts`                                                                |
+| `seed`                             | `node --import @swc-node/register/esm-register src/scripts/seed.ts`                                                                              |
+| `seed:check`                       | `node --import @swc-node/register/esm-register src/scripts/seed-data.test.ts`                                                                    |
+| `test:messaging`                   | `node --import @swc-node/register/esm-register --test src/modules/messaging/*.test.ts`                                                           |
+| `test:messaging:integration`       | `node --import @swc-node/register/esm-register src/testing/integration/messaging.integration.ts`                                                 |
 
 ### dependencies
 
@@ -222,9 +225,9 @@ Nguồn: [frontend/package.json](../../../frontend/package.json). Name `frontend
 
 ## Cách dùng và cập nhật
 
-- Scripts gốc chạy tại root; chọn workspace bằng -w backend/frontend. Tham số script sau --. Không giả định backend có start hoặc prisma migrate deploy.
+- Scripts gốc chạy tại root; chọn workspace bằng -w backend/frontend. Tham số script sau --. Backend start chạy TypeScript qua SWC.
 - Purge retention, reconcile, seed và purge media --apply ghi dữ liệu; đọc runbook trước. Backend build emit contract, không tạo dist JavaScript.
 - SWC ở devDependencies nhưng source runtime cần nó; không tự cắt devDependencies trong image.
 - Overrides chỉ có phạm vi hiển thị, không phải bằng chứng audit. Backend khai báo ISC, chưa suy ra giấy phép chung.
 
-Tổng **45 scripts**, **68 mục dependency trực tiếp** (theo workspace/loại; có thể trùng tên). Khi manifest đổi, sinh lại bảng và so với CI/Docker/README.
+Tổng **48 scripts**, **69 mục dependency trực tiếp** (theo workspace/loại; có thể trùng tên). Khi manifest đổi, sinh lại bảng và so với CI/Docker/README.

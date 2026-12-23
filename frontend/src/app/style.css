@@ -1,0 +1,40 @@
+@import url("../shared/styles/tokens.css");
+@import url("../shared/styles/base.css");
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities);
+@import "./styles/foundation.css";
+@import "./styles/shell.css";
+@import "./styles/auth.css";
+@import "./styles/layout.css";
+@import "./styles/responsive.css";
+@import "./styles/states.css";
+@import "./styles/effects.css";
+@import "./styles/accessibility.css";
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+@theme inline {
+  --font-sans: var(--body);
+  --font-heading: var(--display);
+  --color-background: var(--paper);
+  --color-foreground: var(--ink);
+  --color-card: var(--surface);
+  --color-card-foreground: var(--ink);
+  --color-popover: var(--surface);
+  --color-popover-foreground: var(--ink);
+  --color-primary: var(--color-accent);
+  --color-primary-foreground: var(--color-accent-ink);
+  --color-secondary: var(--color-accent-soft);
+  --color-secondary-foreground: var(--ink);
+  --color-muted: var(--color-paper-2);
+  --color-muted-foreground: var(--muted);
+  --color-accent: var(--color-accent-soft);
+  --color-accent-foreground: var(--ink);
+  --color-destructive: var(--color-error);
+  --color-border: var(--line);
+  --color-input: var(--line);
+  --color-ring: var(--color-focus);
+  --radius-md: var(--radius-input);
+  --radius-lg: var(--radius-stock);
+  --radius-xl: var(--radius-card);
+}

@@ -2,7 +2,7 @@
 
 ## Phạm vi và nguồn
 
-Đối chiếu chức năng đã triển khai tại [LinksModule](../../../backend/src/links/links.module.ts), [controller/query](../../../backend/src/links/links.controller.ts), [service/cache](../../../backend/src/links/links.service.ts), [bộ tải/parser](../../../backend/src/links/link-preview.ts), [component](../../../frontend/src/links/preview.tsx), [URL model](../../../frontend/src/links/model.ts) và các caller PostCard/Composer/Thread. Không thay đổi schema/migration hoặc payload Socket.IO.
+Đối chiếu chức năng đã triển khai tại [LinksModule](../../../backend/src/modules/links/links.module.ts), [controller/query](../../../backend/src/modules/links/links.controller.ts), [service/cache](../../../backend/src/modules/links/links.service.ts), [bộ tải/parser](../../../backend/src/modules/links/link-preview.ts), [component](../../../frontend/src/features/links/preview.tsx), [URL model](../../../frontend/src/features/links/model.ts) và các caller PostCard/Composer/Thread. Không thay đổi schema/migration hoặc payload Socket.IO.
 
 Đã bổ sung [chuyên đề](../link-previews.md), đồng bộ các tài liệu gốc 01–05 và các phần sản phẩm, sử dụng, kiến trúc, backend, HTTP API, bảo mật, nhắn tin, frontend, kiểm thử, truy vết và giới hạn trong docs/all. Phụ lục tooling được sinh lại riêng từ ba manifest với mốc 17/12/2026; kiểm kê file chỉ bổ sung mười file của chức năng, giữ nguyên baseline 05/12. Không tái biên soạn thiết kế hệ thống, spec, plans hoặc báo cáo lịch sử; không sửa các file có sẵn trong docs/report-review-2026-12-16.
 

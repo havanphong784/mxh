@@ -7,7 +7,7 @@ import {
   pagePath,
   readWindow,
   realtimeImpact,
-} from "../src/inbox/model.ts";
+} from "../src/features/inbox/model.ts";
 
 test("profile links enter compose and encoded thread identifiers round-trip", () => {
   assert.deepEqual(inboxRoute("/messages?to=person%2B1"), {

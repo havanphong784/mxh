@@ -79,7 +79,7 @@ lines += ['## Phân biệt contract và nghiệp vụ','',
 '- PostMedia có index postId/order, khác unique messageId/order của MessageMedia.','',
 f'Tổng **{field_count} khai báo trường** (scalar và quan hệ). Khi schema đổi, sinh lại bảng rồi đọc migration/DTO/service để cập nhật ý nghĩa. Không sửa bản sinh thay source.','']
 save('schema.md',lines)
-lines=['# Tham chiếu scripts và dependencies','','Đọc ba manifest ngày **05/12/2026**. Giữ nguyên lệnh và version/range khai báo, không đồng nghĩa phiên bản đã cài hoặc đã audit. [package-lock.json](../../../package-lock.json) khóa cây npm. Đọc [11](../11-cai-dat-va-cau-hinh.md), [12](../12-kiem-thu-va-chat-luong.md), [13](../13-trien-khai-va-van-hanh.md) trước lệnh có tác dụng dữ liệu.','']
+lines=['# Tham chiếu scripts và dependencies','','Sinh từ ba manifest trong checkout. Giữ nguyên lệnh và version/range khai báo, không đồng nghĩa phiên bản đã cài hoặc đã audit. [package-lock.json](../../../package-lock.json) khóa cây npm. Đọc [11](../11-cai-dat-va-cau-hinh.md), [12](../12-kiem-thu-va-chat-luong.md), [13](../13-trien-khai-va-van-hanh.md) trước lệnh có tác dụng dữ liệu.','']
 script_count=dep_count=0
 for rel in ('package.json','backend/package.json','frontend/package.json'):
  data=json.loads((ROOT/rel).read_text())
@@ -96,7 +96,7 @@ for rel in ('package.json','backend/package.json','frontend/package.json'):
  for key in ('engines','packageManager','workspaces','allowScripts','overrides','license'):
   if key in data: lines += [f'**{key}:**','','§§§json',json.dumps(data[key],ensure_ascii=False,indent=2),'§§§','']
 lines += ['## Cách dùng và cập nhật','',
-'- Scripts gốc chạy tại root; chọn workspace bằng -w backend/frontend. Tham số script sau --. Không giả định backend có start hoặc prisma migrate deploy.',
+'- Scripts gốc chạy tại root; chọn workspace bằng -w backend/frontend. Tham số script sau --. Backend start chạy TypeScript qua SWC.',
 '- Purge retention, reconcile, seed và purge media --apply ghi dữ liệu; đọc runbook trước. Backend build emit contract, không tạo dist JavaScript.',
 '- SWC ở devDependencies nhưng source runtime cần nó; không tự cắt devDependencies trong image.',
 '- Overrides chỉ có phạm vi hiển thị, không phải bằng chứng audit. Backend khai báo ISC, chưa suy ra giấy phép chung.','',
@@ -111,12 +111,13 @@ for rel in result.stdout.splitlines():
  files.append(rel)
 files.sort()
 def role(rel):
+ if rel=='tools/check-architecture.mjs': return 'Kiểm tra chiều import và vòng phụ thuộc','14'
  if rel.startswith('backend/migrations/snapshots/'): return 'Snapshot contract sinh, lưu lịch sử schema','05'
  if rel.startswith('backend/migrations/app/refs/'): return 'Ref lưu trong checkout; không chứng minh DB đang chạy','05'
  if rel.startswith('backend/migrations/'): return 'Migration/ops/metadata thay schema','05'
  if rel.startswith('backend/e2e/'): return 'HTTP black-box trên backend test đang chạy','12'
  if rel.startswith('backend/src/'):
-  if rel.endswith(('.test.ts','.integration.ts')): return 'Kiểm thử backend; xem điều kiện suite','12'
+  if rel.endswith(('.test.ts','.integration.ts','.fixtures.ts')): return 'Kiểm thử backend; xem điều kiện suite','12'
   if '/testing/' in rel: return 'Hạ tầng stub/ORM fixture','12'
   if '/prisma/contract.' in rel: return 'Contract nguồn hoặc artifact sinh','05'
   if '/scripts/' in rel: return 'Seed/bảo trì dữ liệu/dataset','13'
@@ -140,7 +141,7 @@ def role(rel):
  return 'Manifest/cấu hình/hướng dẫn dự án','11'
 owners={p.name[:2]:p.name for p in (ROOT/'docs/all').glob('[0-9][0-9]-*.md')}
 counts=Counter(rel.split('/')[0] if '/' in rel else '(gốc)' for rel in files)
-lines=['# Kiểm kê file trong repository','','Kiểm kê đường dẫn ngày **05/12/2026**; mỗi dòng có vai trò và tài liệu sở hữu. Dùng rg --files --hidden, tôn trọng ignore; bỏ .git/node_modules/dist/cache/worktree/tool scratch và .env thật. Không đọc báo cáo Word hoặc font binary để suy ra thông tin.','',
+lines=['# Kiểm kê file trong repository','','Kiểm kê đường dẫn trong checkout; mỗi dòng có vai trò và tài liệu sở hữu. Dùng rg --files --hidden, tôn trọng ignore; bỏ .git/node_modules/dist/cache/worktree/tool scratch và .env thật. Không đọc báo cáo Word hoặc font binary để suy ra thông tin.','',
 'Bộ docs/all có [mục lục](../README.md), [plans](../plans/README.md) và [báo cáo](../verification/2026-12-05-documentation-review.md); không đưa các đầu ra này vào kiểm kê nguồn để tránh vòng lặp khi sinh lại.','',
 f'Tổng **{len(files)} file nguồn/tài sản**. Bao gồm untracked có sẵn; không khẳng định mọi file đã commit.','','| Nhóm | Số file |','| --- | --- |']
 for key,count in sorted(counts.items()): lines.append(f'| {key} | {count} |')

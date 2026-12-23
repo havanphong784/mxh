@@ -1,6 +1,6 @@
 import "dotenv/config";
 import { NestFactory } from "@nestjs/core";
-import { AppModule } from "../app.module.js";
+import { AppModule } from "../app/app.module.js";
 import { PrismaService } from "../prisma/prisma.service.js";
 
 const TOMBSTONE_PURGE_BATCH_SIZE = 200;

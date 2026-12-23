@@ -230,7 +230,7 @@ async function checkRecovery(browser, url, coordinated, socketOrigin, cleanupSoc
           page.evaluate(async () => {
             const resource = performance
               .getEntriesByType("resource")
-              .find((entry) => new URL(entry.name).pathname === "/src/api.ts");
+              .find((entry) => new URL(entry.name).pathname === "/src/shared/api/client.ts");
             const { sessionClient } = await import(resource.name);
             return sessionClient.request("/recovery-check");
           }),

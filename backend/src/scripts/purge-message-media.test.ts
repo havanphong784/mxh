@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { purgeMessageMedia } from "../messaging/message-media-cleanup.js";
+import { purgeMessageMedia } from "../modules/messaging/message-media-cleanup.js";
 
 test("orphan cleanup only reserves old message images and is inert in dry-run", async () => {
   const reserved: string[] = [],

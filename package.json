@@ -11,7 +11,8 @@
     "format:check": "biome format .",
     "check": "biome check --error-on-warnings .",
     "check:write": "biome check --write .",
-    "lint": "npm run check && turbo run lint",
+    "check:architecture": "node tools/check-architecture.mjs",
+    "lint": "npm run check && npm run check:architecture && turbo run lint",
     "test": "turbo run test",
     "prepare": "husky"
   },

@@ -1,0 +1,286 @@
+.workspace-search input {
+  min-height: 42px;
+}
+.story-title span {
+  color: var(--accent);
+}
+.gate-form input {
+  min-height: 48px;
+  border-color: var(--pane-border-strong);
+  border-radius: var(--radius-input);
+  background: var(--inset-bg);
+}
+.gate-form label {
+  font-size: var(--text-sm);
+}
+.gate-form input {
+  font-size: var(--text-body);
+}
+.gate-form label small {
+  font-weight: 400;
+  color: var(--muted);
+}
+.skip:not(:focus) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.skip:focus {
+  position: fixed;
+  z-index: 12;
+  inset: 8px auto auto 8px;
+  padding: var(--space-xs) var(--space-sm);
+  background: var(--surface);
+  color: var(--green);
+}
+.button:hover {
+  background-color: var(--pane-bg-strong);
+  border-color: var(--pointer-border-glow);
+  box-shadow: var(--btn-shadow-hover);
+  text-decoration: none;
+}
+.button:not(.button-primary)[data-pointer-btn="true"]:hover {
+  background-image: radial-gradient(
+    130px circle at var(--bx, 50%) var(--by, 50%),
+    var(--pointer-btn-secondary-glow),
+    transparent 72%
+  );
+}
+.button-primary:hover {
+  background-color: var(--color-accent-deep);
+  background-image: var(--btn-gradient-hover);
+  border-color: transparent;
+  color: var(--color-accent-ink);
+  transform: translateY(-1.5px);
+  box-shadow: var(--btn-gradient-shadow-hover);
+}
+.button-primary[data-pointer-btn="true"]:hover {
+  background-image:
+    radial-gradient(
+      140px circle at var(--bx, 50%) var(--by, 50%),
+      var(--pointer-btn-glow),
+      transparent 70%
+    ),
+    var(--btn-gradient-hover);
+}
+.button-primary:hover::before {
+  transform: translateX(125%);
+}
+.icon-button:hover {
+  background: var(--nav-hover-bg);
+  color: var(--color-ink);
+}
+.icon-button:active {
+  transform: scale(0.94);
+}
+.link-button:hover {
+  text-decoration: underline;
+}
+.notice.is-error {
+  background: var(--color-danger-soft);
+  color: var(--warning);
+}
+.nav-link:hover,
+.nav-link.active {
+  background: var(--nav-hover-bg);
+  color: var(--color-ink);
+  text-decoration: none;
+}
+.nav-link:hover svg {
+  color: var(--color-accent);
+  transform: scale(1.08);
+}
+.nav-link:active {
+  transform: scale(0.98);
+}
+.rail-account a:hover {
+  background: var(--nav-hover-bg);
+  text-decoration: none;
+}
+.workspace-search button:hover {
+  color: var(--color-accent);
+}
+.gate-form input:focus {
+  background: var(--inset-bg-focus);
+  box-shadow:
+    0 0 0 3px var(--focus-halo),
+    var(--inset-shadow);
+}
+.side-block:hover {
+  border-color: var(--pane-border-hover);
+  box-shadow: var(--pane-shadow-lift);
+}
+.top-profile:hover {
+  background: var(--nav-hover-bg);
+  text-decoration: none;
+}
+.top-profile:active {
+  transform: scale(0.95);
+}
+.workspace-top .workspace-search {
+  flex: 1;
+}
+.workspace-search:hover {
+  border-color: var(--pane-border-hover);
+}
+.workspace-search:focus-within {
+  background: var(--inset-bg-focus);
+  border-color: color-mix(in oklab, var(--color-accent) 45%, var(--pane-border-strong));
+  box-shadow:
+    0 0 0 3px var(--focus-halo),
+    var(--inset-shadow);
+}
+.workspace-wide .workspace-body {
+  display: block;
+}
+.workspace-wide .workspace-top {
+  position: static;
+  margin-bottom: var(--space-sm);
+}
+.workspace-wide .workspace-content {
+  padding-bottom: var(--space-sm);
+}
+.workspace-wide .workspace-search {
+  flex: 0 1 385px;
+}
+.workspace-wide .workspace-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+.shell-failure:has(> .brand) {
+  width: min(100% - 40px, 660px);
+  margin: 10vh auto 0;
+}
+.shell-failure .brand {
+  margin-bottom: var(--space-lg);
+}
+.shell-failure .button {
+  margin-top: var(--space-md);
+}
+.button-primary:active {
+  transform: translateY(0) scale(0.97);
+  translate: 0 0;
+  box-shadow: var(--btn-gradient-shadow);
+}
+.nav-link:hover {
+  background: var(--nav-hover-bg);
+  color: var(--color-ink);
+}
+.nav-link.active,
+.nav-link[aria-current="page"] {
+  background: transparent;
+  color: var(--color-ink);
+  border-color: transparent;
+  box-shadow: none;
+  font-weight: 600;
+}
+.nav-link.active svg,
+.nav-link[aria-current="page"] svg {
+  color: var(--color-accent);
+}
+.nav-link.active:hover,
+.nav-link[aria-current="page"]:hover {
+  background: transparent;
+  color: var(--color-ink);
+}
+.nav-link.active:hover .nav-active-pill,
+.nav-link[aria-current="page"]:hover .nav-active-pill {
+  background: var(--nav-active-bg-hover);
+}
+.button:disabled:hover {
+  box-shadow: none;
+  background-image: none;
+}
+.button-primary:disabled:hover {
+  background-image: var(--btn-gradient);
+  box-shadow: var(--btn-gradient-shadow);
+  border-color: transparent;
+}
+.button-primary:disabled::before {
+  display: none;
+}
+@media (max-width: 730px) {
+  .workspace-top {
+    border-bottom: 1px solid var(--pane-border-strong);
+  }
+  .rail-write {
+    margin-top: var(--space-md);
+  }
+  .gate-main {
+    border-radius: var(--radius-pane);
+  }
+  .gate-story {
+    background: var(--inset-bg);
+    border-right: 0;
+    border-bottom: 1px solid var(--pane-border-strong);
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .rail,
+  .side-block,
+  .gate-main,
+  .phone-nav,
+  .phone-more,
+  .workspace-top {
+    background: var(--pane-bg-solid);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .story-chat:hover .story-bubble {
+    transform: rotate(-11deg);
+  }
+  .story-chat:hover .story-reply {
+    transform: rotate(10deg);
+  }
+  .pointer-aura {
+    display: none;
+  }
+  .rail[data-pointer-active="true"] {
+    background-image: var(--sidebar-sheen);
+  }
+  .side-block[data-pointer-active="true"],
+  .gate-main[data-pointer-active="true"] {
+    background-image: none;
+  }
+  .rail,
+  .button,
+  .nav-link,
+  .nav-link svg,
+  .icon-button,
+  .rail-account a,
+  .workspace-search,
+  .workspace-search button,
+  .side-block,
+  .top-profile,
+  .gate-form input,
+  .phone-more {
+    transition: none;
+  }
+  .nav-link:hover svg,
+  .nav-link:active,
+  .brand:hover .brand-mark,
+  .button:hover,
+  .button:active,
+  .button-primary:hover,
+  .button-primary:active,
+  .icon-button:active,
+  .top-profile:active {
+    transform: none;
+    translate: 0 0;
+  }
+  .button-primary::before {
+    display: none;
+  }
+  .button[data-pointer-btn="true"]:hover {
+    background-image: none;
+  }
+  .button-primary[data-pointer-btn="true"]:hover {
+    background-image: var(--btn-gradient-hover);
+  }
+}

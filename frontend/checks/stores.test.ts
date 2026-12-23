@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { sessionClient } from "../src/api.ts";
-import { useAuthStore } from "../src/stores/auth.store.ts";
-import { useInboxStore } from "../src/stores/inbox.store.ts";
+import { sessionClient } from "../src/shared/api/client.ts";
+import { useAuthStore } from "../src/shared/stores/auth.store.ts";
+import { useInboxStore } from "../src/shared/stores/inbox.store.ts";
 
 test("auth store tracks startup, session, login, and logout state transitions", () => {
   const auth = useAuthStore.getState();
@@ -70,7 +70,7 @@ test("theme store toggles and synchronizes a stored preference", async () => {
       setItem: (key: string, value: string) => entries.set(key, value),
     },
   });
-  const { useThemeStore } = await import("../src/stores/theme.store.ts");
+  const { useThemeStore } = await import("../src/shared/stores/theme.store.ts");
   const theme = useThemeStore.getState();
   assert.deepEqual((({ theme, preference }) => ({ theme, preference }))(useThemeStore.getState()), {
     theme: "dark",
